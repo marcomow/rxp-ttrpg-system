@@ -61,6 +61,14 @@ class Rules:
     recover_per_tick: bool = False
     # Every hit loses the target's level before it counts.
     level_guards: bool = False
+    # What a tick is. "setting": every setting has its own tick size and speed
+    # means "per local tick". "rate" (trial): one clock of micro ticks for all;
+    # each speed and each recovery has its own unit (rxp/rates.py).
+    clock: str = "setting"
+    # With "rate", what a setting's scale does. "forward": it only says how
+    # often people decide; in between they repeat their last order. "lump": one
+    # action is one local tick or more, and lands in one piece.
+    zoom_out: str = "forward"
     xp_per_loss: float = 1.0
     level_cost: int = 10
     fixed_cost: int = 3

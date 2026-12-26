@@ -4,16 +4,23 @@ import json
 
 class Characteristic:
     __slots__ = ("name", "type", "amount", "level", "fixed", "variable",
-                 "speed", "full", "refill", "refill_every", "flavor")
+                 "speed", "full", "refill", "refill_every", "flavor",
+                 "per", "recover_per", "owed", "window", "closed")
 
     def __init__(self, name, type, amount, level=1, fixed=0, variable=0,
-                 speed=1, full=None, refill=0, refill_every=0, flavor=""):
+                 speed=1, full=None, refill=0, refill_every=0, flavor="",
+                 per=10, recover_per=None):
         self.name, self.type, self.amount, self.level = name, type, amount, level
         self.fixed, self.variable, self.speed = fixed, variable, speed
         self.full = amount if full is None else full
         # A source (bed, spring) refills by the clock: proposed, not in the rules.
         self.refill, self.refill_every = refill, refill_every
         self.flavor = flavor
+        # Trial (rules.clock == "rate"): speed is so many Resources per `per`
+        # micro ticks, recovery comes once per `recover_per` micro ticks.
+        self.per, self.recover_per = per, recover_per or per
+        # Spent since the last recovery, and when that stretch began.
+        self.owed, self.window, self.closed = 0, None, 0
 
 
 class Entity:

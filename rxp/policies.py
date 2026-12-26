@@ -41,6 +41,26 @@ def expected_back(rules, c, put, mult):
     return min(back, put)
 
 
+def flow(game, e, c):
+    """The most that lands within one local tick (or one unit of its speed)."""
+    if not game.rate:
+        return c.speed
+    span = max(c.per, game.local(e) if game.rules.zoom_out == "lump" else 1)
+    return max(1, c.speed * span // c.per)
+
+
+def gain(game, e, c, put, mult):
+    """(expected recovery, time) of one action, time in local or own units."""
+    if not game.rate:
+        return expected_back(game.rules, c, put, mult), -(-put // c.speed)
+    d = game.duration(e, c, put)
+    share = d / c.recover_per
+    if not game.rules.recover_per_tick:
+        share = min(1, share)
+    roll = c.fixed + ((1 + c.variable) / 2 if c.variable else 0)
+    return min(roll * share, put), d
+
+
 def sizes(c, top):
     """Commitments worth weighing: whole ticks of speed, what recovery covers, all."""
     out = {k * c.speed for k in range(1, 7)}
@@ -75,13 +95,13 @@ def fight(style):
                 elif style == "patient":
                     options = [max(1, min(top, c.fixed))]
                 elif style == "tempo":
-                    options = [min(top, c.speed)]
+                    options = [min(top, flow(game, e, c))]
                 elif style == "heavy":
-                    options = [min(top, c.speed * 3)]
+                    options = [min(top, flow(game, e, c) * 3)]
                 else:
                     # One tick at a time: batches showed that slower, bigger
                     # actions lose to this nearly always (docs/FINDINGS.md).
-                    options = range(1, min(top, c.speed) + 1)
+                    options = range(1, min(top, flow(game, e, c)) + 1)
                 for put in options:
                     s = score(game, e, c, t, x, m, put)
                     if best is None or s > best:
@@ -95,8 +115,8 @@ def score(game, e, c, t, x, m, put):
     """Share of the enemy removed minus share of myself lost, per tick."""
     r = game.rules
     hit = min(x.amount, r.round(put * (m if r.efficiency_on == "effect" else 1)))
-    cost = put - expected_back(r, c, put, m)
-    ticks = -(-put // c.speed)
+    back, ticks = gain(game, e, c, put, m)
+    cost = put - back
     value = hit / t.total - cost / e.total
     if hit >= t.total:
         value += 1
@@ -164,8 +184,8 @@ def work(game, e, t, x, op, value, style):
             hit = min(gap, r.round(put * (m if r.efficiency_on == "effect" else 1)))
             if hit <= 0:
                 continue
-            cost = put - expected_back(r, c, put, m)
-            s = (hit / gap - cost / e.total) / -(-put // c.speed)
+            back, ticks = gain(game, e, c, put, m)
+            s = (hit / gap - (put - back) / e.total) / ticks
             if op == "<=":
                 act = {"do": "harm", "with": c.name, "to": t.name, "pool": x.name, "put": put}
             else:
@@ -286,6 +306,27 @@ def nature(who, foe=True):
     return policy
 
 
+def guard(game, e):
+    """Fights only whoever has harmed or eaten from its own side."""
+    near = [o for o in game.here(e) if o.side != e.side and o.total > 0 and (
+        any(f.side == e.side and f.hit_by == o.name for f in game.world.entities.values())
+        or any(getattr(game.policies[f.name], "feeds", None) == o.name for f in game.here(e)))]
+    return strike(game, e, near[:1])
+
+
+guard.peaceful = True
+
+
+def in_turn(foe=False):
+    """Harms everybody around it, one after the other, so nobody picks."""
+    def policy(game, e):
+        near = sorted((o for o in game.here(e) if o.side != e.side and o.total > 0 and o.on is None),
+                      key=lambda o: (o.lost, game.order(o)))
+        return strike(game, e, near[:1])
+    policy.peaceful = not foe
+    return policy
+
+
 def feed(who):
     """Prey: whoever hunts it takes from it, until nothing is left."""
     def policy(game, e):
@@ -303,20 +344,26 @@ def feed(who):
     return policy
 
 
-def won_over(muster):
+def won_over(muster, shy=False):
     """An ordinary person: does nothing until won over, then waits until
-    `muster` people have joined and goes on the quest."""
+    `muster` people have joined and goes on the quest. A shy one goes home as
+    soon as somebody who was won over like them dies."""
     going = quest("smart")
 
     def policy(game, e):
-        if e.side != "party" or gathered(game) < muster:
+        if e.side != "party":
             return WAIT
-        return going(game, e)
+        if shy and any(o.joins and o.out_at is not None for o in game.world.entities.values()):
+            e.side = "farmers"
+            step = next(iter(game.world.settings[e.setting].links), None)
+            return {"do": "travel", "to": step} if step else WAIT
+        return going(game, e) if gathered(game) >= muster else WAIT
     policy.peaceful = True
     return policy
 
 
 def gathered(game):
+    """How many people were won over so far (the dead count)."""
     return sum(o.side == "party" and o.joins is not None for o in game.world.entities.values())
 
 
@@ -356,7 +403,12 @@ NAMED = {
     "tempo": fight("tempo"), "heavy": fight("heavy"),
     "allin": fight("allin"), "random": fight("random"),
     "quest": quest("smart"), "quest_patient": quest("patient"),
-    "source": source, "barter": barter, "driven": driven,
+    # TRIAL: the three stances of an entity without goals. Neutral never acts:
+    # it can still be traded with, persuaded or harmed.
+    "negative": nature("anyone"), "positive": source, "neutral": None,
+    # Weather: negative, but nobody can fight it.
+    "storm": nature("anyone", foe=False), "storm_in_turn": in_turn(),
+    "guard": guard, "source": source, "barter": barter, "driven": driven,
 }
 
 
@@ -382,6 +434,7 @@ def make(name):
     if arg:
         return {"nature": nature, "weather": lambda who: nature(who, foe=False), "feed": feed,
                 "won_over": lambda n: won_over(int(n)),
+                "shy": lambda n: won_over(int(n), shy=True),
                 "recruit": lambda n: recruit(int(n))}[kind](arg)
     if name not in NAMED:
         raise ValueError(f"unknown policy {name!r}: one of {sorted(NAMED)}")

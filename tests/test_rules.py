@@ -297,3 +297,58 @@ def test_a_fixed_nature_picks_the_same_kind_of_victim():
     from rxp.goal_experiments import storm_world
     r = play(storm_world("weather:strongest", 6), AS_WRITTEN, 1)
     assert r["lost"]["Knight"] > 0 and r["lost"]["Pilgrim"] == 0
+
+
+# TRIAL: ticks as a resolution, and the three stances (docs/PROPOSAL_TICKS.md)
+
+RATE = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
+
+
+def _cure(clock_zoom):
+    from rxp.rate_experiments import replay
+    from rxp.rates import rates
+    return replay(rates(load("scenarios/mayors_daughter.json"), clock_zoom),
+                  PROPOSED.with_(clock="rate", recover_per_tick=True))
+
+
+def test_zooming_in_gives_the_same_story():
+    assert _cure(1) == _cure(10)
+    assert _cure(10)["cured"]
+
+
+def test_one_lump_per_tick_is_the_old_clock():
+    from rxp.rates import rates
+    s = load("scenarios/five_villages.json")
+    for seed in range(5):
+        old = play(s, AS_WRITTEN, seed)
+        new = play(rates(s), AS_WRITTEN.with_(clock="rate", zoom_out="lump"), seed)
+        assert (old["end"], old["ticks"] * 10) == (new["end"], new["ticks"])
+
+
+def test_a_day_spell_comes_back_after_a_day_and_never_more_than_was_spent():
+    from rxp.rates import MACRO, MICRO, rates
+    a = one("A", policy="passive", amount=20, fixed=50, speed=12)
+    b = one("B", policy="passive", amount=999)
+    w = rates({"entities": [a, b], "max_ticks": 30, "end": "x",
+               "goals": [{"name": "x", "conditions": [["B", "main", "<=", 0]]}]},
+              MICRO, units={"main": (MICRO, MACRO)})
+    seen = {}
+
+    def once(game, e):
+        seen[game.tick] = e.total
+        return {"do": "harm", "with": "main", "to": "B", "put": 12} if game.tick == 0 else {"do": "wait"}
+    Game(w, RATE, 1, {"A": once}).run()
+    assert seen == {0: 20, 1: 8, 100: 20}
+
+
+def test_stances():
+    from rxp.engine import Game
+    w = {"entities": [one("Stone", policy="neutral", amount=9),
+                      one("Storm", policy="negative", amount=9, fixed=1),
+                      one("Walker", policy="passive", side="party", amount=9)], "max_ticks": 3,
+         "goals": [{"name": "x", "conditions": [["Stone", "main", "<=", -1]]}], "end": "x"}
+    g = Game(w, AS_WRITTEN, 1)
+    g.run()
+    e = g.world.entities
+    assert e["Stone"].spent == 0 and e["Storm"].spent == 3
+    assert e["Stone"].lost + e["Walker"].lost == 6

@@ -18,10 +18,10 @@ class IllegalAction(ValueError):
 
 
 class Pending:
-    __slots__ = ("actor", "act", "due")
+    __slots__ = ("actor", "act", "due", "start")
 
-    def __init__(self, actor, act, due):
-        self.actor, self.act, self.due = actor, act, due
+    def __init__(self, actor, act, due, start=0):
+        self.actor, self.act, self.due, self.start = actor, act, due, start
 
 
 class Game:
@@ -31,6 +31,8 @@ class Game:
         self.rng = random.Random(seed)
         self.tick = 0
         self.pending = {}
+        self.rate = rules.clock == "rate"
+        self.orders = {}  # what everybody last decided, for fast forward
         self.log = [] if log else None
         self.created = {"recovery": 0, "refill": 0, "interaction": 0, "burned": 0}
         self.policies = {}
@@ -72,6 +74,20 @@ class Game:
                     if max(same) >= c.level:
                         e.known.add((o.name, c.name, "all"))
 
+    def local(self, e):
+        """World ticks in one local tick of `e`."""
+        return e.scale or self.world.settings[e.setting].scale
+
+    def duration(self, e, c, put):
+        """World ticks until `put` lands."""
+        if not self.rate:
+            return math.ceil(put / c.speed) * self.local(e)
+        n = max(1, math.ceil(put * c.per / c.speed))
+        if self.rules.zoom_out == "lump":
+            size = self.local(e)
+            n = math.ceil(n / size) * size
+        return n
+
     # ---- declaring -----------------------------------------------------
     def declare(self, e, act):
         do = act.get("do")
@@ -102,8 +118,7 @@ class Game:
             raise IllegalAction(f"{t.name} has no {act['pool']!r}")
         if do == "exchange" and act["want"] not in t.accepts:
             raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
-        scale = e.scale or self.world.settings[e.setting].scale
-        self.pending[e.name] = Pending(e, act, self.tick + math.ceil(put / c.speed) * scale)
+        self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, put), self.tick)
 
     # ---- landing -------------------------------------------------------
     def _land(self, p):
@@ -247,9 +262,30 @@ class Game:
         if not no_xp:
             self._lose(e, spent - back)
 
-    def _roll(self, c, spent, m):
+    def _owe(self, c, spent, start):
+        """With "rate" recovery comes by the clock, once per `recover_per`."""
+        if c.window is None:
+            c.window = max(start, c.closed)
+        c.owed += spent
+
+    def _recover_by_clock(self):
+        for e in self.world.entities.values():
+            if e.out_at is not None:
+                continue
+            for c in e.chars.values():
+                if c.window is None or self.tick < c.window + c.recover_per:
+                    continue
+                times = (self.tick - c.window) // c.recover_per if self.rules.recover_per_tick else 1
+                spent, c.owed, c.window, c.closed = c.owed, 0, None, self.tick
+                back = self._roll(c, spent, 1.0, times)
+                c.amount += back
+                self.created["recovery"] += back
+                self._lose(e, spent - back)
+
+    def _roll(self, c, spent, m, times=None):
         """What comes back after spending `spent`."""
-        times = math.ceil(spent / c.speed) if self.rules.recover_per_tick else 1
+        if times is None:
+            times = math.ceil(spent / c.speed) if self.rules.recover_per_tick else 1
         back = c.fixed * times
         if c.variable:
             back += sum(self.rng.randint(1, c.variable) for _ in range(times))
@@ -330,12 +366,33 @@ class Game:
         idle = [self.world.entities[n] for n in self._movers if n not in self.pending]
         idle = [e for e in idle if e.out_at is None and e.total > 0]
         for e in sorted(idle, key=self.order):
-            self.declare(e, self.policies[e.name](self, e))
+            act = self._again(e) if self.rate else None
+            if act is None:
+                act = self.policies[e.name](self, e)
+                self.orders[e.name] = (act, self.tick + self.local(e) - self.tick % self.local(e))
+            self.declare(e, act)
+
+    def _again(self, e):
+        """Fast forward: the standing order, while it still makes sense."""
+        act, until = self.orders.get(e.name, (None, 0))
+        if (self.rules.zoom_out != "forward" or act is None or self.tick >= until
+                or act["do"] != "harm"):
+            return None
+        t, c = self.world.entities[act["to"]], e.chars[act["with"]]
+        top = c.amount - (e.total == c.amount)
+        if t.out_at is not None or t.setting != e.setting or top < 1:
+            return None
+        if t.side == e.side or act.get("pool") in t.chars and t.chars[act["pool"]].amount <= 0:
+            return None
+        return {**act, "put": min(act["put"], top)}
 
     def _next(self):
         ticks = [p.due for p in self.pending.values()]
         ticks += [(self.tick // c.refill_every + 1) * c.refill_every
                   for e, c in self._sources if c.amount < c.full and e.out_at is None]
+        if self.rate:
+            ticks += [c.window + c.recover_per for e in self.world.entities.values()
+                      if e.out_at is None for c in e.chars.values() if c.window is not None]
         return min(ticks) if ticks else None
 
     def run(self):
@@ -366,13 +423,17 @@ class Game:
                     inside = p.act["do"] == "exchange" or (
                         p.act["do"] == "gift" and
                         (self.rules.gift_rule in ("net", "moved") or self.world.entities[p.act["to"]].side == p.actor.side))
+                    if self.rate and res[2] is not None:
+                        self._owe(res[0], res[1], p.start)
                     landed.append((p.actor, *res, inside))
             for p in due:
                 self.pending.pop(p.actor.name, None)
             if self.rules.out_check == "before":
                 self._out()
+            if self.rate:
+                self._recover_by_clock()
             for e, c, spent, m, inside in landed:
-                if e.out_at is None:
+                if e.out_at is None and not (self.rate and m is not None):
                     self._recover(e, c, spent, m, inside)
             self._out()
             for e, *_ in landed:

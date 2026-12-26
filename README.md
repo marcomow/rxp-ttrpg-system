@@ -38,3 +38,5 @@ It prints what that character may know and which actions exist. Add the choice t
 ## Under test, not agreed
 
 [Goals for special entities](docs/PROPOSAL_GOALS.md): villains play themselves toward a goal, everybody else follows a fixed nature. `python -m rxp.goal_experiments` (about 15 seconds).
+
+[Ticks as a resolution, and three stances](docs/PROPOSAL_TICKS.md): speed and recovery as rates with a unit; goal-less entities are negative, positive or neutral. `python -m rxp.rate_experiments` (about 40 seconds).
