@@ -1,0 +1,29 @@
+[
+ {
+  "at": 27,
+  "decision": {
+   "hero": "Bard",
+   "why": "Two more blows and Birchwood is ours.",
+   "do": "harm",
+   "with": "gift",
+   "to": "Council of Birchwood",
+   "put": 3,
+   "times": 2
+  },
+  "reason": "'Council of Birchwood' can't be reached"
+ },
+ {
+  "at": 30,
+  "decision": {
+   "hero": "Knight",
+   "say": "Not blades. Nightmares. They are inside my helmet... Steady. Steady! Breathe. I am still here.",
+   "why": "Psychological raiders: I do half and take double. The Scholar was hit for the whole start of his road, so a 5-tick retreat at 6 a tick is death from 12. So I steady myself: a gift to my own strength, refunded by recovery, should be worth 3 a tick and buy time for the Bard.",
+   "do": "gift",
+   "with": "gift",
+   "to": "Knight",
+   "into": "gift",
+   "put": 3
+  },
+  "reason": "'Knight' can't be reached"
+ }
+]

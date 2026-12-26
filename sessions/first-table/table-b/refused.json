@@ -1,0 +1,13 @@
+[
+ {
+  "at": 60,
+  "decision": {
+   "hero": "Scholar",
+   "do": "wait",
+   "ticks": 3,
+   "say": "Quiet. Listen. No, nothing yet.",
+   "why": "Still the receiver; still watching the pass."
+  },
+  "reason": "it is Bard's decision now, not Scholar's"
+ }
+]

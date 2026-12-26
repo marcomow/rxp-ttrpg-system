@@ -208,13 +208,13 @@ class Game:
         x.amount += got
         t.gained += got
         self.created["interaction"] += got - put
+        self.note(f"{e.name} gives {put} {c.name}: {t.name}'s {x.name} +{got}")
         if rule in ("net", "moved"):
             # XP for what vanished on the way ("moved") or was lost ("net").
             self._lose(e, put - back if rule == "net" else max(0, put - got))
             return c, put, None
         if inside:
             return (c, put, m) if self.rules.exchange_recovers else (c, put, None)
-        self.note(f"{e.name} gives {put} {c.name}: {t.name}'s {x.name} +{got}")
         return (c, put, m) if self.rules.gift_recovers else (c, put, None)
 
     def _exchange(self, e, c, t, put, act):
