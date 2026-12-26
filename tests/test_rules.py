@@ -327,7 +327,7 @@ def test_one_lump_per_tick_is_the_old_clock():
 
 def test_a_day_spell_comes_back_after_a_day_and_never_more_than_was_spent():
     from rxp.rates import MACRO, MICRO, rates
-    a = one("A", policy="passive", amount=20, fixed=50, speed=12)
+    a = one("A", policy="passive", side="party", amount=20, fixed=50, speed=12)
     b = one("B", policy="passive", amount=999)
     w = rates({"entities": [a, b], "max_ticks": 30, "end": "x",
                "goals": [{"name": "x", "conditions": [["B", "main", "<=", 0]]}]},

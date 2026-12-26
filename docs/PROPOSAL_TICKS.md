@@ -39,7 +39,7 @@ So the medicine matters again. The five villages, share won (1,000 games):
 
 One decision per macro tick is **not** the same story: a whole fight passes on one order, for the dragon as well as for the heroes. Zoom out over quiet time, not over a fight.
 
-Zooming out must be a fast forward. If instead a macro tick is one big action (a "lump"), it breaks: whoever has the finer tick wins 100% again, because nobody can put in more than they hold.
+Zooming out must be a fast forward. If instead a macro tick is one big action (a "lump"), it breaks: whoever acts in ticks beats a twin acting in macro ticks 100% of the time again, because nobody can put in more than they hold.
 
 ## Recovery
 
