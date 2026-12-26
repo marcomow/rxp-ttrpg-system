@@ -388,3 +388,22 @@ def test_nobody_hurts_somebody_who_just_joined():
     r = play(rates(s), RATE, 1, log=True)
     gone = [t for t, x in r["log"] if x.startswith("Farmer") and x.endswith("is out")]
     assert not gone or min(gone) > 60
+
+
+def test_an_easier_village_is_smaller_and_richer_and_keeps_its_road():
+    from rxp.campaign import Desk, THEMES, build, eased
+    plain, d = Desk(), eased(Desk(), [0.5, 0, 0])
+    a, b = build(plain), build(d)
+    village, giver = THEMES["dragon"]["villages"][0], THEMES["dragon"]["givers"][0]
+
+    def held(spec, name):
+        return next(e["chars"][0]["amount"] for e in spec["entities"] if name in e["name"])
+    assert held(b, f"of {village}") < held(a, f"of {village}")
+    assert held(b, giver) > held(a, giver)
+    assert held(b, "Dragon") == held(a, "Dragon")
+    assert a["settings"] == b["settings"]
+
+
+def test_no_easing_changes_nothing():
+    from rxp.campaign import Desk, build, eased
+    assert build(eased(Desk(), [0, 0, 0]), seed=4) == build(Desk(), seed=4)

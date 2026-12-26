@@ -11,6 +11,8 @@ import json
 import random
 from dataclasses import dataclass, replace
 from itertools import combinations
+from math import exp, log
+from statistics import mean
 
 from .batch import run_many, summary
 from .rates import TICK, rates
@@ -57,6 +59,9 @@ class Desk:
     villages: int = 3        # places that can help
     needed: int = 2          # how many the heroes look for before the end
     luck: float = 0.0        # 1: negative recovery is all dice instead of fixed
+    # One (road, trouble, gift, type) per village, to balance each way through:
+    # three volumes, and the type of the gift (None: as drawn).
+    places: tuple = ()
 
     def with_(self, **kw):
         return replace(self, **kw)
@@ -107,20 +112,21 @@ def build(desk=Desk(), theme="dragon", party=3, seed=0, route=None, broken=(), t
                  "chars": [{**h, "name": "gift", "level": 1}]} for h in party]
     goals, helps = [], []
     for i in range(desk.villages):
-        v, d = t["villages"][i], far(2, 5)
+        near, hard, rich, wanted = desk.places[i] if desk.places else (1, 1, 1, None)
+        v, d = t["villages"][i], some(rng.randint(2, 5) * desk.distance * near)
         links[v] = d
         settings.append({"name": v, "links": {hub: d}})
         if (i + seed) % 2:
             who = f"{t['foe']} of {v}"
-            entities.append(negative(who, v, bad * 0.35 * desk.troubles, 0.35, rng.choice(types)))
+            entities.append(negative(who, v, bad * 0.35 * desk.troubles * hard, 0.35, rng.choice(types)))
         else:
             who = f"{t['doubter']} of {v}"
             entities.append({"name": who, "side": "neutral", "setting": v, "policy": "neutral", "chars": [
-                {"name": "strength", "type": rng.choice(types), "amount": some(bad * 0.5 * desk.troubles)}]})
+                {"name": "strength", "type": rng.choice(types), "amount": some(bad * 0.5 * desk.troubles * hard)}]})
         kind = types[i % len(types)] if i < len(types) else rng.choice(types)
         entities.append({"name": t["givers"][i], "side": "source", "setting": v, "policy": f"thanks:{who}",
-                         "chars": [{"name": "help", "type": kind, "speed": 99, "full": 0,
-                                    "amount": 0 if i in broken else some(size * 0.25 * desk.gifts)}]})
+                         "chars": [{"name": "help", "type": wanted or kind, "speed": 99, "full": 0,
+                                    "amount": 0 if i in broken else some(size * 0.25 * desk.gifts * rich)}]})
         if route is None or i in route:
             goals.append({"name": f"{v} helps", "conditions": [[who, "strength", "<=", 0]]})
             helps.append(goals[-1]["name"])
@@ -205,11 +211,100 @@ def even(danger, asks, rules=AGREED, games=60, drafts=6):
         # First on target, then fair: the worst way through as good as possible.
         miss = abs(sum(each[k]) / len(each[k]) - want)
         return (miss <= 0.12, min(each[k]) if miss <= 0.12 else -miss)
+    if rules.clock == "rate":
+        # Balance the three best drafts, keep the one that comes out fairest.
+        short = {(k, i): (desks[k, i], *many[k, i][1:], 0) for k in asks
+                 for i in sorted(range(drafts), key=lambda i: good((k, i)))[-3:]}
+        done = level(want, short, rules)
+        return redial(want, {k: min((v for q, v in done.items() if q[0] == k), key=lambda v: v[0])[1]
+                             for k in asks}, rules)
     out = {}
     for k in asks:
         i = max(range(drafts), key=lambda i: good((k, i)))
         out[k] = (desks[k, i], *many[k, i][1:], min(each[k, i]))
     return fine(want, out, rules)
+
+
+def routes(desk):
+    return list(combinations(range(desk.villages), desk.needed))
+
+
+def eased(desk, ease):
+    """Per village: a positive ease makes its trouble smaller and its gift
+    richer. The roads stay as drawn, so a long way becomes a generous one and a
+    short way a dangerous one. Only a village at the limit gets a shorter road."""
+    places = []
+    for e in ease:
+        over = max(0, e - 1)
+        places.append((round(exp(-over), 3), round(exp(-max(-0.7, min(1, e))), 3),
+                       round(exp(max(-0.7, min(0.7, e / 2))), 3), None))
+    return desk.with_(places=tuple(places))
+
+
+STEP, REACH = 1.05, 4                     # nine strengths, from 0.82 to 1.22
+BAND = [STEP ** i for i in range(-REACH, REACH + 1)]
+
+
+def level(want, chosen, rules, games=10, rounds=6):
+    """Balance every way through on its own, then the whole campaign.
+
+    With exact numbers one way through is nearly always won or nearly always
+    lost: a single Resource tips it. So the share won is taken over a band of
+    strengths, about a fifth either way. At the table the master rolls once for
+    how strong everything negative is this time.
+
+    Each route's breaking point (the threat it can bear) is brought to the same
+    height by easing its villages.
+    Returns {key: (miss, (desk, theme, party, seed, worst route))}.
+    """
+    ways = {k: routes(c[0]) for k, c in chosen.items()}
+    ease = {k: [0.0] * c[0].villages for k, c in chosen.items()}
+    threat = {k: c[0].threat for k, c in chosen.items()}
+    span = range(-2 * REACH, 2 * REACH + 1)
+    middle = range(-REACH, REACH + 1)
+    top = {}
+    for n in range(rounds):
+        cases = {(k, r, i): (build(eased(c[0].with_(threat=threat[k] * STEP ** i), ease[k]), *c[1:4],
+                                   route=r, together=True), rules)
+                 for k, c in chosen.items() for r in ways[k] + [None] for i in span}
+        res = run_many(cases, games, seed=11000 + 100 * n, size=games)
+        won = {q: summary(v, "party")["win"] for q, v in res.items()}
+        for k, c in chosen.items():
+            smooth = {r: [mean(won[k, r, i + j] for j in middle) for i in middle] for r in ways[k] + [None]}
+            for at, i in enumerate(middle):
+                each = [smooth[r][at] for r in ways[k]]
+                # The dial is a promise, so the whole campaign counts double.
+                miss = 2 * abs(smooth[None][at] - want) + max(abs(w - want) for w in each)
+                if k not in top or miss < top[k][0]:
+                    desk = eased(c[0].with_(threat=round(threat[k] * STEP ** i, 3)), ease[k])
+                    top[k] = (miss, (desk, *c[1:4], min(each)))
+            bear = {r: log(threat_for(list(zip((STEP ** i for i in middle), smooth[r])), want)) for r in smooth}
+            mid = mean(bear[r] for r in ways[k])
+            for i in range(len(ease[k])):
+                mine = [mid - bear[r] for r in ways[k] if i in r]
+                if mine and len(ways[k]) > 1:
+                    ease[k][i] += 2 * 0.85 ** n * mean(mine)
+            threat[k] *= exp((bear[None] + mid) / 2)
+    return top
+
+
+def redial(want, chosen, rules, games=10):
+    """Set the dial once more at strengths and dice not used for balancing:
+    the best of many tries always looks a little better than it is."""
+    span = [i + 0.5 for i in range(-2 * REACH, 2 * REACH)]
+    cases = {(k, r, i): (build(c[0].with_(threat=c[0].threat * STEP ** i), *c[1:4], route=r, together=True), rules)
+             for k, c in chosen.items() for r in routes(c[0]) + [None] for i in span}
+    won = {q: summary(v, "party")["win"] for q, v in run_many(cases, games, seed=17000, size=games).items()}
+    out = {}
+    for k, (d, *rest, _) in chosen.items():
+        middle = range(REACH, len(span) - REACH + 1)     # between two strengths
+        smooth = {r: [mean(won[k, r, span[j]] for j in range(m - REACH, m + REACH)) for m in middle]
+                  for r in routes(d) + [None]}
+        steps = [STEP ** (m - 2 * REACH) for m in middle]
+        x = threat_for(list(zip(steps, smooth[None])), want)
+        at = min(range(len(steps)), key=lambda i: abs(steps[i] - x))
+        out[k] = (d.with_(threat=round(d.threat * x, 3)), *rest, min(smooth[r][at] for r in routes(d)))
+    return out
 
 
 def fine(want, chosen, rules, games=200):
@@ -230,6 +325,8 @@ def make(danger=3, theme="dragon", party=3, seed=0, rules=AGREED, **desk):
     whatever should be fine-tuned. Returns (scenario, sheet for the master)."""
     d, _, _, seed, worst = even(danger, {0: (Desk(**desk), theme, party, seed)}, rules)[0]
     curve = curves({0: (d, theme, party, seed)}, 100, rules)[0]
+    if rules.clock == "rate":        # over the band here too: about a fifth either way
+        curve = [(x, mean(w for _, w in curve[max(0, i - 2):i + 3])) for i, (x, _) in enumerate(curve)]
     want = min(0.97, max(0.03, 1 - danger / 10))
     spec = build(d, theme, party, seed, together=rules.clock == "rate")
     softer, harder = (threat_for(curve, min(0.97, max(0.03, want + x))) for x in (0.2, -0.2))
@@ -252,6 +349,9 @@ def sheet(spec, danger, desk, softer, harder, worst):
                 lines.append(f"  {word[e['side']]}: {e['name']}, {n} {c['type']}{more}")
     lines += ["", f"Any {desk.needed} of {desk.villages} places are enough before the end. "
               f"The hardest way through is won {round(10 * worst)} times in 10."]
+    if spec.get("clock"):
+        lines += ["", "Before the first session, roll one ten-sided die, once: that is how strong everything negative",
+                  "and neutral is this time. 1 is a fifth weaker, 5 is as written, 10 is a fifth stronger."]
     return "\n".join(lines)
 
 

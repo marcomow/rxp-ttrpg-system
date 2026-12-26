@@ -57,3 +57,22 @@ One clock, rates, and a last enemy with a goal; troubles are one big characteris
 | 50% (danger 5) | 46% | 7 points | 3% |
 
 The dial holds. **The routes got more uneven**: with an enemy that comes to town, a slow or badly suited route is close to lost.
+
+## Every route balanced on its own
+
+Why routes failed (63 routes): the heroes ran out of time or Resources on the way. On the 11 weak ones (3% won), a road cut to 40% gave 77% and a trouble cut to 60% gave 76%; a doubled gift only 23%, a gift of the type that suits the last enemy 5%.
+
+A second finding: **with exact numbers a route is nearly always won or nearly always lost.** One Resource tips it, so "70% won" meant that the heroes happened to pick a good road. The generator now looks at a band of strengths, about a fifth either way, and the master rolls once per campaign for how strong the negative and neutral side is. A saved scenario holds the middle strength only.
+
+The generator eases a weak village (smaller trouble, richer gift) and does the opposite to a strong one, until all routes can bear the same threat. Roads stay as drawn: a long way becomes generous, a short one dangerous. Then it sets the dial again with fresh dice.
+
+Six campaigns, 21 routes, fresh dice and strengths:
+
+| Asked | Whole campaign | Typical miss | Worst route, average | Weakest route of all | Best route, average | Routes within 15 points |
+|---|---|---|---|---|---|---|
+| 70% | 71% | 4 points | 64% | 53% | 79% | 81% |
+| 50% | 54% | 7 points | 39% | 27% | 65% | 52% |
+
+For comparison, eight campaigns at 70% over the same kind of band without balancing: worst route 43% on average, the weakest 9%.
+
+One campaign takes about 25 seconds. Scripted players only.
