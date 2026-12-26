@@ -1,0 +1,114 @@
+{
+ "stay": {
+  "leaves after a tick, number of foes": {
+   "1": {
+    "got away": 0,
+    "left of 18": 0
+   },
+   "2": {
+    "got away": 1,
+    "left of 18": 2
+   },
+   "3": {
+    "got away": 1,
+    "left of 18": 2
+   },
+   "5": {
+    "got away": 1,
+    "left of 18": 2
+   }
+  },
+  "stands and fights": [
+   0,
+   3
+  ],
+  "runs at 12 of 18, rests, returns": [
+   0,
+   3
+  ]
+ },
+ "one": {
+  "leaves after a tick, number of foes": {
+   "1": {
+    "got away": 1,
+    "left of 18": 6
+   },
+   "2": {
+    "got away": 1,
+    "left of 18": 8
+   },
+   "3": {
+    "got away": 1,
+    "left of 18": 4
+   },
+   "5": {
+    "got away": 1,
+    "left of 18": 2
+   }
+  },
+  "stands and fights": [
+   0,
+   3
+  ],
+  "runs at 12 of 18, rests, returns": [
+   1,
+   136
+  ]
+ },
+ "in_flight": {
+  "leaves after a tick, number of foes": {
+   "1": {
+    "got away": 1,
+    "left of 18": 6
+   },
+   "2": {
+    "got away": 1,
+    "left of 18": 6
+   },
+   "3": {
+    "got away": 1,
+    "left of 18": 2
+   },
+   "5": {
+    "got away": 1,
+    "left of 18": 2
+   }
+  },
+  "stands and fights": [
+   0,
+   3
+  ],
+  "runs at 12 of 18, rests, returns": [
+   1,
+   136
+  ]
+ },
+ "gone": {
+  "leaves after a tick, number of foes": {
+   "1": {
+    "got away": 1,
+    "left of 18": 12
+   },
+   "2": {
+    "got away": 1,
+    "left of 18": 10
+   },
+   "3": {
+    "got away": 1,
+    "left of 18": 6
+   },
+   "5": {
+    "got away": 1,
+    "left of 18": 2
+   }
+  },
+  "stands and fights": [
+   0,
+   3
+  ],
+  "runs at 12 of 18, rests, returns": [
+   1,
+   96
+  ]
+ }
+}

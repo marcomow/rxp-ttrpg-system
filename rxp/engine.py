@@ -98,6 +98,8 @@ class Game:
             if act["to"] not in links:
                 raise IllegalAction(f"no way from {e.setting} to {act['to']}")
             self.pending[e.name] = Pending(e, act, self.tick + max(1, links[act["to"]]))
+            if self.rules.leaving != "stay":
+                self._set_off(e)
             return
         if do not in INTERACTIONS:
             raise IllegalAction(f"unknown action {do!r}")
@@ -120,12 +122,32 @@ class Game:
             raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
         self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, put), self.tick)
 
+    def _set_off(self, e):
+        """On the road nobody new can reach `e`: a place of its own."""
+        from .model import Setting
+        road = f"the road ({e.name})"
+        self.world.settings[road] = Setting(road, scale=self.local(e))
+        e.left = (e.setting, self.tick, {"one": 1, "in_flight": 10 ** 9, "gone": 0}[self.rules.leaving])
+        for o in self.world.entities.values():
+            if o is e or o.on == e.name:
+                o.setting = road
+
+    def _parting(self, p, t):
+        """Was this blow already on its way when `t` left?"""
+        if t.left is None or p.act["do"] != "harm":
+            return False
+        start, when, blows = t.left
+        if p.actor.setting != start or p.start > when or blows < 1:
+            return False
+        t.left = (start, when, blows - 1)
+        return True
+
     # ---- landing -------------------------------------------------------
     def _land(self, p):
         """Resolve one action. Returns (characteristic, spent, multiplier) or None."""
         e, act = p.actor, p.act
         if act["do"] == "travel":
-            e.setting = act["to"]
+            e.setting, e.left = act["to"], None
             for o in self.world.entities.values():
                 if o.on == e.name:
                     o.setting = e.setting
@@ -135,7 +157,7 @@ class Game:
         c = e.chars[act["with"]]
         t = self.world.entities[act["to"]]
         put = min(act["put"], c.amount)
-        if put <= 0 or t.setting != e.setting or t.out_at is not None:
+        if put <= 0 or t.out_at is not None or t.setting != e.setting and not self._parting(p, t):
             self.note(f"{e.name}'s action fails")
             return None
         if act["do"] == "harm" and t.side == e.side:

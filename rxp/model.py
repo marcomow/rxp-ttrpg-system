@@ -27,7 +27,7 @@ class Entity:
     __slots__ = ("name", "side", "setting", "chars", "policy", "accepts",
                  "initiative", "growth", "xp", "xp_total", "lost", "gained",
                  "spent", "out_at", "flavor", "known", "scale",
-                 "goals", "on", "joins", "hit_by", "parallel", "free")
+                 "goals", "on", "joins", "hit_by", "parallel", "free", "left")
 
     def __init__(self, name, chars, side=None, setting="here", policy="passive",
                  accepts=(), initiative=0, growth=(), flavor="", scale=None,
@@ -56,6 +56,7 @@ class Entity:
         self.growth = [tuple(g) for g in growth]
         self.xp = self.xp_total = self.lost = self.gained = self.spent = 0
         self.out_at = None
+        self.left = None  # (from where, when, what may still hit) on the road
         self.known = set()
 
     @property

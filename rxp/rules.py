@@ -22,6 +22,10 @@ class Rules:
     # What a type advantage multiplies: the "effect" (a lock of 15 costs a
     # warrior 30) or the actor's "recovery" ("efficiency acts on recovery").
     efficiency_on: str = "effect"
+    # TRIAL, not agreed: what can still hit somebody who leaves a place.
+    # "stay": everything, until they arrive. "one": the first blow that was on
+    # its way. "in_flight": every blow that was on its way. "gone": nothing.
+    leaving: str = "stay"
     strong: float = 2.0
     weak: float = 0.5
     # Same type against same type, for the five base types.

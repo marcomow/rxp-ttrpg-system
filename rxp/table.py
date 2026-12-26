@@ -80,7 +80,10 @@ class TableGame(Game):
             if t and act["do"] in ("harm", "perceive") and act.get("pool") is None and t.chars:
                 act["pool"] = next(iter(t.chars))
         # Checked here, so that a wrong decision is refused before it counts.
-        if act["do"] != "wait":
+        if act["do"] == "travel":
+            if act.get("to") not in self.world.settings[e.setting].links:
+                raise IllegalAction(f"no way from {e.setting} to {act.get('to')}")
+        elif act["do"] != "wait":
             self.declare(e, act)
             del self.pending[e.name]
         self.left.pop(0)

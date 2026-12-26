@@ -425,3 +425,10 @@ def test_whoever_waits_at_the_table_is_woken_on_time():
         "goals": [{"name": "through", "conditions": [["Wall", "stone", "<=", 0]]}], "end": "through"}
     g, kind, who = replay(spec, {"seats": ["Hero"], "seed": 1}, [{"hero": "Hero", "do": "wait", "ticks": 4}])
     assert (kind, who, g.tick) == ("decide", "Hero", 40)
+
+
+def test_running_away_costs_one_last_blow():
+    from rxp.retreat_experiments import leaves_after, place, tries
+    left = {rule: 18 - tries(place(1, bed=False), leaves_after(1), rule, 1)[0]["lost"]["Knight"]
+            for rule in ("stay", "one", "gone")}
+    assert left == {"stay": 0, "one": 6, "gone": 12}

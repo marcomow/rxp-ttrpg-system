@@ -448,19 +448,39 @@ def thanks(trouble):
             return WAIT
         _, who, into = min(near)
         return {"do": "gift", "with": c.name, "to": who, "into": into, "put": c.amount}
-    policy.peaceful = True
+    policy.peaceful, policy.trouble = True, trouble
     return policy
 
 
-def band(style="smart", rest_below=0.6, rested=0.95):
-    """Heroes who stay together: one shared route, one shared rest."""
+def thankful(game, e):
+    """Somebody here is about to give the party something."""
+    for o in game.here(e):
+        trouble = getattr(game.policies[o.name], "trouble", None)
+        if trouble and o.total > 0 and game.world.entities[trouble].total <= 0:
+            types = {c.type for c in o.chars.values()}
+            if any(h.side == "party" and types & {c.type for c in h.chars.values()}
+                   for h in [e, *game.here(e)]):
+                return True
+    return False
+
+
+def band(style="smart", rest_below=0.6, rested=0.95, flees_below=0):
+    """Heroes who stay together: one shared route, one shared rest. With
+    `flees_below`, all leave a fight once one of them is that low."""
     fighting = fight(style)
 
     def policy(game, e):
-        if foes(game, e):
-            return fighting(game, e)
         us = [o for o in game.world.entities.values() if o.side == "party" and o.out_at is None]
         plan = game.__dict__.setdefault("plan", {})
+        if foes(game, e):
+            if any(o.total < flees_below * sum(c.full for c in o.chars.values()) for o in us):
+                plan["rest"] = True
+            beds = sorted({o.setting for o in game.world.entities.values() if game.policies[o.name] is source})
+            step = flees_below and plan.get("rest") and beds and travel_step(game, e.setting, beds[0])
+            return {"do": "travel", "to": step} if step else fighting(game, e)
+        # Who has left can't be thanked any more; "stay" still reaches them.
+        if game.rules.leaving != "stay" and thankful(game, e):
+            return WAIT
         if any(o.name in game.pending and game.pending[o.name].act.get("to") == e.setting
                and game.pending[o.name].act["do"] == "travel" for o in us):
             return WAIT  # somebody is about to arrive here
@@ -506,7 +526,7 @@ NAMED = {
     # Weather: negative, but nobody can fight it.
     "storm": nature("anyone", foe=False), "storm_in_turn": in_turn(),
     "guard": guard, "keeper": keeper, "attacker": attacker, "bystander": neutral(0),
-    "band": band(), "band_patient": band("patient"),
+    "band": band(), "band_wary": band(flees_below=0.4), "band_patient": band("patient"),
     "band_tired": band(rest_below=0.3), "band_random": band("random"), "source": source, "barter": barter, "driven": driven,
 }
 
