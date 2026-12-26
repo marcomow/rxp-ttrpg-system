@@ -14,9 +14,7 @@ from .experiments import one
 from .goal_experiments import army
 from .pack_experiments import GOBLIN, HERO, pack
 from .rates import rates
-from .rules import AS_WRITTEN
-
-ALL = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
+from .rules import AGREED as ALL, AS_WRITTEN
 
 
 def farmers(n):

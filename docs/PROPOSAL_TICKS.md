@@ -1,6 +1,6 @@
-# TRIAL: ticks as a resolution, and three stances
+# ticks as a resolution, and three stances
 
-**Status: under test. Not agreed, and not in the rules doc.** Level 0.
+**Status: agreed on 26 December 2026; in the rules doc.** Level 0.
 
 ## The time idea
 

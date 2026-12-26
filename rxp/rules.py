@@ -116,4 +116,8 @@ AS_WRITTEN = Rules()
 OLD_GIFTS = Rules(gift_rule="plain", gift_max_one=False, gift_recovers=True,
                   exchange_recovers=True)
 PROPOSED = Rules(key_mode="key", gift_below_price=True, cap_full=True, spill=True)
-PRESETS = {"as_written": AS_WRITTEN, "proposed": PROPOSED}
+# AGREED 26 December 2026: one clock, speed and recovery as rates with a unit.
+# Scenarios have to go through rates() first. AS_WRITTEN is the same without it,
+# kept because the first findings were made with it.
+AGREED = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
+PRESETS = {"agreed": AGREED, "as_written": AS_WRITTEN, "proposed": PROPOSED}

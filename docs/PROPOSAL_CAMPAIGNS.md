@@ -1,6 +1,6 @@
-# PROPOSAL: a campaign from one dial and a theme
+# a campaign from one dial and a theme
 
-**Status: under test. Not agreed, and not in the rules doc.**
+**Status: agreed on 26 December 2026 as a first version; in the rules doc.** The numbers below were made before the agreed rules were all switched on; see the end.
 
 ## The idea
 
@@ -46,3 +46,14 @@ The players are one script. Same campaigns, danger 3: patient heroes 66%, heroes
 | ambush | 82% | 60% |
 | gifts | 54% | 81% |
 | rest, distance | 72% | 72% |
+
+## With the agreed rules (the default since 26 December 2026)
+
+One clock, rates, and a last enemy with a goal; troubles are one big characteristic. Ten campaigns, 150 fresh games each:
+
+| Asked | Won | Typical miss | Worst route, average |
+|---|---|---|---|
+| 70% (danger 3) | 67% | 5 points | 12% |
+| 50% (danger 5) | 46% | 7 points | 3% |
+
+The dial holds. **The routes got more uneven**: with an enemy that comes to town, a slow or badly suited route is close to lost.

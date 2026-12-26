@@ -33,7 +33,7 @@ def wins(cases, games, seed=10_000):
 
 
 def tuned(asks, games=100, dials=DIALS):
-    c = curves(asks, games)
+    c = curves(asks, games, AS_WRITTEN)
     return {(k, d): asks[k][0].with_(threat=threat_for(c[k], 1 - d / 10)) for k in asks for d in dials}, c
 
 
@@ -95,7 +95,7 @@ def drafted():
     """Danger 3, one draft against the best of six."""
     asks, out = drafts(15), {}
     for label, n in (("first draft", 1), ("best of six drafts", 6)):
-        chosen = even(3, asks, drafts=n)
+        chosen = even(3, asks, AS_WRITTEN, drafts=n)
         cases = {}
         for k, (d, t, p, s, _) in chosen.items():
             cases[k, "any"] = (build(d, t, p, s), AS_WRITTEN)

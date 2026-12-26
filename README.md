@@ -14,7 +14,7 @@ python -m pytest                                        # the rules document's o
 python -m rxp run scenarios/five_villages.json          # one game, told tick by tick
 python -m rxp batch scenarios/five_villages.json --games 10000 --rules proposed
 python -m rxp batch scenarios/five_villages.json --set level_guards=true
-python -m rxp run scenarios/mayors_daughter.json --rules proposed --fine forest   # small ticks in the forest
+python -m rxp run scenarios/mayors_daughter.json --fine forest   # micro ticks in the forest
 python -m rxp budget scenarios/five_villages.json       # Resources per type in each setting
 python -m rxp experiments                               # the standard balance questions
 ```
@@ -35,7 +35,7 @@ python -m rxp play scenarios/mayors_daughter.json --rules proposed --seed 7 --se
 
 It prints what that character may know and which actions exist. Add the choice to `my_choices.json` (a JSON list) and run it again. The engine enforces the rules; the player only chooses. `sessions/` has one recorded game.
 
-## Under test, not agreed
+## Agreed on 26 December 2026, with their tests
 
 [Goals for special entities](docs/PROPOSAL_GOALS.md): villains play themselves toward a goal, everybody else follows a fixed nature. `python -m rxp.goal_experiments` (about 15 seconds).
 

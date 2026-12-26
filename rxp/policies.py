@@ -347,7 +347,7 @@ def in_turn(foe=False):
 
 
 def neutral(leaves_below=0.5):
-    """TRIAL: harms nobody first. Answers whoever harms it, and leaves once it
+    """Harms nobody first. Answers whoever harms it, and leaves once it
     is down to that share of its full Resources."""
     def policy(game, e):
         if e.hit_by is None:
@@ -498,7 +498,7 @@ NAMED = {
     "tempo": fight("tempo"), "heavy": fight("heavy"),
     "allin": fight("allin"), "random": fight("random"),
     "quest": quest("smart"), "quest_patient": quest("patient"),
-    # TRIAL: the three stances of an entity without goals. Neutral never acts:
+    # The three stances of an entity without goals. Neutral never acts:
     # it can still be traded with, persuaded or harmed.
     "negative": nature("anyone"), "positive": source, "neutral": None,
     # Weather: negative, but nobody can fight it.

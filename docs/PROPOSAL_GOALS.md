@@ -1,6 +1,6 @@
-# PROPOSAL: goals for special entities
+# goals for special entities
 
-**Status: a proposal under test. Not agreed, and not in the rules doc.**
+**Status: agreed on 26 December 2026 (goals for special entities); in the rules doc.** The "nature" of everything else became the three stances, see PROPOSAL_TICKS.md.
 It would belong to the base game (level 0).
 
 ## The idea

@@ -5,6 +5,7 @@ import sys
 from .batch import run_many, summary
 from .engine import play
 from .model import World, load
+from .rates import MICRO, rates
 from .rules import PRESETS
 from .zoom import zoom
 
@@ -34,7 +35,7 @@ def main():
                        ("play", "take a seat, one decision at a time")):
         q = sub.add_parser(name, help=text)
         q.add_argument("scenario")
-        q.add_argument("--rules", choices=sorted(PRESETS), default="as_written")
+        q.add_argument("--rules", choices=sorted(PRESETS), default="agreed")
         q.add_argument("--set", action="append", metavar="SWITCH=VALUE")
         q.add_argument("--seed", type=int, default=0)
         q.add_argument("--fine", action="append", metavar="SETTING",
@@ -79,7 +80,10 @@ def main():
             json.dump(out, f, indent=1)
         return
     spec, rules = load(a.scenario), rules_from(a)
-    if a.fine:
+    if rules.clock == "rate":
+        if spec.get("clock") != "rate":
+            spec = rates(spec, zooms={s: MICRO for s in a.fine or ()})
+    elif a.fine:
         spec = zoom(spec, a.fine)
     if a.cmd == "run":
         res = play(spec, rules, a.seed, log=True)

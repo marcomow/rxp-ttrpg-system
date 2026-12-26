@@ -1,4 +1,4 @@
-"""PROPOSAL under test: a campaign from one dial and a theme.
+"""A campaign from one dial and a theme.
 
     make(danger=3, theme="dragon")      -> a campaign heroes lose 3 times in 10
     make(3, "plague", villages=4, boss=1.2, gifts=0.8)   -> the mixing desk
@@ -13,8 +13,8 @@ from dataclasses import dataclass, replace
 from itertools import combinations
 
 from .batch import run_many, summary
-from .rates import rates
-from .rules import AS_WRITTEN
+from .rates import TICK, rates
+from .rules import AGREED, AS_WRITTEN
 
 THEMES = {
     "dragon": {
@@ -71,9 +71,9 @@ def build(desk=Desk(), theme="dragon", party=3, seed=0, route=None, broken=(), t
 
     route: only these villages count (to test one way through).
     broken: villages whose help is lost.
-    together: every trial at once. Speeds and recoveries are rates on one
-        clock, troubles are packs, and the last enemy has a goal of its own: a
-        hunger is tied to it and it feeds on the hub, which has to survive.
+    together: all agreed rules. Speeds and recoveries are rates on one clock,
+        and the last enemy has a goal of its own: a hunger is tied to it and it
+        feeds on the hub, which has to survive. The generator uses this.
     """
     t, rng = THEMES[theme], random.Random(seed)
     party = party_of(party) if isinstance(party, int) else party
@@ -138,12 +138,6 @@ def build(desk=Desk(), theme="dragon", party=3, seed=0, route=None, broken=(), t
 def all_on(spec, hub, boss):
     for e in spec["entities"]:
         c = e["chars"][0]
-        if e["side"] == "negative" and e["name"] != boss:
-            k = min(c["speed"], 5)  # one member per point of speed
-            e["parallel"] = True
-            e["chars"] = [{**c, "name": f"member {i + 1}", "speed": c["speed"] // k + (i < c["speed"] % k),
-                           "amount": c["amount"] // k + (i < c["amount"] % k),
-                           "fixed": c["fixed"] // k + (i < c["fixed"] % k), "variable": 0} for i in range(k)]
         if e["name"] == boss:
             big = c["amount"]
             e["policy"], e["goals"] = "driven", [[boss, "strength", ">=", round(0.8 * big)]]
@@ -155,11 +149,6 @@ def all_on(spec, hub, boss):
                     "per": max(1, round(1000 / big)), "recover_per": max(1, round(1000 / big))}]},
         {"name": "People", "side": "neutral", "setting": hub, "policy": f"feed:{boss}",
          "chars": [{"name": "lives", "type": typ, "amount": big, "speed": max(1, big // 10)}]}]
-    # A pack is beaten when every member is.
-    packs = {e["name"]: [c["name"] for c in e["chars"]] for e in spec["entities"] if e.get("parallel")}
-    for g in spec["goals"]:
-        g["conditions"] = [x for n, c, op, v in g["conditions"]
-                           for x in ([[n, m, op, v] for m in packs[n]] if n in packs else [[n, c, op, v]])]
     spec["goals"][-1]["conditions"].append(["People", "lives", ">=", 1])
     return rates(spec)
 
@@ -167,9 +156,9 @@ def all_on(spec, hub, boss):
 GRID = tuple(round(0.45 * 1.09 ** i, 3) for i in range(22))   # 0.45 to about 2.7
 
 
-def curves(asks, games=100, rules=AS_WRITTEN, grid=GRID, seed=0):
+def curves(asks, games=100, rules=AGREED, grid=GRID, seed=0):
     """asks: {key: (desk, theme, party, seed)} -> {key: [(threat, share won)]}."""
-    cases = {(k, x): (build(d.with_(threat=x), t, p, s), rules)
+    cases = {(k, x): (build(d.with_(threat=x), t, p, s, together=rules.clock == "rate"), rules)
              for k, (d, t, p, s) in asks.items() for x in grid}
     res = run_many(cases, games, seed=seed, size=50)
     return {k: [(x, summary(res[k, x], "party")["win"]) for x in grid] for k in asks}
@@ -197,7 +186,7 @@ def threat_for(curve, want):
     return xs[-1]
 
 
-def even(danger, asks, rules=AS_WRITTEN, games=60, drafts=6):
+def even(danger, asks, rules=AGREED, games=60, drafts=6):
     """Several drafts of each campaign; keep the one whose worst route is best.
 
     asks as in `curves`. Returns {key: (desk, theme, party, seed, worst route)}.
@@ -206,7 +195,7 @@ def even(danger, asks, rules=AS_WRITTEN, games=60, drafts=6):
     many = {(k, i): (d, t, p, 1000 * s + i) for k, (d, t, p, s) in asks.items() for i in range(drafts)}
     c = curves(many, games, rules, GRID[::2])
     desks = {k: many[k][0].with_(threat=round(threat_for(c[k], want), 3)) for k in many}
-    cases = {(k, r): (build(desks[k], *many[k][1:], route=r), rules) for k in many
+    cases = {(k, r): (build(desks[k], *many[k][1:], route=r, together=rules.clock == "rate"), rules) for k in many
              for r in combinations(range(desks[k].villages), desks[k].needed)}
     each = {}
     for (k, _), res in run_many(cases, games, seed=5000, size=50).items():
@@ -226,7 +215,7 @@ def even(danger, asks, rules=AS_WRITTEN, games=60, drafts=6):
 def fine(want, chosen, rules, games=200):
     """Small steps around the first guess; keep what lands closest."""
     steps = [1 + x / 100 for x in range(-10, 11, 2)]
-    cases = {(k, x): (build(d.with_(threat=d.threat * x), t, p, s), rules)
+    cases = {(k, x): (build(d.with_(threat=d.threat * x), t, p, s, together=rules.clock == "rate"), rules)
              for k, (d, t, p, s, _) in chosen.items() for x in steps}
     got = {k: summary(r, "party")["win"] for k, r in run_many(cases, games, seed=7000, size=50).items()}
     out = {}
@@ -236,28 +225,29 @@ def fine(want, chosen, rules, games=200):
     return out
 
 
-def make(danger=3, theme="dragon", party=3, seed=0, rules=AS_WRITTEN, **desk):
+def make(danger=3, theme="dragon", party=3, seed=0, rules=AGREED, **desk):
     """The whole thing: one dial (campaigns lost out of ten), a theme, and
     whatever should be fine-tuned. Returns (scenario, sheet for the master)."""
     d, _, _, seed, worst = even(danger, {0: (Desk(**desk), theme, party, seed)}, rules)[0]
     curve = curves({0: (d, theme, party, seed)}, 100, rules)[0]
     want = min(0.97, max(0.03, 1 - danger / 10))
-    spec = build(d, theme, party, seed)
+    spec = build(d, theme, party, seed, together=rules.clock == "rate")
     softer, harder = (threat_for(curve, min(0.97, max(0.03, want + x))) for x in (0.2, -0.2))
     return spec, sheet(spec, danger, d, min(softer, d.threat), max(harder, d.threat), worst)
 
 
 def sheet(spec, danger, desk, softer, harder, worst):
     """What the master reads: per setting, how much of what."""
-    word = {"negative": "negative", "source": "positive", "neutral": "neutral", "party": "party"}
+    word = {"negative": "negative", "source": "positive", "neutral": "neutral", "party": "party",
+            "hunger": "tied to the last enemy"}
     lines = [f"Danger {danger:g}: scripted heroes lose about {danger:g} in 10.", ""]
     for s in spec["settings"]:
         there = [e for e in spec["entities"] if e["setting"] == s["name"] and e["side"] != "party"]
-        lines.append(f"{s['name']} (roads: {', '.join(f'{k} {v}' for k, v in s['links'].items())})")
+        lines.append(f"{s['name']} (roads: {', '.join(f'{k} {v // (TICK if spec.get("clock") else 1)}' for k, v in s['links'].items())})")
         for e in there:
             for c in e["chars"]:
                 n, more = c["amount"], ""
-                if e["side"] != "source":
+                if e["side"] == "negative" or e["side"] == "neutral" and e["name"] != "People":
                     more = f" ({round(n * softer / desk.threat)} easier, {round(n * harder / desk.threat)} harder)"
                 lines.append(f"  {word[e['side']]}: {e['name']}, {n} {c['type']}{more}")
     lines += ["", f"Any {desk.needed} of {desk.villages} places are enough before the end. "

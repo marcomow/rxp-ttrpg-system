@@ -1,5 +1,7 @@
 # The rules as the simulator understands them
 
+The default rules are `agreed` (`rxp/rules.py`): `as_written` plus one clock of micro ticks, with speed and recovery as rates. `docs/FINDINGS.md` was made with `as_written`, before that was agreed on 26 December 2026.
+
 Source: the rules document, "TTRPG system rules", as of 26 December 2026. The simulator covers the base game only (level 0). Opacity and degradation are additional modules (level 1) and are not in it.
 
 ## A tick
@@ -18,7 +20,7 @@ Source: the rules document, "TTRPG system rules", as of 26 December 2026. The si
 | Lands after | `put ÷ speed`, rounded up, times the setting's scale |
 | Really spent | `min(put, what is left in the pool when it lands)` |
 | Harm done | `spent × type multiplier`, rounded down, at most what the target's pool holds |
-| Recovered | `fixed + die`, at most what was spent |
+| Recovered | `fixed + die` once per its own unit of time, counting all the time worked, at most what was spent (`as_written`: once per action) |
 | XP | Resources lost after recovery, whether spent or taken by others |
 | Perception | succeeds when `spent × type multiplier ≥ target's level` |
 
@@ -65,7 +67,8 @@ Each is a switch in `rxp/rules.py`. "As written" is what is agreed, read literal
 Also assumed:
 
 - An entity does one action at a time.
-- One plain tick size everywhere, unless a run asks for small ticks in some settings (`--fine`, a trial: ten small ticks to a regular one).
+- Ten micro ticks to a tick, ten ticks to a macro tick, one clock everywhere. Scenarios are written per tick. Zoomed out, an entity repeats its last order; `--fine <setting>` zooms a setting in to micro ticks.
+- Entities with goals play themselves. Every other entity is negative, positive or neutral, and chance or turn order picks the victim.
 - Trades earn no XP.
 - Interacting reveals the type for free. The document says the actor pays for that perception.
 - Sources refill by the clock (from the project's notes, not yet a rule).

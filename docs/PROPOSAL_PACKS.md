@@ -1,6 +1,6 @@
-# TRIAL: packs, and everything at once
+# packs, and everything at once
 
-**Status: under test. Not agreed, and not in the rules doc.**
+**Status: agreed on 26 December 2026: one action with one characteristic at a time, and a pack is one entity with one big characteristic.** Packs whose members all act were tested and not taken.
 
 ## A pack as one entity
 
@@ -43,6 +43,8 @@ The stance alone is enough to run it. But "defend, then leave when losing" only 
 
 Which test had what before this:
 - The gift rule was under everything since it was agreed. Goals and the farmers were first tested without rates. The storm, the shepherds and the daughter already ran with rates. Packs and the campaign generator ran **without** rates and goals; the first day's questions ran with none of it.
+
+These numbers had packs whose members all act, which was not taken. The generator now uses one big characteristic; its current numbers are in PROPOSAL_CAMPAIGNS.md.
 
 What changed:
 - **Campaigns get much harder.** Tuned without the additions, 71% won; the same campaigns with everything on, 22%. Tuned again with everything on: 62% where 70% was asked, typical miss 9 points instead of 4.

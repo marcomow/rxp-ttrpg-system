@@ -1,4 +1,4 @@
-"""PROPOSAL under test: only special entities have goals; the rest have a nature.
+"""Only special entities have goals; the rest have a nature.
 
 Run with: python -m rxp.goal_experiments
 """

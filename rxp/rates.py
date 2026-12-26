@@ -1,4 +1,4 @@
-"""TRIAL, not agreed: ticks as a resolution, speed as a rate.
+"""Agreed 26 December 2026: ticks as a resolution, speed as a rate.
 
 One clock for the whole world. 10 micro ticks = 1 tick, 10 ticks = 1 macro tick
 (very roughly minute, hour, day). A speed says how many Resources per which
@@ -16,7 +16,7 @@ def rates(spec, zoom=TICK, zooms=None, units=None):
     differs. units: {characteristic name: (speed unit, recovery unit)}.
     """
     zooms, units = zooms or {}, units or {}
-    out = {**spec, "max_ticks": spec.get("max_ticks", 1000) * TICK}
+    out = {**spec, "clock": "rate", "max_ticks": spec.get("max_ticks", 1000) * TICK}
     out["settings"] = [
         {**s, "scale": zooms.get(s["name"], zoom),
          "links": {k: v * TICK for k, v in s.get("links", {}).items()}}

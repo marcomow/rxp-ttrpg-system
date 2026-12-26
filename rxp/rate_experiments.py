@@ -1,4 +1,4 @@
-"""TRIAL: ticks as a resolution, speed as a rate (docs/PROPOSAL_TICKS.md).
+"""Ticks as a resolution, speed as a rate (docs/PROPOSAL_TICKS.md).
 
 Run with: python -m rxp.rate_experiments
 """

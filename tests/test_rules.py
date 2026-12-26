@@ -299,7 +299,7 @@ def test_a_fixed_nature_picks_the_same_kind_of_victim():
     assert r["lost"]["Knight"] > 0 and r["lost"]["Pilgrim"] == 0
 
 
-# TRIAL: ticks as a resolution, and the three stances (docs/PROPOSAL_TICKS.md)
+# Ticks as a resolution, and the three stances (docs/PROPOSAL_TICKS.md)
 
 RATE = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
 
