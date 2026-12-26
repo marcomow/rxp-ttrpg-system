@@ -34,3 +34,7 @@ python -m rxp play scenarios/mayors_daughter.json --rules proposed --seed 7 --se
 ```
 
 It prints what that character may know and which actions exist. Add the choice to `my_choices.json` (a JSON list) and run it again. The engine enforces the rules; the player only chooses. `sessions/` has one recorded game.
+
+## Under test, not agreed
+
+[Goals for special entities](docs/PROPOSAL_GOALS.md): villains play themselves toward a goal, everybody else follows a fixed nature. `python -m rxp.goal_experiments` (about 15 seconds).

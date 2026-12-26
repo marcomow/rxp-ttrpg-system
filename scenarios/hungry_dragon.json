@@ -1,0 +1,21 @@
+{"settings": [
+  {"name": "village", "links": {"pasture": 2, "lair": 6}, "flavor": "Everybody looks at the sky."},
+  {"name": "pasture", "links": {"village": 2, "lair": 4}, "flavor": "Fewer sheep every week."},
+  {"name": "lair", "links": {"village": 6, "pasture": 4}}],
+ "entities": [
+  {"name": "Knight", "side": "party", "setting": "village", "policy": "quest", "chars": [
+    {"name": "sword", "type": "physical", "amount": 24, "level": 2, "fixed": 3, "variable": 2, "speed": 4}]},
+  {"name": "Bard", "side": "party", "setting": "village", "policy": "quest", "chars": [
+    {"name": "charm", "type": "social", "amount": 20, "level": 2, "fixed": 3, "variable": 2, "speed": 3},
+    {"name": "purse", "type": "economic", "amount": 20, "level": 1, "speed": 5}]},
+  {"name": "Dragon", "setting": "lair", "policy": "driven", "flavor": "Old, and always hungry.",
+   "goals": [["Dragon", "strength", ">=", 34]], "chars": [
+    {"name": "strength", "type": "physical", "amount": 44, "level": 4, "fixed": 2, "variable": 2, "speed": 4}]},
+  {"name": "Hunger", "on": "Dragon", "setting": "lair", "policy": "afflict:Dragon", "scale": 2, "chars": [
+    {"name": "hunger", "type": "physical", "amount": 9, "level": 4, "fixed": 1, "speed": 1}]},
+  {"name": "Herd", "side": "shepherds", "setting": "pasture", "policy": "feed:Dragon", "chars": [
+    {"name": "sheep", "type": "physical", "amount": 60, "level": 1, "speed": 4}]},
+  {"name": "Shepherd", "side": "shepherds", "count": 3, "setting": "pasture", "policy": "nature:anyone", "chars": [
+    {"name": "crook", "type": "physical", "amount": 6, "level": 1, "fixed": 0, "variable": 2, "speed": 1}]}],
+ "goals": [{"name": "safe", "conditions": [["Dragon", "strength", "<=", 0], ["Herd", "sheep", ">=", 1]]}],
+ "end": "safe", "max_ticks": 400}

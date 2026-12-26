@@ -1,0 +1,1707 @@
+{
+ "villain_alone": {
+  "hungry, guarded herd": {
+   "shepherds_killed": 3,
+   "sheep_eaten": 60
+  },
+  "hungry, nobody guards the herd": {
+   "shepherds_killed": 0,
+   "sheep_eaten": 60
+  },
+  "never hungry": {
+   "shepherds_killed": 0,
+   "sheep_eaten": 0
+  }
+ },
+ "storm": {
+  "nature: anyone, by chance": {
+   "road of 4 ticks": 1.0,
+   "road of 6 ticks": 0.985,
+   "road of 8 ticks": 0.845,
+   "road of 10 ticks": 0.62,
+   "road of 12 ticks": 0.387
+  },
+  "nature: the strongest": {
+   "road of 4 ticks": 1.0,
+   "road of 6 ticks": 1.0,
+   "road of 8 ticks": 1.0,
+   "road of 10 ticks": 1.0,
+   "road of 12 ticks": 1.0
+  },
+  "master is kind (never strikes)": {
+   "road of 4 ticks": 1.0,
+   "road of 6 ticks": 1.0,
+   "road of 8 ticks": 1.0,
+   "road of 10 ticks": 1.0,
+   "road of 12 ticks": 1.0
+  },
+  "master is cruel (always the weakest)": {
+   "road of 4 ticks": 1.0,
+   "road of 6 ticks": 0.0,
+   "road of 8 ticks": 0.0,
+   "road of 10 ticks": 0.0,
+   "road of 12 ticks": 0.0
+  }
+ },
+ "hundred_farmers": {
+  "persuasion, dragon waits, dragon 60": {
+   "0": {
+    "win": 0.95,
+    "ticks": 14.1,
+    "ends": {
+     "goal": 38,
+     "defeat": 2
+    },
+    "heroes_lost": 36.6,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 13.35,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 27.1,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 14,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 16.15,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 14,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 3.4,
+    "farmers_dead": 3,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 15,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 18,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 28,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 57,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 107,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "persuasion, dragon waits, dragon 90": {
+   "0": {
+    "win": 0.0,
+    "ticks": 32,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 34,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 36,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 17.675,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 27.8,
+    "farmers_dead": 3,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 17.225,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 4.925,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 28,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 57,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 107,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "persuasion, dragon waits, dragon 150": {
+   "0": {
+    "win": 0.0,
+    "ticks": 32,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 34,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 36,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "3": {
+    "win": 0.0,
+    "ticks": 38,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 3,
+    "coins": 0
+   },
+   "5": {
+    "win": 0.0,
+    "ticks": 42,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 5,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 22.325,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 5,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 30,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 58,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 107,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "persuasion, dragon has a goal, dragon 60": {
+   "0": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 12.225,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 12.775,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 14,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1.35,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 23,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 47.65,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 48.25,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "persuasion, dragon has a goal, dragon 90": {
+   "0": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 23.45,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 19.625,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 9.4,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 16,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 16,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 3,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 16,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 3.05,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 19,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 32,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 47.95,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 48.2,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "persuasion, dragon has a goal, dragon 150": {
+   "0": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 1,
+    "coins": 0
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 31,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 30,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 31.65,
+    "farmers_dead": 3,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 5,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 21.175,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 4,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 29,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 0
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 51,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 51,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "pay, dragon waits, dragon 60": {
+   "0": {
+    "win": 0.0,
+    "ticks": 15,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 0,
+    "coins": 14
+   },
+   "1": {
+    "win": 0.875,
+    "ticks": 17.1,
+    "ends": {
+     "defeat": 5,
+     "goal": 35
+    },
+    "heroes_lost": 51,
+    "farmers_dead": 1,
+    "coins": 23.1
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 14,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 3.2,
+    "farmers_dead": 2,
+    "coins": 19.6
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 14,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0.4,
+    "farmers_dead": 2,
+    "coins": 19.2
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 15,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 1.2,
+    "farmers_dead": 2,
+    "coins": 23.6
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 18,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 34
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 28,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 64
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 57,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 152
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 107,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 302
+   }
+  },
+  "pay, dragon waits, dragon 90": {
+   "0": {
+    "win": 0.0,
+    "ticks": 15,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 0,
+    "coins": 14
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 18,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 1,
+    "coins": 21
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 21,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 55.95,
+    "farmers_dead": 2,
+    "coins": 28.1
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 17,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 9.7,
+    "farmers_dead": 3,
+    "coins": 25.85
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 17,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 2.5,
+    "farmers_dead": 2,
+    "coins": 28.25
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 1,
+    "farmers_dead": 2,
+    "coins": 38.5
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 28,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 64
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 57,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 152
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 107,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 302
+   }
+  },
+  "pay, dragon waits, dragon 150": {
+   "0": {
+    "win": 0.0,
+    "ticks": 15,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 0,
+    "coins": 14
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 18,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 1,
+    "coins": 21
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 21,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 2,
+    "coins": 28
+   },
+   "3": {
+    "win": 0.0,
+    "ticks": 24,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 56,
+    "farmers_dead": 3,
+    "coins": 35
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 22.025,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 1.85,
+    "farmers_dead": 5,
+    "coins": 37.25
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 3,
+    "coins": 42
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 30,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 1.3,
+    "farmers_dead": 2,
+    "coins": 68.65
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 58,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 154
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 107,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 302
+   }
+  },
+  "pay, dragon has a goal, dragon 60": {
+   "0": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 12,
+    "farmers_dead": 0,
+    "coins": 14
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 10.7,
+    "farmers_dead": 1,
+    "coins": 13
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 12.725,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 2.9,
+    "farmers_dead": 2,
+    "coins": 16.9
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 1.1,
+    "farmers_dead": 2,
+    "coins": 17.55
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 14,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1.425,
+    "coins": 21
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 34
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 23,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 62
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 48,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 144
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 47.85,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 143.55
+   }
+  },
+  "pay, dragon has a goal, dragon 90": {
+   "0": {
+    "win": 0.0,
+    "ticks": 27,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 48,
+    "farmers_dead": 0,
+    "coins": 32
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 15.25,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 16.3,
+    "farmers_dead": 1,
+    "coins": 19.65
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 16,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 12,
+    "farmers_dead": 2,
+    "coins": 24
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 15.275,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 1.1,
+    "farmers_dead": 2.95,
+    "coins": 22.1
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 16,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0.4,
+    "farmers_dead": 2,
+    "coins": 25.2
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 19,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 36
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 32,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 1,
+    "coins": 64
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 48,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 144
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 47.85,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 143.55
+   }
+  },
+  "pay, dragon has a goal, dragon 150": {
+   "0": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 53,
+    "farmers_dead": 0,
+    "coins": 33
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 31,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 53,
+    "farmers_dead": 1,
+    "coins": 38
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 33,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 48,
+    "farmers_dead": 2,
+    "coins": 46
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 21.825,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 18.4,
+    "farmers_dead": 3,
+    "coins": 35.85
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 4,
+    "coins": 33
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 21,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 40
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 29,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 2,
+    "coins": 66
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 51,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 150
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 51,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 0,
+    "farmers_dead": 0,
+    "coins": 153
+   }
+  },
+  "train, dragon waits, dragon 60": {
+   "0": {
+    "win": 0.95,
+    "ticks": 14.1,
+    "ends": {
+     "goal": 38,
+     "defeat": 2
+    },
+    "heroes_lost": 36.6,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36.1,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36.05,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36.05,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36.05,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 13,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 36.05,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "train, dragon waits, dragon 90": {
+   "0": {
+    "win": 0.0,
+    "ticks": 32,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 32,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 33,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 50,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "3": {
+    "win": 0.0,
+    "ticks": 33,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "5": {
+    "win": 0.0,
+    "ticks": 34,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 59,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 16.2,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 65.55,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 16.1,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 65.75,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 16.1,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 65.75,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 16.1,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 65.75,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "train, dragon waits, dragon 150": {
+   "0": {
+    "win": 0.0,
+    "ticks": 32,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 32,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 33,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 50,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "3": {
+    "win": 0.0,
+    "ticks": 33,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "5": {
+    "win": 0.0,
+    "ticks": 34,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 59,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "10": {
+    "win": 0.0,
+    "ticks": 36,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 74,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 0.0,
+    "ticks": 39,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 100,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 23.225,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 122.3,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 23.225,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 122.3,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "train, dragon has a goal, dragon 60": {
+   "0": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 12,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 8,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "train, dragon has a goal, dragon 90": {
+   "0": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 23.45,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 24,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "2": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 24,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "3": {
+    "win": 1.0,
+    "ticks": 22,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 24,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "5": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 19.45,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "10": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 19.45,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 19.5,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 19.5,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 1.0,
+    "ticks": 20,
+    "ends": {
+     "goal": 40
+    },
+    "heroes_lost": 19.5,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  },
+  "train, dragon has a goal, dragon 150": {
+   "0": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "1": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 44,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "2": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 50,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "3": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "5": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "10": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "20": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "50": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   },
+   "100": {
+    "win": 0.0,
+    "ticks": 29,
+    "ends": {
+     "defeat": 40
+    },
+    "heroes_lost": 52,
+    "farmers_dead": 0,
+    "coins": 0
+   }
+  }
+ }
+}

@@ -261,3 +261,39 @@ def test_moved_resources_are_never_multiplied_and_teach_nothing():
 def test_no_loop_of_gifts_and_trades_pays():
     r = PROPOSED
     assert pump(lambda a, b: max(r.price(a, b), r.gift_mult(a, b))) is None
+
+
+# PROPOSAL: goals for special entities (docs/PROPOSAL_GOALS.md)
+
+def test_a_villain_with_a_goal_needs_no_master_and_leaves_people_alone_when_fed():
+    from rxp.goal_experiments import dragon_world
+    hungry = play(dragon_world(heroes=False), AS_WRITTEN, 1)
+    alone = play(dragon_world(heroes=False, guarded=False), AS_WRITTEN, 1)
+    content = play(dragon_world(heroes=False, hungry=False), AS_WRITTEN, 1)
+    assert hungry["lost"]["Shepherd 1"] >= 6          # they attacked it, it answered
+    assert alone["left"].get("shepherds", 0) == 0     # it ate the herd
+    assert content["left"]["shepherds"] == 78         # no hunger, no reason to come
+
+
+def test_what_is_tied_to_somebody_travels_along():
+    from rxp.engine import Game
+    from rxp.goal_experiments import dragon_world
+    g = Game(dragon_world(heroes=False), AS_WRITTEN, 1)
+    g.run()
+    e = g.world.entities
+    assert e["Dragon"].setting == e["Hunger"].setting != "lair"
+
+
+@pytest.mark.parametrize("how", ["persuasion", "pay"])
+def test_people_join_and_a_crowd_costs_time(how):
+    from rxp.goal_experiments import army
+    few = play(army(5, how, 90, True), AS_WRITTEN, 1)
+    many = play(army(100, how, 90, True), AS_WRITTEN, 1)
+    assert few["winner"] == "party"
+    assert many["end"] == "defeat"                    # the herd was gone before they left
+
+
+def test_a_fixed_nature_picks_the_same_kind_of_victim():
+    from rxp.goal_experiments import storm_world
+    r = play(storm_world("weather:strongest", 6), AS_WRITTEN, 1)
+    assert r["lost"]["Knight"] > 0 and r["lost"]["Pilgrim"] == 0

@@ -39,6 +39,7 @@ class Game:
             self.policies[e.name] = make(p) if isinstance(p, str) else p
         self._tiebreak = {n: self.rng.random() for n in self.world.entities}
         self._movers = [n for n, p in self.policies.items() if p is not None]
+        self._undecided = [e for e in self.world.entities.values() if e.joins]
         self._sources = [(e, c) for e in self.world.entities.values()
                          for c in e.chars.values() if c.refill_every]
         for n in self._movers:
@@ -110,6 +111,9 @@ class Game:
         e, act = p.actor, p.act
         if act["do"] == "travel":
             e.setting = act["to"]
+            for o in self.world.entities.values():
+                if o.on == e.name:
+                    o.setting = e.setting
             self._see(e)
             self.note(f"{e.name} arrives at {e.setting}")
             return None
@@ -163,6 +167,7 @@ class Game:
             if not r.spill or x.amount > 0:
                 break
         self._lose(t, dealt)
+        t.hit_by = e.name
         self.created["burned"] -= put + dealt
         self.note(f"{e.name} puts {put} {c.name} on {t.name}: -{dealt} (left {t.total})")
         return c, put, first if first is not None else 1.0
@@ -281,6 +286,16 @@ class Game:
                 self.pending.pop(e.name, None)
                 self.note(f"{e.name} is out")
 
+    def _join(self):
+        """Whoever has been won over takes the side of the party."""
+        for e in self._undecided[:]:
+            char, op, v = e.joins
+            n = e.chars[char].amount
+            if e.out_at is None and ((n <= v) if op == "<=" else (n >= v)):
+                e.side = "party"
+                self._undecided.remove(e)
+                self.note(f"{e.name} joins the party")
+
     def _goals(self):
         moved = True
         while moved:
@@ -363,6 +378,8 @@ class Game:
             for e, *_ in landed:
                 if e.out_at is None and e.growth:
                     self._grow(e)
+            if self._undecided:
+                self._join()
             self._goals()
             end = self.over()
         return self.result(end)

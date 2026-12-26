@@ -22,6 +22,6 @@ def zoom(spec, fine=(), factor=10):
         e = {**e, "chars": [{**c, "refill_every": c.get("refill_every", 0) * factor}
                             for c in e["chars"]]}
         if e.get("policy", "").startswith("afflict:") or e.get("policy") == "source":
-            e["scale"] = factor
+            e["scale"] = (e.get("scale") or 1) * factor
         out["entities"].append(e)
     return out

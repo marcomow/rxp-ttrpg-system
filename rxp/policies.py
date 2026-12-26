@@ -9,9 +9,12 @@ WAIT = {"do": "wait"}
 
 
 def foes(game, e):
-    """Hostile entities in reach: any acting entity of another side."""
+    """Hostile entities in reach: any acting entity of another side, except
+    those who mean no harm and what only troubles somebody else."""
     return [o for o in game.here(e) if o.side not in (e.side, "source")
-            and game.policies[o.name] is not None and o.total > 0]
+            and game.policies[o.name] is not None and o.total > 0
+            and not getattr(game.policies[o.name], "peaceful", False)
+            and (o.on is None or game.world.entities[o.on].side == e.side)]
 
 
 def usable(e):
@@ -222,13 +225,138 @@ def barter(game, e):
     return {"do": "exchange", "with": c.name, "to": t.name, "want": t.accepts[0], "put": put}
 
 
+def driven(game, e):
+    """PROPOSAL: a special entity plays itself. It answers whoever attacks it,
+    then works on its first unmet goal. With all goals met it leaves everybody
+    alone, so it needs no master to decide what it does."""
+    enemy = game.world.entities.get(e.hit_by)
+    if enemy and enemy.on is None and enemy.out_at is None and enemy.setting == e.setting:
+        act = strike(game, e, [enemy])
+        if act is not WAIT:
+            return act
+    for name, char, op, value in e.goals:
+        t = game.world.entities[name]
+        x = t.chars[char]
+        if t.out_at is not None or ((x.amount <= value) if op == "<=" else (x.amount >= value)):
+            continue
+        if t is e:
+            # It can't feed itself: go to whoever gives.
+            for o in game.world.entities.values():
+                if getattr(game.policies[o.name], "feeds", None) == e.name and o.out_at is None:
+                    if o.setting == e.setting:
+                        return WAIT
+                    step = travel_step(game, e.setting, o.setting)
+                    if step:
+                        return {"do": "travel", "to": step}
+            continue
+        act = work(game, e, t, x, op, value, "smart")
+        if act:
+            return act[1]
+    return WAIT
+
+
+def strike(game, e, targets, put=None):
+    """Full speed at the first target, with the best type for it."""
+    for t in targets:
+        cs = [c for c in usable(e) if safe_max(game, e, c) > 0]
+        if cs:
+            c = max(cs, key=lambda c: (game.rules.mult(c.type, best_pool(game, c, t).type)
+                                       * min(c.speed, c.amount)))
+            return {"do": "harm", "with": c.name, "to": t.name,
+                    "pool": best_pool(game, c, t).name,
+                    "put": min(put or c.speed, safe_max(game, e, c))}
+    return WAIT
+
+
+def nature(who, foe=True):
+    """An entity without goals does one thing to whoever is in its setting.
+
+    anyone: a different victim by chance. strongest / weakest: by Resources.
+    foe=False: nobody fights it (weather); people try to get through it.
+    """
+    def policy(game, e):
+        near = [o for o in game.here(e) if o.side != e.side and o.total > 0 and o.on is None]
+        if not near:
+            return WAIT
+        t = (game.rng.choice(near) if who == "anyone" else
+             max(near, key=lambda o: o.total) if who == "strongest" else
+             min(near, key=lambda o: o.total))
+        return strike(game, e, [t])
+    policy.peaceful = not foe
+    return policy
+
+
+def feed(who):
+    """Prey: whoever hunts it takes from it, until nothing is left."""
+    def policy(game, e):
+        t = game.world.entities[who]
+        c = next(iter(e.chars.values()))
+        if t.setting != e.setting or t.out_at is not None:
+            return WAIT
+        for x in t.chars.values():
+            gap = x.full - x.amount
+            if x.type == c.type and gap > 0:
+                return {"do": "gift", "with": c.name, "to": who, "into": x.name,
+                        "put": min(gap, c.speed, c.amount)}
+        return WAIT
+    policy.peaceful, policy.feeds = True, who
+    return policy
+
+
+def won_over(muster):
+    """An ordinary person: does nothing until won over, then waits until
+    `muster` people have joined and goes on the quest."""
+    going = quest("smart")
+
+    def policy(game, e):
+        if e.side != "party" or gathered(game) < muster:
+            return WAIT
+        return going(game, e)
+    policy.peaceful = True
+    return policy
+
+
+def gathered(game):
+    return sum(o.side == "party" and o.joins is not None for o in game.world.entities.values())
+
+
+def recruit(muster):
+    """A hero who wins people over, one after another, before the quest."""
+    going = quest("smart")
+
+    def policy(game, e):
+        if foes(game, e):
+            return going(game, e)
+        if gathered(game) < muster:
+            left = [o for o in game.world.entities.values()
+                    if o.joins and o.side != "party" and o.out_at is None]
+            for t in left:
+                char, op, value = t.joins
+                x = t.chars[char]
+                if op == ">=":
+                    # Wages: the exact sum, in the kind of Resource they want.
+                    owed = value - x.amount
+                    c = next((c for c in usable(e) if c.type == x.type), None)
+                    put = min(owed, c.speed, safe_max(game, e, c)) if c else 0
+                    if put > 0 and t.setting == e.setting:
+                        return {"do": "gift", "with": c.name, "to": t.name, "into": char, "put": put}
+                    continue
+                act = work(game, e, t, x, op, value, "patient")
+                if act:
+                    return act[1]
+            if left:
+                return WAIT  # somebody else is still paying; go together
+        return going(game, e)
+    return policy
+
+
 NAMED = {
     "passive": None,
     "smart": fight("smart"), "patient": fight("patient"),
     "tempo": fight("tempo"), "heavy": fight("heavy"),
     "allin": fight("allin"), "random": fight("random"),
     "quest": quest("smart"), "quest_patient": quest("patient"),
-    "source": source, "barter": barter,
+    "source": source, "barter": barter, "driven": driven,
 }
 
 
@@ -250,6 +378,11 @@ def afflict(victim):
 def make(name):
     if name.startswith("afflict:"):
         return afflict(name.split(":", 1)[1])
+    kind, _, arg = name.partition(":")
+    if arg:
+        return {"nature": nature, "weather": lambda who: nature(who, foe=False), "feed": feed,
+                "won_over": lambda n: won_over(int(n)),
+                "recruit": lambda n: recruit(int(n))}[kind](arg)
     if name not in NAMED:
         raise ValueError(f"unknown policy {name!r}: one of {sorted(NAMED)}")
     return NAMED[name]

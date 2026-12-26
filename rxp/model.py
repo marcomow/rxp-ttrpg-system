@@ -19,10 +19,12 @@ class Characteristic:
 class Entity:
     __slots__ = ("name", "side", "setting", "chars", "policy", "accepts",
                  "initiative", "growth", "xp", "xp_total", "lost", "gained",
-                 "spent", "out_at", "flavor", "known", "scale")
+                 "spent", "out_at", "flavor", "known", "scale",
+                 "goals", "on", "joins", "hit_by")
 
     def __init__(self, name, chars, side=None, setting="here", policy="passive",
-                 accepts=(), initiative=0, growth=(), flavor="", scale=None):
+                 accepts=(), initiative=0, growth=(), flavor="", scale=None,
+                 goals=(), on=None, joins=None):
         self.name = name
         self.side = side if side is not None else name
         self.setting, self.policy = setting, policy
@@ -32,6 +34,14 @@ class Entity:
         self.initiative, self.flavor = initiative, flavor
         # Its own tick size, for things that run by the clock (a fever).
         self.scale = scale
+        # PROPOSAL: special entities have goal states of their own, in order of
+        # importance, written like campaign conditions.
+        self.goals = [tuple(g) for g in goals]
+        # Tied to another entity and always in the same place (an illness).
+        self.on = on
+        # Its own condition [characteristic, op, value] for changing sides.
+        self.joins = tuple(joins) if joins else None
+        self.hit_by = None
         # Repeating plan of advancements: [["sword", "fixed"], ["sword", "speed"]]
         self.growth = [tuple(g) for g in growth]
         self.xp = self.xp_total = self.lost = self.gained = self.spent = 0
