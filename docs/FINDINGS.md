@@ -16,7 +16,7 @@
 
 *Tested fixes.* Giving recovery for every tick an action took changes nothing. Making each hit lose the target's level before it counts (level as armour) lifts the big action from 0% to 25%. It adds no new property, but needs tuning.
 
-**2. Gifts create Resources from nothing.** Two friends with 20 Resources who pass a gift back and forth ten times end with 100. With 1:1 gifts they still reach 50, because giving triggers recovery. With 1:1 gifts and no recovery on gifts they stay at 20.
+**2. Gifts create Resources from nothing.** *(Solved: see "Gifts without groups".)* Two friends with 20 Resources who pass a gift back and forth ten times end with 100. With 1:1 gifts they still reach 50, because giving triggers recovery. With 1:1 gifts and no recovery on gifts they stay at 20.
 
 **3. The type ring can't set prices.** If a strong type buys double, a full lap of the five types turns 1 Resource into 32. Prices need a ladder (common 1, base 2, key 4), where no loop makes a profit. The spoon and coin idea already is one.
 
@@ -59,7 +59,7 @@ The runs above use one plain tick for everything. Here a regular tick is one hou
 - **Small ticks are free power.** Sheets keep the same numbers at every size, so in small ticks a hero does ten times as much per hour against anything that runs on the regular clock. At the bedside that makes the medicine pointless. Whoever picks the zoom decides the result, so the rules need to say which size applies when two clocks meet.
 - **Inside one place, scale changes nothing.** If everybody there uses the same tick, the same side wins. This is now a test.
 
-## Gifts without groups (added the same day)
+## Gifts without groups (agreed 26 December 2026, now the rule the simulator plays)
 
 The earlier idea was that a gift inside a group counts as an exchange. It stops friends from earning XP, but not from making Resources: trades give recovery too, so 20 still became 50. Two friends who call themselves two groups get around it completely.
 
@@ -67,10 +67,10 @@ A rule that needs no groups worked: **what changes hands is moved, not used up. 
 
 | Rule | 20 passed back and forth, same group | Different groups | Random gifts and trades that made Resources |
 |---|---|---|---|
-| As written | 100, no XP | 100, 20 XP | 100% of games |
+| Before | 100, no XP | 100, 20 XP | 100% of games |
 | 1:1 gifts | 50, no XP | 50, 20 XP | 99% |
 | Inside a group it is an exchange | 50, no XP | 50, 20 XP | 100% |
-| Same, and trades give no recovery | 20, no XP | 50, 20 XP | 57% |
+| Same, and trades give no recovery | 20, no XP | 50, 20 XP | 58% |
 | Only what the giver loses arrives | 20, 20 XP | 20, 20 XP | 0%, but XP for nothing |
 | **Moved is not used up** | 20, no XP | 20, no XP | 0%, and no free XP |
 

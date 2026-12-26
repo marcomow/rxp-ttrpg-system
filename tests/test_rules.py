@@ -10,7 +10,7 @@ from rxp.engine import Game, IllegalAction, play
 from rxp.model import World, load
 from rxp.play import step
 from rxp.experiments import one
-from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, PROPOSED, TYPES
+from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, OLD_GIFTS, PROPOSED, TYPES
 from rxp.zoom import zoom
 
 
@@ -110,13 +110,15 @@ def test_being_hit_does_not_trigger_recovery():
     assert g.world.entities["A"].total == 9
 
 
-def test_gift_inside_the_party_earns_no_xp():
-    for side, xp in (("party", 0), ("farmer", 3)):
-        g = game([ent("A", ("a", "social", 9, 9), side="party"),
+def test_a_gift_moves_resources_without_recovery_or_xp():
+    """Agreed 26 December 2026: moved is not used up, whoever receives it."""
+    for side in ("party", "farmer"):
+        g = game([ent("A", ("a", "social", 9, 9, 3), side="party"),
                   ent("B", ("b", "social", 1), side=side), ent("C", ("c", "social", 1))],
                  {"A": [{"do": "gift", "with": "a", "to": "B", "into": "b", "put": 3}],
                   "B": [], "C": []})
-        assert g.world.entities["A"].xp == xp
+        assert g.world.entities["A"].xp == 0
+        assert g.world.entities["A"].total == 6 and g.world.entities["B"].total == 4
 
 
 def test_one_coin_buys_two_spoons_and_two_spoons_buy_one_coin():
@@ -236,7 +238,7 @@ def traders(types):
             "goals": [{"name": "never", "conditions": [["Clock", "main", "<=", -1]]}], "end": "never"}
 
 
-@pytest.mark.parametrize("rules", [AS_WRITTEN, PROPOSED, *(AS_WRITTEN.with_(gift_rule=g) for g in ("group", "net"))])
+@pytest.mark.parametrize("rules", [AS_WRITTEN, PROPOSED, *(OLD_GIFTS.with_(gift_rule=g) for g in ("plain", "group", "net"))])
 def test_random_traders_never_lose_track_of_a_resource(rules):
     """Also covers people who receive something named like what they own."""
     for seed, types in enumerate(itertools.product(TYPES, repeat=3)):
@@ -247,7 +249,7 @@ def test_random_traders_never_lose_track_of_a_resource(rules):
 
 
 def test_moved_resources_are_never_multiplied_and_teach_nothing():
-    rules = AS_WRITTEN.with_(gift_max_one=True, gift_rule="moved", exchange_recovers=False)
+    rules = AS_WRITTEN
     for seed, types in enumerate(itertools.product(TYPES, repeat=3)):
         g = Game(traders(types), rules, seed)
         g.run()

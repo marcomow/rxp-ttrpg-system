@@ -1,7 +1,9 @@
 """Every rule that is open, ambiguous or worth testing is a switch here.
 
-`AS_WRITTEN` follows the rules document literally. `PROPOSED` closes the holes
-the simulations found (see docs/FINDINGS.md). Neither is a decision.
+`AS_WRITTEN` holds what is agreed, read literally. `PROPOSED` adds ways to close
+the other holes the simulations found (see docs/FINDINGS.md); those are not
+decided. `OLD_GIFTS` is the gift rule from before 26 December 2026, kept to
+compare with.
 """
 from dataclasses import dataclass, replace
 
@@ -29,17 +31,20 @@ class Rules:
     # weak elsewhere, so a medicine is no sword. Key targets resist every other
     # type in both modes.
     key_mode: str = "mirror"
-    # Gifts through the harm table can multiply Resources; True caps them at 1:1.
-    gift_max_one: bool = False
-    gift_recovers: bool = True
+    # A gift arrives 1:1 at best. False: it can multiply, like harm.
+    gift_max_one: bool = True
+    # A gift never brings more than selling would (spoons into gold).
+    gift_below_price: bool = False
+    gift_recovers: bool = False
+    # AGREED 26 December 2026: "moved". The others are kept for comparison.
     # How gifts are kept from making something out of nothing:
     # "plain": the switches around this one; gifts inside a side earn no XP.
     # "group": inside a side a gift is a 1:1 exchange, outside it is plain.
     # "net": only what the giver really loses, after recovery, arrives.
     # "moved": Resources that change hands give no recovery and no XP; only
     #          Resources that are used up do. Nobody asks who is in a group.
-    gift_rule: str = "plain"
-    exchange_recovers: bool = True
+    gift_rule: str = "moved"
+    exchange_recovers: bool = False
     # Whether recovery and gifts stop at a characteristic's full value.
     cap_full: bool = False
     # Exchange prices: "ladder" (common < base < key) or "ring" (the type ring).
@@ -81,8 +86,9 @@ class Rules:
 
     def gift_mult(self, a, b):
         m = self.mult(a, b)
-        # Never more than the price either, or spoons could be given into gold.
-        return min(1.0, m, self.price(a, b)) if self.gift_max_one else m
+        if self.gift_max_one:
+            m = min(1.0, m)
+        return min(m, self.price(a, b)) if self.gift_below_price else m
 
     def price(self, a, b):
         """How many `b` one `a` buys."""
@@ -99,8 +105,7 @@ class Rules:
 
 
 AS_WRITTEN = Rules()
-PROPOSED = Rules(key_mode="key", gift_max_one=True, gift_recovers=False,
-                 gift_rule="moved",
-                 exchange_recovers=False, cap_full=True, harm_pool="attacker",
-                 spill=True)
+OLD_GIFTS = Rules(gift_rule="plain", gift_max_one=False, gift_recovers=True,
+                  exchange_recovers=True)
+PROPOSED = Rules(key_mode="key", gift_below_price=True, cap_full=True, spill=True)
 PRESETS = {"as_written": AS_WRITTEN, "proposed": PROPOSED}

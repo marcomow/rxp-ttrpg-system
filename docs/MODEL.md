@@ -46,17 +46,19 @@ The order of the ring is a guess. Same type is ×2 because the document's mage o
 
 Trades use their own prices: common 1, base types 2, key 4. So one coin buys two spoons.
 
+## Gifts and trades (agreed 26 December 2026)
+
+What changes hands is moved, not used up. Only what is used up gives recovery and XP. A gift arrives 1:1 at best; a weak type loses half on the way, and that half counts as used up. It doesn't matter who is in which group.
+
 ## Choices the document leaves open
 
-Each is a switch in `rxp/rules.py`. "As written" is the literal reading, "proposed" closes the holes in [FINDINGS.md](FINDINGS.md). Nothing in "proposed" has been agreed.
+Each is a switch in `rxp/rules.py`. "As written" is what is agreed, read literally, "proposed" closes the holes in [FINDINGS.md](FINDINGS.md). Nothing in "proposed" has been agreed beyond that.
 
 | Question | As written | Proposed |
 |---|---|---|
 | Does type act on effect or on recovery? The document says recovery, but its lock example only works on effect. | effect | effect |
 | Which pool does harm hit? | attacker chooses | attacker chooses, the excess carries on |
-| Can gifts multiply Resources? | yes, same table as harm | at most 1:1 |
-| Do gifts and trades give recovery? | yes | no: what is moved is not used up |
-| Do gifts earn XP? | only outside the group | only for what vanishes on the way |
+| Can a gift bring more than selling would? | yes, spoons given into the plot type | no |
 | Is there a full mark? | no | yes |
 | Is the plot type strong against everything? | yes | only against its own kind |
 

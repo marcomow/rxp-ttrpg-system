@@ -8,7 +8,7 @@ from .economy import pump
 from .engine import play
 from .model import load
 from .play import step
-from .rules import AS_WRITTEN, BASE, KEY, PROPOSED, TYPES
+from .rules import AS_WRITTEN, BASE, KEY, OLD_GIFTS, PROPOSED, TYPES
 from .zoom import zoom
 
 STYLES = ("tempo", "patient", "heavy", "allin", "random")
@@ -222,10 +222,10 @@ def gift_loop():
         return one(name, "social", "passive", side="party", amount=10, fixed=3, variable=0, speed=5)
     out = {}
     variants = {
-        "as written": AS_WRITTEN,
-        "gifts at most 1:1": AS_WRITTEN.with_(gift_max_one=True),
-        "1:1 and no recovery on gifts": AS_WRITTEN.with_(gift_max_one=True, gift_recovers=False),
-        "1:1 and pools stop at full": AS_WRITTEN.with_(gift_max_one=True, cap_full=True),
+        "before": OLD_GIFTS,
+        "gifts at most 1:1": OLD_GIFTS.with_(gift_max_one=True),
+        "1:1 and no recovery on gifts": OLD_GIFTS.with_(gift_max_one=True, gift_recovers=False),
+        "1:1 and pools stop at full": OLD_GIFTS.with_(gift_max_one=True, cap_full=True),
         "proposed": PROPOSED}
     for label, rules in variants.items():
         turns = {"A": 0, "B": 0}
@@ -253,13 +253,13 @@ def gift_rules(n):
     loop: two friends pass 5 back and forth ten times, starting with 20.
     crowd: random gifts and trades among three people, two of them friends, starting with 30.
     """
-    base = AS_WRITTEN.with_(gift_max_one=True)
-    variants = {"as written": AS_WRITTEN,
+    base = OLD_GIFTS.with_(gift_max_one=True)
+    variants = {"before": OLD_GIFTS,
                 "1:1 only": base,
                 "inside a group it is an exchange": base.with_(gift_rule="group"),
                 "group, and trades give no recovery": base.with_(gift_rule="group", exchange_recovers=False),
                 "only what you lose arrives": base.with_(gift_rule="net", exchange_recovers=False),
-                "moved is not used up": base.with_(gift_rule="moved", exchange_recovers=False)}
+                "moved is not used up (agreed)": AS_WRITTEN}
 
     def pal(name, side, typ="social", policy="passive"):
         e = one(name, typ, policy, side=side, amount=10, fixed=3, variable=0, speed=5)
