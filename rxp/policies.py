@@ -14,7 +14,9 @@ def foes(game, e):
     return [o for o in game.here(e) if o.side not in (e.side, "source")
             and game.policies[o.name] is not None and o.total > 0
             and not getattr(game.policies[o.name], "peaceful", False)
-            and (o.on is None or game.world.entities[o.on].side == e.side)]
+            # An illness is only a foe to those who care for the ill: a negative
+            # entity doesn't cure the dragon of its hunger.
+            and (o.on is None or e.side != "negative" and game.world.entities[o.on].side == e.side)]
 
 
 def usable(e):

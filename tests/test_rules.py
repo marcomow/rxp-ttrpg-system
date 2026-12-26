@@ -407,3 +407,21 @@ def test_an_easier_village_is_smaller_and_richer_and_keeps_its_road():
 def test_no_easing_changes_nothing():
     from rxp.campaign import Desk, build, eased
     assert build(eased(Desk(), [0, 0, 0]), seed=4) == build(Desk(), seed=4)
+
+
+def test_ambushers_do_not_cure_the_dragon_of_its_hunger():
+    from rxp.campaign import Desk, build
+    from rxp.rules import AGREED
+    log = play(build(Desk(threat=1.2), seed=3, together=True), AGREED, 1, log=True)["log"]
+    assert any("arrives at mountain pass" in line and "Dragon" in line for _, line in log)
+    assert not any("Ambushers" in line and "on Hunger" in line for _, line in log)
+
+
+def test_whoever_waits_at_the_table_is_woken_on_time():
+    from rxp.table import replay
+    spec = {"clock": "rate", "max_ticks": 1000, "entities": [
+        {"name": "Hero", "side": "party", "chars": [{"name": "arm", "type": "physical", "amount": 5}]},
+        {"name": "Wall", "chars": [{"name": "stone", "type": "physical", "amount": 5}]}],
+        "goals": [{"name": "through", "conditions": [["Wall", "stone", "<=", 0]]}], "end": "through"}
+    g, kind, who = replay(spec, {"seats": ["Hero"], "seed": 1}, [{"hero": "Hero", "do": "wait", "ticks": 4}])
+    assert (kind, who, g.tick) == ("decide", "Hero", 40)

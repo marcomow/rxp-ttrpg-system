@@ -33,7 +33,9 @@ A scenario is a JSON file with `settings`, `entities`, `goals` and an `end` goal
 python -m rxp play scenarios/mayors_daughter.json --rules proposed --seed 7 --seat Hero --decisions my_choices.json
 ```
 
-It prints what that character may know and which actions exist. Add the choice to `my_choices.json` (a JSON list) and run it again. The engine enforces the rules; the player only chooses. `sessions/` has one recorded game.
+It prints what that character may know and which actions exist. Add the choice to `my_choices.json` (a JSON list) and run it again. The engine enforces the rules; the player only chooses. `sessions/` has recorded games.
+
+`python -m rxp.table DIR` runs a whole session for a group, with talk, reasons and a full transcript. [The first three](sessions/first-table/README.md) were played by AI agents at difficulty 2, 5 and 9.
 
 ## Agreed on 26 December 2026, with their tests
 

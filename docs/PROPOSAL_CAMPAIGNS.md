@@ -76,3 +76,11 @@ Six campaigns, 21 routes, fresh dice and strengths:
 For comparison, eight campaigns at 70% over the same kind of band without balancing: worst route 43% on average, the weakest 9%.
 
 One campaign takes about 25 seconds. Scripted players only.
+
+## One scale from 1 to 10
+
+The dial and the roll are one thing: the master picks a number or rolls a ten-sided die. The campaign stays the same; 5 is as written and each step makes everything negative and neutral a twentieth weaker or stronger (1: a fifth weaker, 10: a quarter stronger). The generator sets 5 so that a rolled number wins 70% on average for the scripts.
+
+    python -m rxp campaign --difficulty 5 --theme dragon --seed 1
+
+After the first agent sessions one fault was fixed: ambushers used to kill the dragon's hunger. That campaign now gives, from 1 to 10: 100, 96, 100, 100, 100, 62, 87, 46, 4, 6% won. The tables further up were made with the fault.

@@ -90,6 +90,13 @@ class TableGame(Game):
         self.standing[e.name] = (act, int(d.get("times", 1)) - 1, until, near)
         return act
 
+    def _next(self):
+        """Whoever waits is woken on time, even when nothing else happens."""
+        soon = [until for n, (act, _, until, _) in self.standing.items()
+                if act["do"] == "wait" and until > self.tick and self.world.entities[n].out_at is None]
+        usual = super()._next()
+        return min(soon + ([usual] if usual is not None else [])) if soon or usual is not None else None
+
     def fits(self, e, act):
         t = self.world.entities.get(act.get("to"))
         c = e.chars.get(act.get("with"))
@@ -218,7 +225,7 @@ def main(argv):
         kept = done + new
         if kind == "refused":
             problem = data
-            refused.append({"at": g.used, "decision": kept[g.used], "reason": data})
+            refused.append({"at": g.used, "decision": kept[g.used], "reason": data, "dropped": kept[g.used + 1:]})
             kept = kept[:g.used]
             g, kind, data = replay(spec, conf, kept)
         done = kept
