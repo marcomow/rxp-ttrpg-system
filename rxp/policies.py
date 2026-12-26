@@ -208,13 +208,27 @@ def source(game, e):
     return choice
 
 
+def barter(game, e):
+    """Hands Resources around at random, by gift or by trade."""
+    others = [o for o in game.here(e) if o.accepts]
+    mine = [c for c in usable(e) if safe_max(game, e, c) > 0]
+    if not others or not mine:
+        return WAIT
+    t, c = game.rng.choice(others), game.rng.choice(mine)
+    put = game.rng.randint(1, min(c.speed, safe_max(game, e, c)))
+    if game.rng.random() < 0.5:
+        return {"do": "gift", "with": c.name, "to": t.name,
+                "into": game.rng.choice(list(t.chars)), "put": put}
+    return {"do": "exchange", "with": c.name, "to": t.name, "want": t.accepts[0], "put": put}
+
+
 NAMED = {
     "passive": None,
     "smart": fight("smart"), "patient": fight("patient"),
     "tempo": fight("tempo"), "heavy": fight("heavy"),
     "allin": fight("allin"), "random": fight("random"),
     "quest": quest("smart"), "quest_patient": quest("patient"),
-    "source": source,
+    "source": source, "barter": barter,
 }
 
 

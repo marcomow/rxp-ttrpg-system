@@ -644,51 +644,6 @@
    "xp": 50.139
   }
  },
- "best_reply": {
-  "sheets": 100,
-  "something_beats_full_speed": 1,
-  "nothing_does": 99
- },
- "free_attacks": {
-  "always_free": 0.34,
-  "free_on_average": 0.53
- },
- "gift_loop": {
-  "as written": {
-   "start": 20,
-   "end": 100
-  },
-  "gifts at most 1:1": {
-   "start": 20,
-   "end": 50
-  },
-  "1:1 and no recovery on gifts": {
-   "start": 20,
-   "end": 20
-  },
-  "1:1 and pools stop at full": {
-   "start": 20,
-   "end": 18
-  },
-  "proposed": {
-   "start": 20,
-   "end": 15
-  }
- },
- "trade_loop": {
-  "ring": [
-   2.0,
-   [
-    "psychological",
-    "supernatural",
-    "social",
-    "psychological"
-   ]
-  ],
-  "ladder": null
- },
- "seconds": 23.641031503677368,
- "games_per_case": 1000,
  "time_scale": {
   "daughter, played session, regular everywhere": {
    "cured": true,
@@ -750,5 +705,148 @@
    "win": 0.103,
    "hours": 43.3001
   }
- }
+ },
+ "gift_rules": {
+  "as written": {
+   "loop inside a group": {
+    "end": 100,
+    "xp": 0
+   },
+   "loop outside a group": {
+    "end": 100,
+    "xp": 20.0
+   },
+   "crowd": {
+    "games": 3430,
+    "grew": 1.0,
+    "most_gained": 733,
+    "xp_beyond_what_vanished": 1.0
+   }
+  },
+  "1:1 only": {
+   "loop inside a group": {
+    "end": 50,
+    "xp": 0
+   },
+   "loop outside a group": {
+    "end": 50,
+    "xp": 20.0
+   },
+   "crowd": {
+    "games": 3430,
+    "grew": 0.9854227405247813,
+    "most_gained": 449,
+    "xp_beyond_what_vanished": 1.0
+   }
+  },
+  "inside a group it is an exchange": {
+   "loop inside a group": {
+    "end": 50,
+    "xp": 0
+   },
+   "loop outside a group": {
+    "end": 50,
+    "xp": 20.0
+   },
+   "crowd": {
+    "games": 3430,
+    "grew": 1.0,
+    "most_gained": 449,
+    "xp_beyond_what_vanished": 1.0
+   }
+  },
+  "group, and trades give no recovery": {
+   "loop inside a group": {
+    "end": 20,
+    "xp": 0
+   },
+   "loop outside a group": {
+    "end": 50,
+    "xp": 20.0
+   },
+   "crowd": {
+    "games": 3430,
+    "grew": 0.572594752186589,
+    "most_gained": 156,
+    "xp_beyond_what_vanished": 1.0
+   }
+  },
+  "only what you lose arrives": {
+   "loop inside a group": {
+    "end": 20,
+    "xp": 20.0
+   },
+   "loop outside a group": {
+    "end": 20,
+    "xp": 20.0
+   },
+   "crowd": {
+    "games": 3430,
+    "grew": 0.0,
+    "most_gained": 0,
+    "xp_beyond_what_vanished": 1.0
+   }
+  },
+  "moved is not used up": {
+   "loop inside a group": {
+    "end": 20,
+    "xp": 0.0
+   },
+   "loop outside a group": {
+    "end": 20,
+    "xp": 0.0
+   },
+   "crowd": {
+    "games": 3430,
+    "grew": 0.0,
+    "most_gained": 0,
+    "xp_beyond_what_vanished": 0.0
+   }
+  }
+ },
+ "best_reply": {
+  "sheets": 100,
+  "something_beats_full_speed": 1,
+  "nothing_does": 99
+ },
+ "free_attacks": {
+  "always_free": 0.34,
+  "free_on_average": 0.53
+ },
+ "gift_loop": {
+  "as written": {
+   "start": 20,
+   "end": 100
+  },
+  "gifts at most 1:1": {
+   "start": 20,
+   "end": 50
+  },
+  "1:1 and no recovery on gifts": {
+   "start": 20,
+   "end": 20
+  },
+  "1:1 and pools stop at full": {
+   "start": 20,
+   "end": 18
+  },
+  "proposed": {
+   "start": 20,
+   "end": 15
+  }
+ },
+ "trade_loop": {
+  "ring": [
+   2.0,
+   [
+    "psychological",
+    "supernatural",
+    "social",
+    "psychological"
+   ]
+  ],
+  "ladder": null
+ },
+ "seconds": 56.13323712348938,
+ "games_per_case": 1000
 }

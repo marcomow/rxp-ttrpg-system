@@ -55,7 +55,8 @@ Each is a switch in `rxp/rules.py`. "As written" is the literal reading, "propos
 | Does type act on effect or on recovery? The document says recovery, but its lock example only works on effect. | effect | effect |
 | Which pool does harm hit? | attacker chooses | attacker chooses, the excess carries on |
 | Can gifts multiply Resources? | yes, same table as harm | at most 1:1 |
-| Do gifts and trades give recovery? | yes | no |
+| Do gifts and trades give recovery? | yes | no: what is moved is not used up |
+| Do gifts earn XP? | only outside the group | only for what vanishes on the way |
 | Is there a full mark? | no | yes |
 | Is the plot type strong against everything? | yes | only against its own kind |
 

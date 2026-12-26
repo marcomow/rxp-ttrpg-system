@@ -169,14 +169,28 @@ class Game:
 
     def _gift(self, e, c, t, put, act):
         self._spend(e, c, put)
-        x = t.chars[act["into"]]
+        x, rule = t.chars[act["into"]], self.rules.gift_rule
         m = self.rules.gift_mult(c.type, x.type)
-        got = self.rules.round(put * (m if self.rules.efficiency_on == "effect" else 1))
+        inside = rule == "group" and t.side == e.side
+        if inside:
+            m = 1.0
+        back = 0
+        if rule == "net":
+            back = self._roll(c, put, m)
+            c.amount += back
+            self.created["recovery"] += back
+        got = self.rules.round((put - back) * (m if self.rules.efficiency_on == "effect" else 1))
         if self.rules.cap_full:
             got = min(got, max(0, x.full - x.amount))
         x.amount += got
         t.gained += got
         self.created["interaction"] += got - put
+        if rule in ("net", "moved"):
+            # XP for what vanished on the way ("moved") or was lost ("net").
+            self._lose(e, put - back if rule == "net" else max(0, put - got))
+            return c, put, None
+        if inside:
+            return (c, put, m) if self.rules.exchange_recovers else (c, put, None)
         self.note(f"{e.name} gives {put} {c.name}: {t.name}'s {x.name} +{got}")
         return (c, put, m) if self.rules.gift_recovers else (c, put, None)
 
@@ -201,7 +215,9 @@ class Game:
             mine = next((m for m in e.chars.values() if m.type == like.type), None)
         if mine is None:
             from .model import Characteristic
-            mine = e.chars[like.name] = Characteristic(like.name, like.type, 0,
+            # Never overwrite something else that has the same name.
+            name = like.name if like.name not in e.chars else f"{like.name} ({like.type})"
+            mine = e.chars[name] = Characteristic(name, like.type, 0,
                                                        like.level, speed=like.speed)
         mine.amount += n
         e.gained += n
@@ -220,21 +236,24 @@ class Game:
     # ---- recovery, XP --------------------------------------------------
     def _recover(self, e, c, spent, m, no_xp):
         """Never returns more than was spent. `m` None means no recovery."""
-        back = 0
-        if m is not None:
-            times = math.ceil(spent / c.speed) if self.rules.recover_per_tick else 1
-            back = c.fixed * times
-            if c.variable:
-                back += sum(self.rng.randint(1, c.variable) for _ in range(times))
-            if self.rules.efficiency_on == "recovery":
-                back = self.rules.round(back * m)
-            back = min(back, spent)
-            if self.rules.cap_full:
-                back = min(back, max(0, c.full - c.amount))
+        back = 0 if m is None else self._roll(c, spent, m)
         c.amount += back
         self.created["recovery"] += back
         if not no_xp:
             self._lose(e, spent - back)
+
+    def _roll(self, c, spent, m):
+        """What comes back after spending `spent`."""
+        times = math.ceil(spent / c.speed) if self.rules.recover_per_tick else 1
+        back = c.fixed * times
+        if c.variable:
+            back += sum(self.rng.randint(1, c.variable) for _ in range(times))
+        if self.rules.efficiency_on == "recovery":
+            back = self.rules.round(back * m)
+        back = min(back, spent)
+        if self.rules.cap_full:
+            back = min(back, max(0, c.full - c.amount))
+        return back
 
     def _lose(self, e, n):
         e.lost += n
@@ -331,7 +350,7 @@ class Game:
                     # Trades, and gifts inside the party, earn no XP.
                     inside = p.act["do"] == "exchange" or (
                         p.act["do"] == "gift" and
-                        self.world.entities[p.act["to"]].side == p.actor.side)
+                        (self.rules.gift_rule in ("net", "moved") or self.world.entities[p.act["to"]].side == p.actor.side))
                     landed.append((p.actor, *res, inside))
             for p in due:
                 self.pending.pop(p.actor.name, None)

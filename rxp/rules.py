@@ -32,6 +32,13 @@ class Rules:
     # Gifts through the harm table can multiply Resources; True caps them at 1:1.
     gift_max_one: bool = False
     gift_recovers: bool = True
+    # How gifts are kept from making something out of nothing:
+    # "plain": the switches around this one; gifts inside a side earn no XP.
+    # "group": inside a side a gift is a 1:1 exchange, outside it is plain.
+    # "net": only what the giver really loses, after recovery, arrives.
+    # "moved": Resources that change hands give no recovery and no XP; only
+    #          Resources that are used up do. Nobody asks who is in a group.
+    gift_rule: str = "plain"
     exchange_recovers: bool = True
     # Whether recovery and gifts stop at a characteristic's full value.
     cap_full: bool = False
@@ -74,7 +81,8 @@ class Rules:
 
     def gift_mult(self, a, b):
         m = self.mult(a, b)
-        return min(1.0, m) if self.gift_max_one else m
+        # Never more than the price either, or spoons could be given into gold.
+        return min(1.0, m, self.price(a, b)) if self.gift_max_one else m
 
     def price(self, a, b):
         """How many `b` one `a` buys."""
@@ -92,6 +100,7 @@ class Rules:
 
 AS_WRITTEN = Rules()
 PROPOSED = Rules(key_mode="key", gift_max_one=True, gift_recovers=False,
+                 gift_rule="moved",
                  exchange_recovers=False, cap_full=True, harm_pool="attacker",
                  spill=True)
 PRESETS = {"as_written": AS_WRITTEN, "proposed": PROPOSED}

@@ -1,5 +1,6 @@
 """The worked examples of the rules document, checked against the engine."""
 import glob
+import itertools
 
 import pytest
 
@@ -8,7 +9,8 @@ from rxp.economy import pump, ring_is_fair
 from rxp.engine import Game, IllegalAction, play
 from rxp.model import World, load
 from rxp.play import step
-from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, PROPOSED
+from rxp.experiments import one
+from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, PROPOSED, TYPES
 from rxp.zoom import zoom
 
 
@@ -223,3 +225,37 @@ def test_a_fever_keeps_its_own_clock():
     g = Game(spec, PROPOSED, 0, {"Hero": "passive"})
     g.run()
     assert g.world.entities["Daughter"].out_at == 240
+
+
+def traders(types):
+    clock = one("Clock", side="z", policy="passive", amount=1)
+    clock["chars"][0].update(full=999, refill=1, refill_every=1)
+    people = [{**one(n, t, "barter", side=s, amount=10, fixed=3, variable=2, speed=5),
+               "accepts": ["main"]} for n, t, s in zip("ABC", types, ("party", "party", "farmers"))]
+    return {"entities": people + [clock], "max_ticks": 60,
+            "goals": [{"name": "never", "conditions": [["Clock", "main", "<=", -1]]}], "end": "never"}
+
+
+@pytest.mark.parametrize("rules", [AS_WRITTEN, PROPOSED, *(AS_WRITTEN.with_(gift_rule=g) for g in ("group", "net"))])
+def test_random_traders_never_lose_track_of_a_resource(rules):
+    """Also covers people who receive something named like what they own."""
+    for seed, types in enumerate(itertools.product(TYPES, repeat=3)):
+        g = Game(traders(types), rules, seed)
+        start = sum(e.total for e in g.world.entities.values())
+        g.run()
+        assert sum(e.total for e in g.world.entities.values()) == start + sum(g.created.values())
+
+
+def test_moved_resources_are_never_multiplied_and_teach_nothing():
+    rules = AS_WRITTEN.with_(gift_max_one=True, gift_rule="moved", exchange_recovers=False)
+    for seed, types in enumerate(itertools.product(TYPES, repeat=3)):
+        g = Game(traders(types), rules, seed)
+        g.run()
+        people = [g.world.entities[n] for n in "ABC"]
+        vanished = 30 - sum(e.total for e in people)
+        assert vanished >= 0 and sum(e.xp_total for e in people) == vanished
+
+
+def test_no_loop_of_gifts_and_trades_pays():
+    r = PROPOSED
+    assert pump(lambda a, b: max(r.price(a, b), r.gift_mult(a, b))) is None

@@ -59,6 +59,25 @@ The runs above use one plain tick for everything. Here a regular tick is one hou
 - **Small ticks are free power.** Sheets keep the same numbers at every size, so in small ticks a hero does ten times as much per hour against anything that runs on the regular clock. At the bedside that makes the medicine pointless. Whoever picks the zoom decides the result, so the rules need to say which size applies when two clocks meet.
 - **Inside one place, scale changes nothing.** If everybody there uses the same tick, the same side wins. This is now a test.
 
+## Gifts without groups (added the same day)
+
+The earlier idea was that a gift inside a group counts as an exchange. It stops friends from earning XP, but not from making Resources: trades give recovery too, so 20 still became 50. Two friends who call themselves two groups get around it completely.
+
+A rule that needs no groups worked: **what changes hands is moved, not used up. Only what is used up gives recovery and XP.** A gift arrives 1:1 at best, and a weak type loses half on the way.
+
+| Rule | 20 passed back and forth, same group | Different groups | Random gifts and trades that made Resources |
+|---|---|---|---|
+| As written | 100, no XP | 100, 20 XP | 100% of games |
+| 1:1 gifts | 50, no XP | 50, 20 XP | 99% |
+| Inside a group it is an exchange | 50, no XP | 50, 20 XP | 100% |
+| Same, and trades give no recovery | 20, no XP | 50, 20 XP | 57% |
+| Only what the giver loses arrives | 20, 20 XP | 20, 20 XP | 0%, but XP for nothing |
+| **Moved is not used up** | 20, no XP | 20, no XP | 0%, and no free XP |
+
+3,430 random games per rule, with every combination of types. What it changes in the rules document: helping a farmer no longer earns XP by itself, and paying for something no longer gives part of the price back.
+
+The same test found that spoons given into gold were worth more than spoons sold for it, so a gift now never beats the price.
+
 ## Limits
 
 - The players are scripts. People, and better AI players, may find other tactics.

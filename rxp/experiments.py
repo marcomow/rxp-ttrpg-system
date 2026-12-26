@@ -247,6 +247,55 @@ def gift_loop():
     return out
 
 
+def gift_rules(n):
+    """Four gift rules against people who try to get something for nothing.
+
+    loop: two friends pass 5 back and forth ten times, starting with 20.
+    crowd: random gifts and trades among three people, two of them friends, starting with 30.
+    """
+    base = AS_WRITTEN.with_(gift_max_one=True)
+    variants = {"as written": AS_WRITTEN,
+                "1:1 only": base,
+                "inside a group it is an exchange": base.with_(gift_rule="group"),
+                "group, and trades give no recovery": base.with_(gift_rule="group", exchange_recovers=False),
+                "only what you lose arrives": base.with_(gift_rule="net", exchange_recovers=False),
+                "moved is not used up": base.with_(gift_rule="moved", exchange_recovers=False)}
+
+    def pal(name, side, typ="social", policy="passive"):
+        e = one(name, typ, policy, side=side, amount=10, fixed=3, variable=0, speed=5)
+        return {**e, "accepts": ["main"]}
+    clock = one("Clock", side="z", policy="passive", amount=1)
+    clock["chars"][0].update(full=999, refill=1, refill_every=1)
+    never = {"goals": [{"name": "never", "conditions": [["Clock", "main", "<=", -1]]}], "end": "never"}
+    out = {}
+    for label, rules in variants.items():
+        row = {}
+        for where, sides in (("inside", ("party", "party")), ("outside", ("party", "farmers"))):
+            def passing(game, e):
+                mine = game.tick < 10 and game.tick % 2 == (e.name == "B")
+                if not mine or e.total < 6:
+                    return {"do": "wait"}
+                return {"do": "gift", "with": "main", "to": "B" if e.name == "A" else "A",
+                        "into": "main", "put": 5}
+            spec = {"entities": [pal("A", sides[0]), pal("B", sides[1]), clock], "max_ticks": 12, **never}
+            res = play(spec, rules, 0, {"A": passing, "B": passing})
+            row[f"loop {where} a group"] = {"end": res["left"]["party"] + res["left"].get("farmers", 0),
+                                            "xp": res["xp"]["A"] + res["xp"]["B"]}
+        cases = {}
+        for i, (a, b, c) in enumerate(product(TYPES, repeat=3)):
+            spec = {"entities": [pal("A", "party", a, "barter"), pal("B", "party", b, "barter"),
+                                 pal("C", "farmers", c, "barter"), clock], "max_ticks": 60, **never}
+            cases[i] = (spec, rules)
+        games = [r for rs in run_many(cases, max(1, n // 100)).values() for r in rs]
+        grew = [sum(r["left"].get(s, 0) for s in ("party", "farmers")) - 30 for r in games]
+        row["crowd"] = {"games": len(games), "grew": sum(g > 0 for g in grew) / len(games),
+                        "most_gained": max(grew),
+                        "xp_beyond_what_vanished": sum(sum(r["xp"].values()) > max(0, -g) + 1e-9
+                                                       for r, g in zip(games, grew)) / len(games)}
+        out[label] = row
+    return out
+
+
 def trade_loop():
     return {t: pump(AS_WRITTEN.with_(exchange_table=t).price, BASE + (KEY, "common") if t == "ladder" else BASE)
             for t in ("ring", "ladder")}
@@ -336,7 +385,7 @@ def time_scale(n):
 def everything(n=2000):
     t0, out = time.time(), {}
     for f in (types, handicap, tactics, luck, advancement, outnumbered, harm_pool,
-              first_move, patience, medicine, villages, time_scale):
+              first_move, patience, medicine, villages, time_scale, gift_rules):
         t = time.time()
         out[f.__name__] = f(n)
         print(f"{f.__name__}: {time.time() - t:.1f}s", flush=True)
