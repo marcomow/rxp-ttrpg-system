@@ -1,5 +1,6 @@
 import argparse
 import json
+import random
 import sys
 
 from .batch import run_many, summary
@@ -49,8 +50,8 @@ def main():
     q = sub.add_parser("experiments", help="the standard set of balance questions")
     q.add_argument("--games", type=int, default=1000)
     q.add_argument("--out", default="results/experiments.json")
-    q = sub.add_parser("campaign", help="a campaign from one dial and a theme (a proposal)")
-    q.add_argument("--danger", type=float, default=3, help="campaigns lost out of ten")
+    q = sub.add_parser("campaign", help="a campaign from one dial and a theme")
+    q.add_argument("--difficulty", default="5", help="1 to 10, or 'roll'")
     q.add_argument("--theme", default="dragon")
     q.add_argument("--party", type=int, default=3, help="how many heroes, 1 to 5")
     q.add_argument("--seed", type=int, default=0)
@@ -64,10 +65,16 @@ def main():
         knobs = {}
         for item in a.desk or []:
             k, _, v = item.partition("=")
-            if k not in Desk.__dataclass_fields__ or k == "threat" or not v:
+            if k not in Desk.__dataclass_fields__ or k in ("threat", "places") or not v:
                 sys.exit(f"unknown knob: {item}")
             knobs[k] = type(getattr(Desk, k))(v)
-        spec, text = make(a.danger, a.theme, a.party, a.seed, **knobs)
+        if a.difficulty == "roll":
+            number = random.randint(1, 10)
+        elif a.difficulty.isdigit() and 1 <= int(a.difficulty) <= 10:
+            number = int(a.difficulty)
+        else:
+            sys.exit("the difficulty is a whole number from 1 to 10, or 'roll'")
+        spec, text = make(a.theme, number, a.party, a.seed, **knobs)
         print(text)
         if a.save:
             save(spec, a.save)

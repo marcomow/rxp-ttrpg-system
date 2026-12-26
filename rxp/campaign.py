@@ -1,7 +1,10 @@
 """A campaign from one dial and a theme.
 
-    make(danger=3, theme="dragon")      -> a campaign heroes lose 3 times in 10
-    make(3, "plague", villages=4, boss=1.2, gifts=0.8)   -> the mixing desk
+    make("dragon", number=5)            -> a campaign at that difficulty, 1 to 10
+    make("plague", 8, villages=4, boss=1.2, gifts=0.8)   -> the mixing desk
+
+The dial is the die: the master picks the number, or rolls a ten-sided die. The
+campaign is the same for every number, only the opposition's strength changes.
 
 The numbers come first, the names second: a campaign is a budget of negative,
 positive and neutral Resources, in proportion to the party. The simulator then
@@ -288,22 +291,32 @@ def level(want, chosen, rules, games=10, rounds=6):
     return top
 
 
+NUMBERS = range(1, 11)
+ROLLED = 0.7                # share won when the number is rolled
+
+
+def strength(number):
+    """How strong the opposition is at this number: 5 is as written, and each
+    step is a twentieth. From a fifth weaker to a quarter stronger."""
+    if number not in NUMBERS:
+        raise ValueError("the difficulty is a whole number from 1 to 10")
+    return 1 + 0.05 * (number - 5)
+
+
 def redial(want, chosen, rules, games=10):
-    """Set the dial once more at strengths and dice not used for balancing:
-    the best of many tries always looks a little better than it is."""
-    span = [i + 0.5 for i in range(-2 * REACH, 2 * REACH)]
-    cases = {(k, r, i): (build(c[0].with_(threat=c[0].threat * STEP ** i), *c[1:4], route=r, together=True), rules)
-             for k, c in chosen.items() for r in routes(c[0]) + [None] for i in span}
+    """Set 5 on the scale so that a rolled number wins `want` on average, with
+    dice not used for balancing: the best of many tries looks better than it is."""
+    shifts = [1.04 ** i for i in range(-5, 6)]
+    cases = {(k, r, x, n): (build(c[0].with_(threat=c[0].threat * x * strength(n)), *c[1:4],
+                                  route=r, together=True), rules)
+             for k, c in chosen.items() for r in routes(c[0]) + [None] for x in shifts for n in NUMBERS}
     won = {q: summary(v, "party")["win"] for q, v in run_many(cases, games, seed=17000, size=games).items()}
     out = {}
     for k, (d, *rest, _) in chosen.items():
-        middle = range(REACH, len(span) - REACH + 1)     # between two strengths
-        smooth = {r: [mean(won[k, r, span[j]] for j in range(m - REACH, m + REACH)) for m in middle]
-                  for r in routes(d) + [None]}
-        steps = [STEP ** (m - 2 * REACH) for m in middle]
-        x = threat_for(list(zip(steps, smooth[None])), want)
-        at = min(range(len(steps)), key=lambda i: abs(steps[i] - x))
-        out[k] = (d.with_(threat=round(d.threat * x, 3)), *rest, min(smooth[r][at] for r in routes(d)))
+        whole = {r: [mean(won[k, r, x, n] for n in NUMBERS) for x in shifts] for r in routes(d) + [None]}
+        x = threat_for(list(zip(shifts, whole[None])), want)
+        at = min(range(len(shifts)), key=lambda i: abs(shifts[i] - x))
+        out[k] = (d.with_(threat=round(d.threat * shifts[at], 3)), *rest, min(whole[r][at] for r in routes(d)))
     return out
 
 
@@ -320,38 +333,46 @@ def fine(want, chosen, rules, games=200):
     return out
 
 
-def make(danger=3, theme="dragon", party=3, seed=0, rules=AGREED, **desk):
-    """The whole thing: one dial (campaigns lost out of ten), a theme, and
-    whatever should be fine-tuned. Returns (scenario, sheet for the master)."""
-    d, _, _, seed, worst = even(danger, {0: (Desk(**desk), theme, party, seed)}, rules)[0]
-    curve = curves({0: (d, theme, party, seed)}, 100, rules)[0]
-    if rules.clock == "rate":        # over the band here too: about a fifth either way
-        curve = [(x, mean(w for _, w in curve[max(0, i - 2):i + 3])) for i, (x, _) in enumerate(curve)]
-    want = min(0.97, max(0.03, 1 - danger / 10))
-    spec = build(d, theme, party, seed, together=rules.clock == "rate")
-    softer, harder = (threat_for(curve, min(0.97, max(0.03, want + x))) for x in (0.2, -0.2))
-    return spec, sheet(spec, danger, d, min(softer, d.threat), max(harder, d.threat), worst)
+def make(theme="dragon", number=5, party=3, seed=0, rules=AGREED, **desk):
+    """The whole thing: a theme, a difficulty from 1 to 10, and whatever should
+    be fine-tuned. Returns (scenario, sheet for the master)."""
+    at = strength(number)
+    d, _, _, seed, worst = even(10 - 10 * ROLLED, {0: (Desk(**desk), theme, party, seed)}, rules)[0]
+    every = {n: build(d.with_(threat=d.threat * strength(n)), theme, party, seed, together=True) for n in NUMBERS}
+    res = run_many({n: (spec, rules) for n, spec in every.items()}, 200, seed=23000, size=50)
+    chance = {n: summary(v, "party")["win"] for n, v in res.items()}
+    spec = build(d.with_(threat=d.threat * at), theme, party, seed, together=True)
+    return spec, sheet(every, number, d, chance, worst)
 
 
-def sheet(spec, danger, desk, softer, harder, worst):
+def sheet(every, number, desk, chance, worst):
     """What the master reads: per setting, how much of what."""
-    word = {"negative": "negative", "source": "positive", "neutral": "neutral", "party": "party",
+    word = {"negative": "negative", "source": "positive", "neutral": "neutral",
             "hunger": "tied to the last enemy"}
-    lines = [f"Danger {danger:g}: scripted heroes lose about {danger:g} in 10.", ""]
+    spec = every[number]
+
+    def amounts(name, i):
+        return [next(e for e in every[n]["entities"] if e["name"] == name)["chars"][i]["amount"] for n in NUMBERS]
+    lines = [f"Difficulty {number} of 10.", ""]
     for s in spec["settings"]:
-        there = [e for e in spec["entities"] if e["setting"] == s["name"] and e["side"] != "party"]
-        lines.append(f"{s['name']} (roads: {', '.join(f'{k} {v // (TICK if spec.get("clock") else 1)}' for k, v in s['links'].items())})")
-        for e in there:
-            for c in e["chars"]:
-                n, more = c["amount"], ""
-                if e["side"] == "negative" or e["side"] == "neutral" and e["name"] != "People":
-                    more = f" ({round(n * softer / desk.threat)} easier, {round(n * harder / desk.threat)} harder)"
-                lines.append(f"  {word[e['side']]}: {e['name']}, {n} {c['type']}{more}")
-    lines += ["", f"Any {desk.needed} of {desk.villages} places are enough before the end. "
-              f"The hardest way through is won {round(10 * worst)} times in 10."]
-    if spec.get("clock"):
-        lines += ["", "Before the first session, roll one ten-sided die, once: that is how strong everything negative",
-                  "and neutral is this time. 1 is a fifth weaker, 5 is as written, 10 is a fifth stronger."]
+        roads = ", ".join(f"{k} {v // TICK}" for k, v in s["links"].items())
+        lines.append(f"{s['name']} (roads: {roads})")
+        for e in spec["entities"]:
+            if e["setting"] != s["name"] or e["side"] == "party":
+                continue
+            for i, c in enumerate(e["chars"]):
+                a = amounts(e["name"], i)
+                more = f" (from {a[0]} at 1 to {a[-1]} at 10)" if a[0] != a[-1] else ""
+                lines.append(f"  {word[e['side']]}: {e['name']}, {c['amount']} {c['type']}{more}")
+    boss = next(e["name"] for e in spec["entities"] if e["policy"] == "driven")
+    lines += ["", f"Any {desk.needed} of {desk.villages} places are enough before the end.", "",
+              "The scale. Pick a number, or roll a ten-sided die for a surprise. Five is as written,",
+              "each step is a twentieth more or less for everything negative and neutral.", "",
+              f"number  {boss}  scripted heroes win"]
+    lines += [f"{n:>6}  {a:>{len(boss)}}  {round(100 * chance[n])}%" for n, a in zip(NUMBERS, amounts(boss, 0))]
+    lines += ["", f"Rolled: about {round(100 * mean(chance.values()))}% on average, and {round(100 * worst)}% by the "
+              "hardest way through. At one number the scripts nearly always win or nearly always lose;",
+              "people will be less predictable."]
     return "\n".join(lines)
 
 
