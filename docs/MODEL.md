@@ -62,6 +62,7 @@ Each is a switch in `rxp/rules.py`. "As written" is the literal reading, "propos
 Also assumed:
 
 - An entity does one action at a time.
+- One plain tick size everywhere, unless a run asks for small ticks in some settings (`--fine`, a trial: ten small ticks to a regular one).
 - Trades earn no XP.
 - Interacting reveals the type for free. The document says the actor pays for that perception.
 - Sources refill by the clock (from the project's notes, not yet a rule).

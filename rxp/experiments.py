@@ -7,7 +7,9 @@ from .batch import run_many, summary
 from .economy import pump
 from .engine import play
 from .model import load
+from .play import step
 from .rules import AS_WRITTEN, BASE, KEY, PROPOSED, TYPES
+from .zoom import zoom
 
 STYLES = ("tempo", "patient", "heavy", "allin", "random")
 
@@ -298,10 +300,43 @@ def villages(n):
     return out
 
 
+def time_scale(n):
+    """The two stories with 6-minute ticks in some settings, 1 hour elsewhere."""
+    girl, war = load("scenarios/mayors_daughter.json"), load("scenarios/five_villages.json")
+    talks = ("Ashford", "Birchwood", "Copperhill", "Dunmere", "Eastwatch")
+    out, cases = {}, {}
+    session = load("sessions/mayors_daughter_seed7.json")
+    for label, fine in (("regular everywhere", ()), ("small in the forest", ("forest",)),
+                        ("small in the forest and at the bedside", ("forest", "manor"))):
+        s = zoom(girl, fine)
+        # The recorded choices, then the sword until the fever is gone: with
+        # another clock the fever may not have worn itself out yet.
+        plan = list(session)
+        kind, res, _ = step(s, PROPOSED, 7, ["Hero"], plan)
+        while kind == "decide":
+            plan.append(session[-1])
+            kind, res, _ = step(s, PROPOSED, 7, ["Hero"], plan)
+        out[f"daughter, played session, {label}"] = {
+            "cured": kind == "done" and res["winner"] == "party", "hours": res["ticks"] / 10}
+        cases[f"daughter, scripted hero without medicine, {label}"] = (s, PROPOSED)
+    dragon_fight = ("lair",)
+    for label, fine in (("regular everywhere", ()), ("small in the lair", dragon_fight),
+                        ("small in the lair and councils", dragon_fight + talks)):
+        for size in (1, 1.2, 1.4):
+            s = {**war, "entities": [dict(e) for e in war["entities"]]}
+            d = next(e for e in s["entities"] if e["name"] == "Dragon")
+            d["chars"] = [{**c, "amount": round(c["amount"] * size)} for c in d["chars"]]
+            cases[f"villages, dragon x{size}, {label}"] = (zoom(s, fine), PROPOSED)
+    for k, res in run_many(cases, n).items():
+        m = summary(res, "party")
+        out[k] = {"win": m["win"], "hours": m["ticks"] / 10}
+    return out
+
+
 def everything(n=2000):
     t0, out = time.time(), {}
     for f in (types, handicap, tactics, luck, advancement, outnumbered, harm_pool,
-              first_move, patience, medicine, villages):
+              first_move, patience, medicine, villages, time_scale):
         t = time.time()
         out[f.__name__] = f(n)
         print(f"{f.__name__}: {time.time() - t:.1f}s", flush=True)

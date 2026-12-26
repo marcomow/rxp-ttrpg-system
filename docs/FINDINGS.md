@@ -40,6 +40,25 @@ The fever is an entity that takes strength from her every tick, so the deadline 
 
 An AI agent played the hero once, from the village, with 24 strength on the clock. It went to the forest, fought the wolf, paid for the medicine and cured her on tick 19. The scripted hero stayed at the bedside and lost her in all 200 games.
 
+## Time scale (added the same day, a trial)
+
+The runs above use one plain tick for everything. Here a regular tick is one hour and a small tick six minutes. Fights use small ticks; travel, the inn and the fever keep regular ones. These sizes are not agreed.
+
+| Mayor's daughter (24 hours to live) | Cured after | Scripted hero, no medicine |
+|---|---|---|
+| Regular ticks everywhere | 19 hours | dies, always |
+| Small ticks in the forest | 14 hours | dies, always |
+| Small ticks at the bedside too | 6.6 hours | cured in under 4 hours, always |
+
+| Five villages, chance to win | Dragon | Dragon +20% | Dragon +40% |
+|---|---|---|---|
+| Regular ticks everywhere | 100% | 82% | 28% |
+| Small ticks in the lair | 100% | 77% | 10% |
+
+- **Fast fights punish a split party.** Arriving an hour apart used to cost one tick alone with the dragon. Now it costs ten. The scripted heroes travel separately; against the +40% dragon, those who arrived together won every time.
+- **Small ticks are free power.** Sheets keep the same numbers at every size, so in small ticks a hero does ten times as much per hour against anything that runs on the regular clock. At the bedside that makes the medicine pointless. Whoever picks the zoom decides the result, so the rules need to say which size applies when two clocks meet.
+- **Inside one place, scale changes nothing.** If everybody there uses the same tick, the same side wins. This is now a test.
+
 ## Limits
 
 - The players are scripts. People, and better AI players, may find other tactics.

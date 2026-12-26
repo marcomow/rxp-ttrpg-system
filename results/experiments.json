@@ -688,5 +688,67 @@
   "ladder": null
  },
  "seconds": 23.641031503677368,
- "games_per_case": 1000
+ "games_per_case": 1000,
+ "time_scale": {
+  "daughter, played session, regular everywhere": {
+   "cured": true,
+   "hours": 19.0
+  },
+  "daughter, played session, small in the forest": {
+   "cured": true,
+   "hours": 14.0
+  },
+  "daughter, played session, small in the forest and at the bedside": {
+   "cured": true,
+   "hours": 6.6
+  },
+  "daughter, scripted hero without medicine, regular everywhere": {
+   "win": 0.0,
+   "hours": 24.0
+  },
+  "daughter, scripted hero without medicine, small in the forest": {
+   "win": 0.0,
+   "hours": 24.0
+  },
+  "daughter, scripted hero without medicine, small in the forest and at the bedside": {
+   "win": 1.0,
+   "hours": 3.8
+  },
+  "villages, dragon x1, regular everywhere": {
+   "win": 1.0,
+   "hours": 54.145
+  },
+  "villages, dragon x1.2, regular everywhere": {
+   "win": 0.824,
+   "hours": 55.238
+  },
+  "villages, dragon x1.4, regular everywhere": {
+   "win": 0.285,
+   "hours": 56.169000000000004
+  },
+  "villages, dragon x1, small in the lair": {
+   "win": 1.0,
+   "hours": 50.8279
+  },
+  "villages, dragon x1.2, small in the lair": {
+   "win": 0.766,
+   "hours": 50.9279
+  },
+  "villages, dragon x1.4, small in the lair": {
+   "win": 0.095,
+   "hours": 50.989999999999995
+  },
+  "villages, dragon x1, small in the lair and councils": {
+   "win": 1.0,
+   "hours": 43.1279
+  },
+  "villages, dragon x1.2, small in the lair and councils": {
+   "win": 0.779,
+   "hours": 43.237
+  },
+  "villages, dragon x1.4, small in the lair and councils": {
+   "win": 0.103,
+   "hours": 43.3001
+  }
+ }
 }

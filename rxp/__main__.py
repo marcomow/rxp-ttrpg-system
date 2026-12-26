@@ -6,6 +6,7 @@ from .batch import run_many, summary
 from .engine import play
 from .model import World, load
 from .rules import PRESETS
+from .zoom import zoom
 
 
 def rules_from(args):
@@ -36,6 +37,8 @@ def main():
         q.add_argument("--rules", choices=sorted(PRESETS), default="as_written")
         q.add_argument("--set", action="append", metavar="SWITCH=VALUE")
         q.add_argument("--seed", type=int, default=0)
+        q.add_argument("--fine", action="append", metavar="SETTING",
+                       help="act in small ticks there, ten to a regular tick")
         if name == "batch":
             q.add_argument("--games", type=int, default=10000)
             q.add_argument("--side", default="party")
@@ -54,6 +57,8 @@ def main():
             json.dump(out, f, indent=1)
         return
     spec, rules = load(a.scenario), rules_from(a)
+    if a.fine:
+        spec = zoom(spec, a.fine)
     if a.cmd == "run":
         res = play(spec, rules, a.seed, log=True)
         for t, line in res.pop("log"):

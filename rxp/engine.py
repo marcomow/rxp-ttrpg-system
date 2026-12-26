@@ -101,7 +101,7 @@ class Game:
             raise IllegalAction(f"{t.name} has no {act['pool']!r}")
         if do == "exchange" and act["want"] not in t.accepts:
             raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
-        scale = self.world.settings[e.setting].scale
+        scale = e.scale or self.world.settings[e.setting].scale
         self.pending[e.name] = Pending(e, act, self.tick + math.ceil(put / c.speed) * scale)
 
     # ---- landing -------------------------------------------------------

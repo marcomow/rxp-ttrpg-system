@@ -14,6 +14,7 @@ python -m pytest                                        # the rules document's o
 python -m rxp run scenarios/five_villages.json          # one game, told tick by tick
 python -m rxp batch scenarios/five_villages.json --games 10000 --rules proposed
 python -m rxp batch scenarios/five_villages.json --set level_guards=true
+python -m rxp run scenarios/mayors_daughter.json --rules proposed --fine forest   # small ticks in the forest
 python -m rxp budget scenarios/five_villages.json       # Resources per type in each setting
 python -m rxp experiments                               # the standard balance questions
 ```

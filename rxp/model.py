@@ -19,10 +19,10 @@ class Characteristic:
 class Entity:
     __slots__ = ("name", "side", "setting", "chars", "policy", "accepts",
                  "initiative", "growth", "xp", "xp_total", "lost", "gained",
-                 "spent", "out_at", "flavor", "known")
+                 "spent", "out_at", "flavor", "known", "scale")
 
     def __init__(self, name, chars, side=None, setting="here", policy="passive",
-                 accepts=(), initiative=0, growth=(), flavor=""):
+                 accepts=(), initiative=0, growth=(), flavor="", scale=None):
         self.name = name
         self.side = side if side is not None else name
         self.setting, self.policy = setting, policy
@@ -30,6 +30,8 @@ class Entity:
         # Characteristics this entity is willing to trade away.
         self.accepts = tuple(accepts)
         self.initiative, self.flavor = initiative, flavor
+        # Its own tick size, for things that run by the clock (a fever).
+        self.scale = scale
         # Repeating plan of advancements: [["sword", "fixed"], ["sword", "speed"]]
         self.growth = [tuple(g) for g in growth]
         self.xp = self.xp_total = self.lost = self.gained = self.spent = 0

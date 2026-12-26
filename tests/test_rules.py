@@ -9,6 +9,7 @@ from rxp.engine import Game, IllegalAction, play
 from rxp.model import World, load
 from rxp.play import step
 from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, PROPOSED
+from rxp.zoom import zoom
 
 
 def script(*acts):
@@ -205,3 +206,20 @@ def test_recorded_session_still_ends_the_same_way():
     spec = load("scenarios/mayors_daughter.json")
     kind, res, _ = step(spec, PROPOSED, 7, ["Hero"], load("sessions/mayors_daughter_seed7.json"))
     assert kind == "done" and res["winner"] == "party"
+
+
+@pytest.mark.parametrize("path", sorted(glob.glob("scenarios/*.json")))
+def test_the_same_tick_size_everywhere_changes_nothing_but_the_clock(path):
+    spec = load(path)
+    for seed in range(20):
+        plain, scaled = play(spec, PROPOSED, seed), play(zoom(spec), PROPOSED, seed)
+        assert scaled.pop("ticks") == 10 * plain.pop("ticks")
+        assert scaled.pop("goals") == {g: t and 10 * t for g, t in plain.pop("goals").items()}
+        assert scaled == plain
+
+
+def test_a_fever_keeps_its_own_clock():
+    spec = zoom(load("scenarios/mayors_daughter.json"), ["forest", "manor"])
+    g = Game(spec, PROPOSED, 0, {"Hero": "passive"})
+    g.run()
+    assert g.world.entities["Daughter"].out_at == 240
