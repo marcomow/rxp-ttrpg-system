@@ -1,0 +1,97 @@
+"""Every rule that is open, ambiguous or worth testing is a switch here.
+
+`AS_WRITTEN` follows the rules document literally. `PROPOSED` closes the holes
+the simulations found (see docs/FINDINGS.md). Neither is a decision.
+"""
+from dataclasses import dataclass, replace
+
+BASE = ("physical", "economic", "social", "psychological", "supernatural")
+COMMON, KEY = "common", "key"
+TYPES = BASE + (COMMON, KEY)
+
+# Five types in a ring. Each is strong against the next two and weak against
+# the previous two, so no base type is better than another overall.
+_RING = ("physical", "economic", "social", "psychological", "supernatural")
+STRONG = {t: (_RING[(i + 1) % 5], _RING[(i + 2) % 5]) for i, t in enumerate(_RING)}
+
+
+@dataclass(frozen=True)
+class Rules:
+    # What a type advantage multiplies: the "effect" (a lock of 15 costs a
+    # warrior 30) or the actor's "recovery" ("efficiency acts on recovery").
+    efficiency_on: str = "effect"
+    strong: float = 2.0
+    weak: float = 0.5
+    # Same type against same type, for the five base types.
+    same: float = 2.0
+    # The plot type: "mirror" is the exact opposite of common (strong against
+    # all, resisted by nobody). "key" is strong only against key targets and
+    # weak elsewhere, so a medicine is no sword. Key targets resist every other
+    # type in both modes.
+    key_mode: str = "mirror"
+    # Gifts through the harm table can multiply Resources; True caps them at 1:1.
+    gift_max_one: bool = False
+    gift_recovers: bool = True
+    exchange_recovers: bool = True
+    # Whether recovery and gifts stop at a characteristic's full value.
+    cap_full: bool = False
+    # Exchange prices: "ladder" (common < base < key) or "ring" (the type ring).
+    exchange_table: str = "ladder"
+    # Who picks the pool that harm comes out of: attacker, defender, in_flight.
+    harm_pool: str = "attacker"
+    # Harm beyond a pool's content carries on into the target's next pool.
+    spill: bool = False
+    # Out of play is checked "before" or "after" recovery on the same tick.
+    out_check: str = "before"
+    round_up: bool = False
+    # Two ideas to make big, slow actions worth it. Off by default.
+    # Recovery once per tick the action took, instead of once per action.
+    recover_per_tick: bool = False
+    # Every hit loses the target's level before it counts.
+    level_guards: bool = False
+    xp_per_loss: float = 1.0
+    level_cost: int = 10
+    fixed_cost: int = 3
+    variable_cost: int = 1
+    speed_cost: int = 1
+
+    def with_(self, **kw):
+        return replace(self, **kw)
+
+    def mult(self, a, b):
+        """Type multiplier of `a` acting on `b`."""
+        if a == KEY:
+            if b == KEY or self.key_mode == "mirror":
+                return self.strong
+            return self.weak
+        if b == KEY or a == COMMON:
+            return 1.0 if a == b else self.weak
+        if b == COMMON:
+            return self.strong
+        if a == b:
+            return self.same
+        return self.strong if b in STRONG[a] else self.weak
+
+    def gift_mult(self, a, b):
+        m = self.mult(a, b)
+        return min(1.0, m) if self.gift_max_one else m
+
+    def price(self, a, b):
+        """How many `b` one `a` buys."""
+        if self.exchange_table == "ladder":
+            worth = {COMMON: 1.0, KEY: self.strong ** 2}
+            return worth.get(a, self.strong) / worth.get(b, self.strong)
+        if a == b:
+            return 1.0
+        return self.mult(a, b)
+
+    def round(self, x):
+        # The epsilon keeps thirds and the like from falling under a whole number.
+        return int(x + 0.5) if self.round_up else int(x + 1e-9)
+
+
+AS_WRITTEN = Rules()
+PROPOSED = Rules(key_mode="key", gift_max_one=True, gift_recovers=False,
+                 exchange_recovers=False, cap_full=True, harm_pool="attacker",
+                 spill=True)
+PRESETS = {"as_written": AS_WRITTEN, "proposed": PROPOSED}

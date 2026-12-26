@@ -1,0 +1,207 @@
+"""The worked examples of the rules document, checked against the engine."""
+import glob
+
+import pytest
+
+from rxp.batch import run_many
+from rxp.economy import pump, ring_is_fair
+from rxp.engine import Game, IllegalAction, play
+from rxp.model import World, load
+from rxp.play import step
+from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, PROPOSED
+
+
+def script(*acts):
+    left = list(acts)
+    return lambda game, e: left.pop(0) if left else {"do": "wait"}
+
+
+def ent(name, *chars, **kw):
+    keys = ("name", "type", "amount", "speed", "fixed", "variable")
+    return {"name": name, "chars": [dict(zip(keys, c)) for c in chars], **kw}
+
+
+def game(entities, acts, rules=AS_WRITTEN, **spec):
+    pol = {n: script(*a) for n, a in acts.items()}
+    # A second idle seat keeps the game open until the actions have landed.
+    g = Game({"entities": entities, **spec}, rules, 0, pol)
+    g.result_ = g.run()
+    return g
+
+
+def harm(put, to="B", with_="a", **kw):
+    return {"do": "harm", "with": with_, "to": to, "put": put, **kw}
+
+
+def test_worked_example_speed_3_recovery_3_plus_d2():
+    """10 Resources, speed 3, recovery 3+d2, swings for 6: lands on tick 2, ends on 8 or 9."""
+    ends = set()
+    for seed in range(30):
+        g = Game({"entities": [ent("A", ("a", "physical", 10, 3, 3, 2)),
+                               ent("B", ("b", "physical", 99))]}, AS_WRITTEN, seed,
+                 {"A": script(harm(6)), "B": script()})
+        r = g.run()
+        a = g.world.entities["A"]
+        assert r["ticks"] == 2
+        assert a.xp == 10 - a.total
+        ends.add(a.total)
+    assert ends == {8, 9}
+
+
+@pytest.mark.parametrize("speed,tick", [(1, 6), (2, 3), (3, 2), (6, 1), (4, 2)])
+def test_ticks_to_land_round_up(speed, tick):
+    g = game([ent("A", ("a", "physical", 10, speed)), ent("B", ("b", "physical", 99))],
+             {"A": [harm(6)], "B": []})
+    assert g.result_["ticks"] == tick
+
+
+def test_longsword_hit_first_lands_for_what_is_left():
+    """Swing for 6 at speed 1; a quicker hit of 4 leaves 2 to land."""
+    g = game([ent("A", ("a", "social", 6, 1), ("rest", "social", 5)),
+              ent("B", ("b", "social", 50, 4))],
+             {"A": [harm(6)], "B": [harm(4, "A", "b", pool="a")]},
+             AS_WRITTEN.with_(same=1.0))
+    assert g.world.entities["A"].chars["a"].amount == 0
+    assert g.world.entities["B"].total == 50 - 4 - 2
+
+
+def test_drained_to_zero_disarms():
+    g = game([ent("A", ("a", "social", 6, 1), ("rest", "social", 5)),
+              ent("B", ("b", "social", 50, 6))],
+             {"A": [harm(6)], "B": [harm(6, "A", "b", pool="a")]},
+             AS_WRITTEN.with_(same=1.0))
+    assert g.world.entities["B"].total == 44
+
+
+@pytest.mark.parametrize("typ,put", [("physical", 30), ("supernatural", 8)])
+def test_magic_lock_costs_a_warrior_30_and_a_mage_8(typ, put):
+    for n, opens in ((put, True), (put - 1, False)):
+        g = game([ent("A", ("a", typ, 40, 40)), ent("B", ("ward", "supernatural", 15))],
+                 {"A": [harm(n)], "B": []})
+        assert (g.world.entities["B"].total == 0) is opens
+
+
+@pytest.mark.parametrize("typ,put", [("physical", 8), ("supernatural", 2)])
+def test_perceiving_a_level_4_lock(typ, put):
+    for n, sees in ((put, True), (put - 1, False)):
+        g = game([ent("A", ("a", typ, 40, 40)),
+                  {"name": "B", "chars": [{"name": "ward", "type": "supernatural",
+                                           "amount": 15, "level": 4}]}],
+                 {"A": [{"do": "perceive", "with": "a", "to": "B", "pool": "ward", "put": n}],
+                  "B": []})
+        assert (("B", "ward", "all") in g.world.entities["A"].known) is sees
+        assert g.world.entities["B"].total == 15
+
+
+def test_zero_total_is_out_before_recovery():
+    specs = [ent("A", ("a", "physical", 10, 10, 5)), ent("B", ("b", "physical", 99))]
+    before = game(specs, {"A": [harm(10)], "B": []})
+    after = game(specs, {"A": [harm(10)], "B": []}, AS_WRITTEN.with_(out_check="after"))
+    assert before.world.entities["A"].out_at == 1
+    assert after.world.entities["A"].total == 5
+
+
+def test_being_hit_does_not_trigger_recovery():
+    g = game([ent("A", ("a", "physical", 10, 1, 9)), ent("B", ("b", "social", 9, 1))],
+             {"A": [], "B": [harm(1, "A", "b")]}, AS_WRITTEN.with_(weak=1.0))
+    assert g.world.entities["A"].total == 9
+
+
+def test_gift_inside_the_party_earns_no_xp():
+    for side, xp in (("party", 0), ("farmer", 3)):
+        g = game([ent("A", ("a", "social", 9, 9), side="party"),
+                  ent("B", ("b", "social", 1), side=side), ent("C", ("c", "social", 1))],
+                 {"A": [{"do": "gift", "with": "a", "to": "B", "into": "b", "put": 3}],
+                  "B": [], "C": []})
+        assert g.world.entities["A"].xp == xp
+
+
+def test_one_coin_buys_two_spoons_and_two_spoons_buy_one_coin():
+    seller = ent("B", ("spoon", COMMON, 9), accepts=["spoon"])
+    buy = {"do": "exchange", "with": "coin", "to": "B", "want": "spoon", "put": 1}
+    g = game([ent("A", ("coin", "economic", 5)), seller], {"A": [buy], "B": []})
+    assert g.world.entities["A"].chars["spoon"].amount == 2
+    assert AS_WRITTEN.price(COMMON, "economic") == 0.5
+
+
+def test_common_and_key_types():
+    r = AS_WRITTEN
+    assert all(r.mult(COMMON, t) == 0.5 and r.mult(t, COMMON) == 2 for t in BASE)
+    assert all(r.mult(KEY, t) == 2 and r.mult(t, KEY) == 0.5 for t in BASE)
+    assert all(PROPOSED.mult(KEY, t) == 0.5 and PROPOSED.mult(t, KEY) == 0.5 for t in BASE)
+    assert ring_is_fair(r)
+
+
+def test_ring_prices_are_a_money_pump_and_ladder_prices_are_not():
+    gain, loop = pump(AS_WRITTEN.with_(exchange_table="ring").price)
+    assert gain > 1 and loop[0] == loop[-1]
+    assert pump(AS_WRITTEN.price) is None
+
+
+def test_goals_any_three_of_five():
+    vote = [ent(f"V{i}", ("no", "social", 5)) for i in range(5)]
+    goals = [{"name": f"g{i}", "conditions": [[f"V{i}", "no", "<=", 0]]} for i in range(5)]
+    goals.append({"name": "war", "needs": [f"g{i}" for i in range(5)], "any_of": 3})
+    acts = [harm(5, f"V{i}") for i in (4, 0, 2, 1)]
+    g = game([ent("A", ("a", "social", 50, 5), side="party")] + vote, {"A": acts},
+             goals=goals, end="war")
+    assert g.result_["end"] == "goal" and g.result_["ticks"] == 3
+    assert g.world.goals["g1"].met_at is None
+
+
+def test_only_the_same_setting_can_interact():
+    spec = [ent("A", ("a", "social", 5), setting="x"), ent("B", ("b", "social", 5), setting="y")]
+    with pytest.raises(IllegalAction):
+        game(spec, {"A": [harm(1)], "B": []}, settings=[{"name": "x"}, {"name": "y"}])
+
+
+def test_nested_settings_add_up():
+    w = World({"settings": [{"name": "village"}, {"name": "tavern", "parent": "village"}],
+               "entities": [ent("A", ("a", "social", 5), setting="tavern"),
+                            ent("B", ("b", "social", 2), setting="village")]})
+    assert w.budget("village") == {"social": 7} and w.budget("tavern") == {"social": 5}
+
+
+def test_a_coarser_setting_has_longer_ticks():
+    g = game([ent("A", ("a", "social", 9, 3)), ent("B", ("b", "social", 99))],
+             {"A": [harm(6)], "B": []}, settings=[{"name": "here", "scale": 10}])
+    assert g.result_["ticks"] == 20
+
+
+@pytest.mark.parametrize("path", sorted(glob.glob("scenarios/*.json")))
+def test_scenarios_never_break_the_books(path):
+    """Pools stay whole and never negative, and every Resource that appears or
+    disappears is accounted for."""
+    spec = load(path)
+    for rules in (AS_WRITTEN, PROPOSED):
+        for seed in range(40):
+            g = Game(spec, rules, seed)
+            start = sum(e.total for e in g.world.entities.values())
+            g.run()
+            assert (sum(e.total for e in g.world.entities.values())
+                    == start + sum(g.created.values()))
+            for e in g.world.entities.values():
+                for c in e.chars.values():
+                    assert isinstance(c.amount, int) and c.amount >= 0
+
+
+def test_same_seed_same_game_whatever_the_workers():
+    spec = load("scenarios/five_villages.json")
+    cases = {"a": (spec, PROPOSED)}
+    assert run_many(cases, 60, workers=1) == run_many(cases, 60, workers=4, size=7)
+
+
+def test_an_agent_can_play_and_replay():
+    spec = load("scenarios/magic_lock.json")
+    kind, view, _ = step(spec, AS_WRITTEN, 1, ["Mage"], [])
+    assert kind == "decide" and view["here"][0]["characteristics"][0]["type"] == "supernatural"
+    kind, res, _ = step(spec, AS_WRITTEN, 1, ["Mage"], [harm(6, "Lock", "magic")])
+    assert kind == "done" and res["winner"] == "party"
+    kind, why, _ = step(spec, AS_WRITTEN, 1, ["Mage"], [harm(99, "Lock", "magic")])
+    assert kind == "illegal" and "1 to 20" in why
+
+
+def test_recorded_session_still_ends_the_same_way():
+    spec = load("scenarios/mayors_daughter.json")
+    kind, res, _ = step(spec, PROPOSED, 7, ["Hero"], load("sessions/mayors_daughter_seed7.json"))
+    assert kind == "done" and res["winner"] == "party"

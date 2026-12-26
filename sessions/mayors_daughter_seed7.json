@@ -1,0 +1,19 @@
+[
+{"do": "travel", "to": "forest"},
+{"do": "harm", "with": "sword", "to": "Wolf", "pool": "bite", "put": 3},
+{"do": "harm", "with": "sword", "to": "Wolf", "pool": "bite", "put": 3},
+{"do": "exchange", "with": "purse", "to": "Healer", "want": "medicine", "put": 12},
+{"do": "exchange", "with": "purse", "to": "Healer", "want": "medicine", "put": 12},
+{"do": "exchange", "with": "purse", "to": "Healer", "want": "medicine", "put": 12},
+{"do": "exchange", "with": "purse", "to": "Healer", "want": "medicine", "put": 8},
+{"do": "travel", "to": "village"},
+{"do": "travel", "to": "manor"},
+{"do": "harm", "with": "medicine", "to": "Fever", "pool": "heat", "put": 4},
+{"do": "harm", "with": "medicine", "to": "Fever", "pool": "heat", "put": 4},
+{"do": "harm", "with": "medicine", "to": "Fever", "pool": "heat", "put": 4},
+{"do": "harm", "with": "medicine", "to": "Fever", "pool": "heat", "put": 4},
+{"do": "harm", "with": "medicine", "to": "Fever", "pool": "heat", "put": 4},
+{"do": "harm", "with": "medicine", "to": "Fever", "pool": "heat", "put": 2},
+{"do": "harm", "with": "sword", "to": "Fever", "pool": "heat", "put": 3},
+{"do": "harm", "with": "sword", "to": "Fever", "pool": "heat", "put": 3}
+]

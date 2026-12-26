@@ -1,0 +1,376 @@
+"""The game loop: one shared timeline, resolved tick by tick.
+
+On each tick: sources refill, due actions land in initiative order, entities
+with nothing left go out, the actors that landed recover, goals are checked,
+and whoever is idle declares the next action. Same spec + rules + seed always
+gives the same game.
+"""
+import math
+import random
+
+from .model import World
+
+INTERACTIONS = ("harm", "gift", "exchange", "perceive")
+
+
+class IllegalAction(ValueError):
+    pass
+
+
+class Pending:
+    __slots__ = ("actor", "act", "due")
+
+    def __init__(self, actor, act, due):
+        self.actor, self.act, self.due = actor, act, due
+
+
+class Game:
+    def __init__(self, spec, rules, seed=0, policies=None, log=False):
+        from .policies import make
+        self.world, self.rules = World(spec), rules
+        self.rng = random.Random(seed)
+        self.tick = 0
+        self.pending = {}
+        self.log = [] if log else None
+        self.created = {"recovery": 0, "refill": 0, "interaction": 0, "burned": 0}
+        self.policies = {}
+        for e in self.world.entities.values():
+            p = (policies or {}).get(e.name, e.policy)
+            self.policies[e.name] = make(p) if isinstance(p, str) else p
+        self._tiebreak = {n: self.rng.random() for n in self.world.entities}
+        self._movers = [n for n, p in self.policies.items() if p is not None]
+        self._sources = [(e, c) for e in self.world.entities.values()
+                         for c in e.chars.values() if c.refill_every]
+        for n in self._movers:
+            self._see(self.world.entities[n])
+
+    # ---- queries -------------------------------------------------------
+    def note(self, text):
+        if self.log is not None:
+            self.log.append((self.tick, text))
+
+    def here(self, e):
+        return [o for o in self.world.entities.values()
+                if o is not e and o.setting == e.setting and o.out_at is None]
+
+    def order(self, e):
+        return (-e.initiative, -e.total, self._tiebreak[e.name])
+
+    def open_goals(self):
+        g = self.world.goals
+        return [x for x in g.values() if x.met_at is None
+                and sum(g[n].met_at is not None for n in x.needs) >= x.any_of]
+
+    def _see(self, e):
+        """Free perception on entering a setting: same type, level >= target."""
+        for o in self.here(e):
+            for c in o.chars.values():
+                same = [m.level for m in e.chars.values() if m.type == c.type]
+                if same:
+                    e.known.add((o.name, c.name, "type"))
+                    if max(same) >= c.level:
+                        e.known.add((o.name, c.name, "all"))
+
+    # ---- declaring -----------------------------------------------------
+    def declare(self, e, act):
+        do = act.get("do")
+        if do == "wait":
+            return
+        if do == "travel":
+            links = self.world.settings[e.setting].links
+            if act["to"] not in links:
+                raise IllegalAction(f"no way from {e.setting} to {act['to']}")
+            self.pending[e.name] = Pending(e, act, self.tick + max(1, links[act["to"]]))
+            return
+        if do not in INTERACTIONS:
+            raise IllegalAction(f"unknown action {do!r}")
+        c, put = e.chars.get(act.get("with")), act.get("put")
+        if c is None:
+            raise IllegalAction(f"{e.name} has no {act.get('with')!r}")
+        if not isinstance(put, int) or not 1 <= put <= c.amount:
+            raise IllegalAction(f"{e.name} can put 1 to {c.amount} {c.name}, not {put}")
+        if c.speed < 1:
+            raise IllegalAction(f"{c.name} has no speed")
+        t = self.world.entities.get(act.get("to"))
+        if t is None or t is e or t.setting != e.setting or t.out_at is not None:
+            raise IllegalAction(f"{act.get('to')!r} can't be reached")
+        need = {"gift": "into", "exchange": "want", "perceive": "pool"}.get(do)
+        if need and act.get(need) not in t.chars:
+            raise IllegalAction(f"{do} needs {need!r}: one of {list(t.chars)}")
+        if do == "harm" and act.get("pool") is not None and act["pool"] not in t.chars:
+            raise IllegalAction(f"{t.name} has no {act['pool']!r}")
+        if do == "exchange" and act["want"] not in t.accepts:
+            raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
+        scale = self.world.settings[e.setting].scale
+        self.pending[e.name] = Pending(e, act, self.tick + math.ceil(put / c.speed) * scale)
+
+    # ---- landing -------------------------------------------------------
+    def _land(self, p):
+        """Resolve one action. Returns (characteristic, spent, multiplier) or None."""
+        e, act = p.actor, p.act
+        if act["do"] == "travel":
+            e.setting = act["to"]
+            self._see(e)
+            self.note(f"{e.name} arrives at {e.setting}")
+            return None
+        c = e.chars[act["with"]]
+        t = self.world.entities[act["to"]]
+        put = min(act["put"], c.amount)
+        if put <= 0 or t.setting != e.setting or t.out_at is not None:
+            self.note(f"{e.name}'s action fails")
+            return None
+        return getattr(self, "_" + act["do"])(e, c, t, put, act)
+
+    def _spend(self, e, c, n):
+        c.amount -= n
+        e.spent += n
+
+    def _pool(self, t, c, act, tried):
+        left = [x for x in t.chars.values() if x.amount > 0 and x.name not in tried]
+        if not left:
+            return None
+        how = self.rules.harm_pool
+        if how == "in_flight" and t.name in self.pending and not tried:
+            busy = self.pending[t.name].act.get("with")
+            for x in left:
+                if x.name == busy:
+                    return x
+        if how == "defender":
+            return min(left, key=lambda x: (self.rules.mult(c.type, x.type), -x.amount))
+        for x in left:
+            if x.name == act.get("pool"):
+                return x
+        return max(left, key=lambda x: (self.rules.mult(c.type, x.type), x.amount))
+
+    def _harm(self, e, c, t, put, act):
+        self._spend(e, c, put)
+        r, tried, power, dealt, first = self.rules, set(), float(put), 0, None
+        while power > 0:
+            x = self._pool(t, c, act, tried)
+            if x is None:
+                break
+            m = r.mult(c.type, x.type)
+            if first is None:
+                first = m
+            eff = m if r.efficiency_on == "effect" else 1.0
+            guard = x.level if r.level_guards else 0
+            hit = min(x.amount, max(0, r.round(power * eff) - guard))
+            x.amount -= hit
+            dealt += hit
+            tried.add(x.name)
+            e.known.add((t.name, x.name, "type"))
+            power -= (hit + guard) / eff
+            if not r.spill or x.amount > 0:
+                break
+        self._lose(t, dealt)
+        self.created["burned"] -= put + dealt
+        self.note(f"{e.name} puts {put} {c.name} on {t.name}: -{dealt} (left {t.total})")
+        return c, put, first if first is not None else 1.0
+
+    def _gift(self, e, c, t, put, act):
+        self._spend(e, c, put)
+        x = t.chars[act["into"]]
+        m = self.rules.gift_mult(c.type, x.type)
+        got = self.rules.round(put * (m if self.rules.efficiency_on == "effect" else 1))
+        if self.rules.cap_full:
+            got = min(got, max(0, x.full - x.amount))
+        x.amount += got
+        t.gained += got
+        self.created["interaction"] += got - put
+        self.note(f"{e.name} gives {put} {c.name}: {t.name}'s {x.name} +{got}")
+        return (c, put, m) if self.rules.gift_recovers else (c, put, None)
+
+    def _exchange(self, e, c, t, put, act):
+        x = t.chars[act["want"]]
+        rate = self.rules.price(c.type, x.type)
+        got = min(x.amount, self.rules.round(put * rate))
+        if got <= 0:
+            return None
+        paid = min(put, math.ceil(got / rate - 1e-9))
+        self._spend(e, c, paid)
+        x.amount -= got
+        self._receive(t, c, paid)
+        self._receive(e, x, got)
+        self.note(f"{e.name} trades {paid} {c.name} for {got} {x.name} with {t.name}")
+        return (c, paid, 1.0) if self.rules.exchange_recovers else (c, paid, None)
+
+    def _receive(self, e, like, n):
+        """Resources arrive in a characteristic of that type, or as a new item."""
+        mine = e.chars.get(like.name)
+        if mine is None or mine.type != like.type:
+            mine = next((m for m in e.chars.values() if m.type == like.type), None)
+        if mine is None:
+            from .model import Characteristic
+            mine = e.chars[like.name] = Characteristic(like.name, like.type, 0,
+                                                       like.level, speed=like.speed)
+        mine.amount += n
+        e.gained += n
+
+    def _perceive(self, e, c, t, put, act):
+        self._spend(e, c, put)
+        self.created["burned"] -= put
+        x = t.chars[act["pool"]]
+        m = self.rules.mult(c.type, x.type)
+        e.known.add((t.name, x.name, "type"))
+        if put * m >= x.level:
+            e.known.add((t.name, x.name, "all"))
+        self.note(f"{e.name} studies {t.name}'s {x.name}")
+        return c, put, 1.0
+
+    # ---- recovery, XP --------------------------------------------------
+    def _recover(self, e, c, spent, m, no_xp):
+        """Never returns more than was spent. `m` None means no recovery."""
+        back = 0
+        if m is not None:
+            times = math.ceil(spent / c.speed) if self.rules.recover_per_tick else 1
+            back = c.fixed * times
+            if c.variable:
+                back += sum(self.rng.randint(1, c.variable) for _ in range(times))
+            if self.rules.efficiency_on == "recovery":
+                back = self.rules.round(back * m)
+            back = min(back, spent)
+            if self.rules.cap_full:
+                back = min(back, max(0, c.full - c.amount))
+        c.amount += back
+        self.created["recovery"] += back
+        if not no_xp:
+            self._lose(e, spent - back)
+
+    def _lose(self, e, n):
+        e.lost += n
+        e.xp += n * self.rules.xp_per_loss
+        e.xp_total += n * self.rules.xp_per_loss
+
+    def _grow(self, e):
+        while e.growth:
+            name, what = e.growth[0]
+            c, r = e.chars[name], self.rules
+            cost = (c.level + 1) * r.level_cost * getattr(r, what + "_cost")
+            if e.xp < cost:
+                return
+            e.xp -= cost
+            c.level += 1
+            setattr(c, what, getattr(c, what) + (2 if what == "variable" and not c.variable else 1))
+            e.growth.append(e.growth.pop(0))
+            self.note(f"{e.name} raises {name} {what} (level {c.level})")
+
+    # ---- loop ----------------------------------------------------------
+    def _out(self):
+        for e in self.world.entities.values():
+            if e.out_at is None and e.total <= 0:
+                e.out_at = self.tick
+                self.pending.pop(e.name, None)
+                self.note(f"{e.name} is out")
+
+    def _goals(self):
+        moved = True
+        while moved:
+            moved = False
+            for g in self.open_goals():
+                ok = all((self.world.entities[n].chars[c].amount <= v) if op == "<="
+                         else (self.world.entities[n].chars[c].amount >= v)
+                         for n, c, op, v in g.conditions)
+                if ok:
+                    g.met_at, moved = self.tick, True
+                    self.note(f"goal met: {g.name}")
+
+    def over(self):
+        w = self.world
+        if w.end is not None:
+            if w.goals[w.end].met_at is not None:
+                return "goal"
+            # Nobody comes back from zero, so a target who had to live is lost.
+            if any(op == ">=" and v > 0 and w.entities[n].out_at is not None
+                   for n, _, op, v in w.goals[w.end].conditions):
+                return "defeat"
+            if not any(e.side == "party" and e.out_at is None for e in w.entities.values()):
+                return "defeat"
+        else:
+            sides = {w.entities[n].side for n in self._movers
+                     if w.entities[n].out_at is None}
+            if len(sides) <= 1:
+                return "last_side"
+        return "time" if self.tick >= w.max_ticks else None
+
+    def _declare_all(self):
+        idle = [self.world.entities[n] for n in self._movers if n not in self.pending]
+        idle = [e for e in idle if e.out_at is None and e.total > 0]
+        for e in sorted(idle, key=self.order):
+            self.declare(e, self.policies[e.name](self, e))
+
+    def _next(self):
+        ticks = [p.due for p in self.pending.values()]
+        ticks += [(self.tick // c.refill_every + 1) * c.refill_every
+                  for e, c in self._sources if c.amount < c.full and e.out_at is None]
+        return min(ticks) if ticks else None
+
+    def run(self):
+        self._goals()
+        end = self.over()
+        while end is None:
+            self._declare_all()
+            nxt = self._next()
+            if nxt is None:
+                end = "stalemate"
+                break
+            if nxt > self.world.max_ticks:
+                self.tick, end = self.world.max_ticks, "time"
+                break
+            self.tick = nxt
+            for e, c in self._sources:
+                if e.out_at is None and self.tick % c.refill_every == 0 and c.amount < c.full:
+                    add = min(c.refill, c.full - c.amount)
+                    c.amount += add
+                    self.created["refill"] += add
+            due = sorted((p for p in self.pending.values() if p.due == self.tick),
+                         key=lambda p: self.order(p.actor))
+            landed = []
+            for p in due:
+                res = self._land(p)
+                if res:
+                    # Trades, and gifts inside the party, earn no XP.
+                    inside = p.act["do"] == "exchange" or (
+                        p.act["do"] == "gift" and
+                        self.world.entities[p.act["to"]].side == p.actor.side)
+                    landed.append((p.actor, *res, inside))
+            for p in due:
+                self.pending.pop(p.actor.name, None)
+            if self.rules.out_check == "before":
+                self._out()
+            for e, c, spent, m, inside in landed:
+                if e.out_at is None:
+                    self._recover(e, c, spent, m, inside)
+            self._out()
+            for e, *_ in landed:
+                if e.out_at is None and e.growth:
+                    self._grow(e)
+            self._goals()
+            end = self.over()
+        return self.result(end)
+
+    def result(self, end):
+        w = self.world
+        left = {}
+        for n in self._movers:
+            e = w.entities[n]
+            left[e.side] = left.get(e.side, 0) + e.total
+        alive = [s for s, v in left.items() if v > 0]
+        winner = None
+        if end == "goal":
+            winner = "party"
+        elif end == "last_side" and alive:
+            winner = alive[0]
+        return {"end": end, "winner": winner, "ticks": self.tick, "left": left,
+                "lost": {n: w.entities[n].lost for n in self._movers},
+                "spent": {n: w.entities[n].spent for n in self._movers},
+                "xp": {n: w.entities[n].xp_total for n in self._movers},
+                "goals": {g.name: g.met_at for g in w.goals.values()},
+                "created": dict(self.created)}
+
+
+def play(spec, rules, seed=0, policies=None, log=False):
+    g = Game(spec, rules, seed, policies, log)
+    res = g.run()
+    if log:
+        res["log"] = g.log
+    return res

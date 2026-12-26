@@ -1,0 +1,57 @@
+# First findings
+
+26 December 2026, from `python -m rxp experiments` (numbers in `results/experiments.json`). [MODEL.md](MODEL.md) says how the rules were read and what was assumed.
+
+## Holds up
+
+- **The document's examples work.** Landing ticks, the longsword hit in mid-swing, the lock that costs a warrior 30 and a mage 8, and any 3 of 5 villages all run as tests.
+- **The five types are fair.** In a ring where each beats two and loses to two, no base type is better overall.
+- **Being surrounded matters.** Five goblins one at a time cost the hero about 2 Resources of 30. All five at once cost 22, and six at once win.
+- **Goals work without a script.** Parties went to the villages in any order and used 16 different alliances to reach the dragon.
+- **Common works as described.** It lost to every base type, and a coin buys two spoons.
+
+## Breaks the game
+
+**1. There is only one good move: your full speed, every tick.** Players who did that beat those who put in three ticks' worth in practically every one of 100,000 duels. An exact search over 100 sheets found something better in only 1. So "how much do I put in?" has no real answer to weigh, and the ten-tick spell is never worth it. Big actions are hit while they wait, and get only one recovery.
+
+*Tested fixes.* Giving recovery for every tick an action took changes nothing. Making each hit lose the target's level before it counts (level as armour) lifts the big action from 0% to 25%. It adds no new property, but needs tuning.
+
+**2. Gifts create Resources from nothing.** Two friends with 20 Resources who pass a gift back and forth ten times end with 100. With 1:1 gifts they still reach 50, because giving triggers recovery. With 1:1 gifts and no recovery on gifts they stay at 20.
+
+**3. The type ring can't set prices.** If a strong type buys double, a full lap of the five types turns 1 Resource into 32. Prices need a ladder (common 1, base 2, key 4), where no loop makes a profit. The spoon and coin idea already is one.
+
+## Needs a decision
+
+**4. Patience is free.** When recovery is at least your speed, you act for ever at no cost: 34 of 100 random sheets could. A warrior opened the magic lock with no loss in 12 ticks, instead of losing 6 Resources in 8. Obstacles that don't push back only cost time, so something has to make time matter.
+
+**5. The dice hardly matter.** In 96 of 100 random match-ups the winner was certain before the first roll. That suits a strategic game, but there is little suspense.
+
+**6. Speed is the best purchase by far.** For the same 60 XP against an identical twin, speed scored 92%, a bigger die 59%, fixed recovery 52% (50% means no gain). At 300 XP it was 93, 67 and 72.
+
+**7. Type outweighs everything else.** The weak side needs three to four times the Resources to be even, because it hits for half and is hit for double.
+
+**8. Whoever wins the initiative has a big edge.** Identical twins: the first scored 85%.
+
+**9. As the exact opposite of common, the plot type is the best weapon in the game.** It beat every base type in all duels. If it is strong only against its own kind and weak elsewhere, it is average as a weapon (50%), and the medicine still does its job.
+
+## The mayor's daughter
+
+The fever is an entity that takes strength from her every tick, so the deadline comes from the ordinary rules. In "key" mode, with the hero at her bedside, the medicine saved her when she had 8 strength left. Without it, 24 was not enough and 32 was. The other way still exists, and it is much harder.
+
+An AI agent played the hero once, from the village, with 24 strength on the clock. It went to the forest, fought the wolf, paid for the medicine and cured her on tick 19. The scripted hero stayed at the bedside and lost her in all 200 games.
+
+## Limits
+
+- The players are scripts. People, and better AI players, may find other tactics.
+- Most tests are duels with one characteristic per side. Speed may be worth less outside fights.
+- The dragon campaign is one hand-made example: its win rate falls from 100% to 28% when the dragon grows by 40%.
+
+## What already exists
+
+- [Machinations](https://machinations.io/articles/balancing-f2p-economies-simulating-player-personas-and-progression-curves-with-machinations) simulates game economies as flows between sources, pools and drains. It is the closest relative, but has no tick-by-tick duels or types.
+- [GEEvo](https://arxiv.org/html/2404.18574v1) balances such economies automatically with an evolutionary search. A good next step once the rules settle.
+- [PyTAG](https://arxiv.org/pdf/2405.18123) runs AI players on more than 20 tabletop games.
+- [Pokémon balance work](https://arxiv.org/pdf/2409.07340) ran about 450,000 simulated battles to predict the effect of a rule change.
+- [D&D Agents](https://neurips.cc/virtual/2025/128312) has language models play D&D combat through function calls. The same split is used here: the engine enforces the rules, the agent only chooses.
+
+Nothing found runs a system like this one directly, so the engine is new.

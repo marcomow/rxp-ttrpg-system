@@ -1,0 +1,35 @@
+# Rxp
+
+A tabletop role-playing system where everything is an entity made of typed characteristics that hold Resources. This repository holds the simulator that tests its rules.
+
+- [docs/MODEL.md](docs/MODEL.md): the rules as the simulator understands them, with every open question marked
+- [docs/FINDINGS.md](docs/FINDINGS.md): what the first batches showed
+
+## Run it
+
+Python 3.10 or later, no other packages (`pytest` for the tests).
+
+```
+python -m pytest                                        # the rules document's own examples, as tests
+python -m rxp run scenarios/five_villages.json          # one game, told tick by tick
+python -m rxp batch scenarios/five_villages.json --games 10000 --rules proposed
+python -m rxp batch scenarios/five_villages.json --set level_guards=true
+python -m rxp budget scenarios/five_villages.json       # Resources per type in each setting
+python -m rxp experiments                               # the standard balance questions
+```
+
+Games run in parallel on all processor cores. The same scenario, rules and seed always give the same game, so any odd result can be replayed.
+
+## Write a scenario
+
+A scenario is a JSON file with `settings`, `entities`, `goals` and an `end` goal. See `scenarios/`. A goal can need other goals (`needs`), any number of them (`any_of`), and conditions on entities (`["Lock", "ward", "<=", 3]`).
+
+`policy` says who decides for an entity: `passive`, `source`, `quest`, `tempo`, `patient`, `heavy`, `allin`, `random`, `smart`, `afflict:<name>`.
+
+## Let a person or an AI agent play
+
+```
+python -m rxp play scenarios/mayors_daughter.json --rules proposed --seed 7 --seat Hero --decisions my_choices.json
+```
+
+It prints what that character may know and which actions exist. Add the choice to `my_choices.json` (a JSON list) and run it again. The engine enforces the rules; the player only chooses. `sessions/` has one recorded game.

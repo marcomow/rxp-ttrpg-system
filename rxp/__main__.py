@@ -1,0 +1,77 @@
+import argparse
+import json
+import sys
+
+from .batch import run_many, summary
+from .engine import play
+from .model import World, load
+from .rules import PRESETS
+
+
+def rules_from(args):
+    r = PRESETS[args.rules]
+    for item in args.set or []:
+        k, _, v = item.partition("=")
+        if not hasattr(r, k) or not v:
+            sys.exit(f"unknown rule switch: {item}")
+        old = getattr(r, k)
+        if isinstance(old, bool):
+            if v.lower() not in ("true", "false"):
+                sys.exit(f"{k} is true or false")
+            v = v.lower() == "true"
+        else:
+            v = type(old)(v)
+        r = r.with_(**{k: v})
+    return r
+
+
+def main():
+    p = argparse.ArgumentParser(prog="rxp")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    for name, text in (("run", "one game, with its story"), ("batch", "many games, summarised"),
+                       ("budget", "Resources per type in each setting"),
+                       ("play", "take a seat, one decision at a time")):
+        q = sub.add_parser(name, help=text)
+        q.add_argument("scenario")
+        q.add_argument("--rules", choices=sorted(PRESETS), default="as_written")
+        q.add_argument("--set", action="append", metavar="SWITCH=VALUE")
+        q.add_argument("--seed", type=int, default=0)
+        if name == "batch":
+            q.add_argument("--games", type=int, default=10000)
+            q.add_argument("--side", default="party")
+        if name == "play":
+            q.add_argument("--seat", action="append", required=True)
+            q.add_argument("--decisions", help="JSON file with the list of decisions so far")
+    q = sub.add_parser("experiments", help="the standard set of balance questions")
+    q.add_argument("--games", type=int, default=1000)
+    q.add_argument("--out", default="results/experiments.json")
+    a = p.parse_args()
+
+    if a.cmd == "experiments":
+        from .experiments import everything
+        out = everything(a.games)
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=1)
+        return
+    spec, rules = load(a.scenario), rules_from(a)
+    if a.cmd == "run":
+        res = play(spec, rules, a.seed, log=True)
+        for t, line in res.pop("log"):
+            print(f"{t:>5}  {line}")
+        print(json.dumps(res, indent=1))
+    elif a.cmd == "batch":
+        res = run_many({"x": (spec, rules)}, a.games, a.seed)["x"]
+        print(json.dumps(summary(res, a.side), indent=1))
+    elif a.cmd == "budget":
+        w = World(spec)
+        for s in w.settings:
+            print(s, w.budget(s))
+    else:
+        from .play import step
+        decisions = load(a.decisions) if a.decisions else []
+        kind, data, log = step(spec, rules, a.seed, a.seat, decisions)
+        print(json.dumps({"status": kind, "log": log[-12:], kind: data}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
