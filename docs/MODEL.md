@@ -1,6 +1,6 @@
 # The rules as the simulator understands them
 
-Source: the rules document, "TTRPG system rules", as of 26 December 2026. Opacity is left out.
+Source: the rules document, "TTRPG system rules", as of 26 December 2026. The simulator covers the base game only (level 0). Opacity and degradation are additional modules (level 1) and are not in it.
 
 ## A tick
 
