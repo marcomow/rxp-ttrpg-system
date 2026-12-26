@@ -48,7 +48,29 @@ def main():
     q = sub.add_parser("experiments", help="the standard set of balance questions")
     q.add_argument("--games", type=int, default=1000)
     q.add_argument("--out", default="results/experiments.json")
+    q = sub.add_parser("campaign", help="a campaign from one dial and a theme (a proposal)")
+    q.add_argument("--danger", type=float, default=3, help="campaigns lost out of ten")
+    q.add_argument("--theme", default="dragon")
+    q.add_argument("--party", type=int, default=3, help="how many heroes, 1 to 5")
+    q.add_argument("--seed", type=int, default=0)
+    q.add_argument("--desk", action="append", metavar="KNOB=VALUE",
+                   help="fine-tune: boss, ambush, troubles, gifts, rest, distance, villages, needed, luck")
+    q.add_argument("--save", help="write the scenario here, for run, batch and play")
     a = p.parse_args()
+
+    if a.cmd == "campaign":
+        from .campaign import Desk, make, save
+        knobs = {}
+        for item in a.desk or []:
+            k, _, v = item.partition("=")
+            if k not in Desk.__dataclass_fields__ or k == "threat" or not v:
+                sys.exit(f"unknown knob: {item}")
+            knobs[k] = type(getattr(Desk, k))(v)
+        spec, text = make(a.danger, a.theme, a.party, a.seed, **knobs)
+        print(text)
+        if a.save:
+            save(spec, a.save)
+        return
 
     if a.cmd == "experiments":
         from .experiments import everything

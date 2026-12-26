@@ -138,6 +138,9 @@ class Game:
         if put <= 0 or t.setting != e.setting or t.out_at is not None:
             self.note(f"{e.name}'s action fails")
             return None
+        if act["do"] == "harm" and t.side == e.side:
+            # Won over while the blow was on its way: nobody finishes it.
+            return None
         return getattr(self, "_" + act["do"])(e, c, t, put, act)
 
     def _spend(self, e, c, n):
@@ -314,12 +317,17 @@ class Game:
             e.growth.append(e.growth.pop(0))
             self.note(f"{e.name} raises {name} {what} (level {c.level})")
 
+    def _drop(self, e):
+        """Whatever `e` had in flight is off."""
+        for k in [k for k, p in self.pending.items() if p.actor is e]:
+            del self.pending[k]
+
     # ---- loop ----------------------------------------------------------
     def _out(self):
         for e in self.world.entities.values():
             if e.out_at is None and e.total <= 0:
                 e.out_at = self.tick
-                self.pending.pop(e.name, None)
+                self._drop(e)
                 self.note(f"{e.name} is out")
 
     def _join(self):
@@ -364,13 +372,36 @@ class Game:
 
     def _declare_all(self):
         idle = [self.world.entities[n] for n in self._movers if n not in self.pending]
+        idle = [e for e in idle if not e.parallel or not self._leaving(e)]
         idle = [e for e in idle if e.out_at is None and e.total > 0]
         for e in sorted(idle, key=self.order):
+            if e.parallel:
+                self._declare_pack(e)
+                continue
             act = self._again(e) if self.rate else None
             if act is None:
                 act = self.policies[e.name](self, e)
                 self.orders[e.name] = (act, self.tick + self.local(e) - self.tick % self.local(e))
             self.declare(e, act)
+
+    def _leaving(self, e):
+        return any(p.actor is e and p.act["do"] == "travel" for p in self.pending.values())
+
+    def _declare_pack(self, e):
+        for name in list(e.chars):
+            key = f"{e.name}/{name}"
+            if key in self.pending or e.chars[name].amount <= 0:
+                continue
+            e.free = name
+            act = self.policies[e.name](self, e)
+            e.free = None
+            if act["do"] == "travel":
+                self._drop(e)  # everybody leaves together
+            self.declare(e, act)
+            if e.name in self.pending:
+                self.pending[key] = self.pending.pop(e.name)
+            if act["do"] == "travel":
+                return
 
     def _again(self, e):
         """Fast forward: the standing order, while it still makes sense."""
@@ -426,8 +457,8 @@ class Game:
                     if self.rate and res[2] is not None:
                         self._owe(res[0], res[1], p.start)
                     landed.append((p.actor, *res, inside))
-            for p in due:
-                self.pending.pop(p.actor.name, None)
+            for k in [k for k, p in self.pending.items() if p.due == self.tick]:
+                del self.pending[k]
             if self.rules.out_check == "before":
                 self._out()
             if self.rate:

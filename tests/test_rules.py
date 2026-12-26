@@ -352,3 +352,39 @@ def test_stances():
     e = g.world.entities
     assert e["Stone"].spent == 0 and e["Storm"].spent == 3
     assert e["Stone"].lost + e["Walker"].lost == 6
+
+
+# PROPOSAL: campaigns from one dial, and packs
+
+def test_a_theme_changes_names_and_nothing_else():
+    from rxp.campaign import THEMES, build
+    ends = {t: [(r["winner"], r["ticks"]) for r in (play(build(theme=t, seed=3), AS_WRITTEN, s) for s in range(10))]
+            for t in THEMES}
+    assert len(set(map(tuple, ends.values()))) == 1
+
+
+def test_more_danger_means_fewer_wins():
+    from rxp.campaign import Desk, build
+    from rxp.batch import summary
+    won = [summary(run_many({0: (build(Desk(threat=x), seed=2), AS_WRITTEN)}, 40)[0], "party")["win"] for x in (0.5, 3)]
+    assert won == [1, 0]
+
+
+def test_every_member_of_a_pack_acts_and_a_neutral_one_waits():
+    from rxp.pack_experiments import pack
+    wall = one("Wall", policy="neutral", amount=99)
+    for policy, on, spent in (("negative", True, 5), ("negative", False, 1), ("defend:0.5", True, 0)):
+        g = Game({"entities": [wall, pack(5, on, policy)], "max_ticks": 1, "end": "x",
+                  "goals": [{"name": "x", "conditions": [["Wall", "main", "<=", 0]]}]}, AS_WRITTEN, 1)
+        g.over = lambda g=g: "time" if g.tick >= 1 else None
+        g.run()
+        assert g.world.entities["Goblins"].spent == spent
+
+
+def test_nobody_hurts_somebody_who_just_joined():
+    from rxp.goal_experiments import army
+    from rxp.rates import rates
+    s = army(3, "persuasion", 90, False)
+    r = play(rates(s), RATE, 1, log=True)
+    gone = [t for t, x in r["log"] if x.startswith("Farmer") and x.endswith("is out")]
+    assert not gone or min(gone) > 60

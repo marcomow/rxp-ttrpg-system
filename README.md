@@ -40,3 +40,5 @@ It prints what that character may know and which actions exist. Add the choice t
 [Goals for special entities](docs/PROPOSAL_GOALS.md): villains play themselves toward a goal, everybody else follows a fixed nature. `python -m rxp.goal_experiments` (about 15 seconds).
 
 [Ticks as a resolution, and three stances](docs/PROPOSAL_TICKS.md): speed and recovery as rates with a unit; goal-less entities are negative, positive or neutral. `python -m rxp.rate_experiments` (about 40 seconds).
+
+[A campaign from one dial and a theme](docs/PROPOSAL_CAMPAIGNS.md): `python -m rxp campaign --danger 3 --theme dragon`. [Packs, and everything at once](docs/PROPOSAL_PACKS.md): `python -m rxp.together_experiments` (about 3 minutes).

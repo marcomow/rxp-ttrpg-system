@@ -27,11 +27,11 @@ class Entity:
     __slots__ = ("name", "side", "setting", "chars", "policy", "accepts",
                  "initiative", "growth", "xp", "xp_total", "lost", "gained",
                  "spent", "out_at", "flavor", "known", "scale",
-                 "goals", "on", "joins", "hit_by")
+                 "goals", "on", "joins", "hit_by", "parallel", "free")
 
     def __init__(self, name, chars, side=None, setting="here", policy="passive",
                  accepts=(), initiative=0, growth=(), flavor="", scale=None,
-                 goals=(), on=None, joins=None):
+                 goals=(), on=None, joins=None, parallel=False):
         self.name = name
         self.side = side if side is not None else name
         self.setting, self.policy = setting, policy
@@ -49,6 +49,9 @@ class Entity:
         # Its own condition [characteristic, op, value] for changing sides.
         self.joins = tuple(joins) if joins else None
         self.hit_by = None
+        # TRIAL: a pack. Every characteristic acts for itself, all at once.
+        # `free` is the one that is choosing right now.
+        self.parallel, self.free = parallel, None
         # Repeating plan of advancements: [["sword", "fixed"], ["sword", "speed"]]
         self.growth = [tuple(g) for g in growth]
         self.xp = self.xp_total = self.lost = self.gained = self.spent = 0

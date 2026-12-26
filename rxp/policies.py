@@ -18,7 +18,8 @@ def foes(game, e):
 
 
 def usable(e):
-    return [c for c in e.chars.values() if c.amount > 0 and c.speed > 0]
+    return [c for c in e.chars.values() if c.amount > 0 and c.speed > 0
+            and e.free in (None, c.name)]
 
 
 def best_pool(game, c, target):
@@ -257,6 +258,11 @@ def driven(game, e):
     for name, char, op, value in e.goals:
         t = game.world.entities[name]
         x = t.chars[char]
+        if op == ">=" and t is not e:
+            # Something it wants to keep: fight whoever takes from it.
+            act = guard(game, e)
+            if act is not WAIT:
+                return act
         if t.out_at is not None or ((x.amount <= value) if op == "<=" else (x.amount >= value)):
             continue
         if t is e:
@@ -273,6 +279,14 @@ def driven(game, e):
         if act:
             return act[1]
     return WAIT
+
+
+def keeper(game, e):
+    """Goal-driven, and known to mean no harm to people: heroes leave it alone."""
+    return driven(game, e)
+
+
+keeper.peaceful = True
 
 
 def strike(game, e, targets, put=None):
@@ -306,6 +320,11 @@ def nature(who, foe=True):
     return policy
 
 
+def attacker(game, e):
+    """Goes for anybody of another side, whether they mean harm or not."""
+    return strike(game, e, [o for o in game.here(e) if o.side != e.side and o.total > 0][:1])
+
+
 def guard(game, e):
     """Fights only whoever has harmed or eaten from its own side."""
     near = [o for o in game.here(e) if o.side != e.side and o.total > 0 and (
@@ -324,6 +343,24 @@ def in_turn(foe=False):
                       key=lambda o: (o.lost, game.order(o)))
         return strike(game, e, near[:1])
     policy.peaceful = not foe
+    return policy
+
+
+def neutral(leaves_below=0.5):
+    """TRIAL: harms nobody first. Answers whoever harms it, and leaves once it
+    is down to that share of its full Resources."""
+    def policy(game, e):
+        if e.hit_by is None:
+            return WAIT
+        ways = list(game.world.settings[e.setting].links)
+        if e.total < leaves_below * sum(c.full for c in e.chars.values()) and ways:
+            e.hit_by = None
+            return {"do": "travel", "to": ways[0]}
+        t = game.world.entities[e.hit_by]
+        if t.out_at is None and t.setting == e.setting:
+            return strike(game, e, [t])
+        return WAIT
+    policy.peaceful = True
     return policy
 
 
@@ -397,6 +434,64 @@ def recruit(muster):
     return policy
 
 
+def thanks(trouble):
+    """Positive, once its trouble is over: gives all it has to a hero there."""
+    def policy(game, e):
+        if game.world.entities[trouble].total > 0:
+            return WAIT
+        c = next(iter(e.chars.values()))
+        near = [(x.amount - x.full, o.name, x.name) for o in game.here(e) if o.side == "party"
+                for x in o.chars.values() if x.type == c.type]
+        if not near or c.amount < 1:
+            return WAIT
+        _, who, into = min(near)
+        return {"do": "gift", "with": c.name, "to": who, "into": into, "put": c.amount}
+    policy.peaceful = True
+    return policy
+
+
+def band(style="smart", rest_below=0.6, rested=0.95):
+    """Heroes who stay together: one shared route, one shared rest."""
+    fighting = fight(style)
+
+    def policy(game, e):
+        if foes(game, e):
+            return fighting(game, e)
+        us = [o for o in game.world.entities.values() if o.side == "party" and o.out_at is None]
+        plan = game.__dict__.setdefault("plan", {})
+        if any(o.name in game.pending and game.pending[o.name].act.get("to") == e.setting
+               and game.pending[o.name].act["do"] == "travel" for o in us):
+            return WAIT  # somebody is about to arrive here
+        shape = (sum(min(c.amount, c.full) for o in us for c in o.chars.values())
+                 / sum(c.full for o in us for c in o.chars.values()))
+        if shape < rest_below:
+            plan["rest"] = True
+        elif shape >= rested:
+            plan["rest"] = False
+        if plan.get("rest"):
+            places = sorted({o.setting for o in game.world.entities.values()
+                             if game.policies[o.name] is source})
+            if places:
+                step = travel_step(game, e.setting, places[0])
+                return {"do": "travel", "to": step} if step else WAIT
+        goals = game.open_goals()
+        order = plan.setdefault("order", {})
+        for g in goals:
+            order.setdefault(g.name, game.rng.random())
+        # Enough help found: on to whatever the rest was for.
+        end = [g for g in goals if g.name == game.world.end]
+        for g in end or sorted(goals, key=lambda g: order[g.name]):
+            for name, char, op, value in g.conditions:
+                t = game.world.entities[name]
+                if t.out_at is None and (t.chars[char].amount > value if op == "<="
+                                         else t.chars[char].amount < value):
+                    act = work(game, e, t, t.chars[char], op, value, style)
+                    if act:
+                        return act[1]
+        return WAIT
+    return policy
+
+
 NAMED = {
     "passive": None,
     "smart": fight("smart"), "patient": fight("patient"),
@@ -408,7 +503,9 @@ NAMED = {
     "negative": nature("anyone"), "positive": source, "neutral": None,
     # Weather: negative, but nobody can fight it.
     "storm": nature("anyone", foe=False), "storm_in_turn": in_turn(),
-    "guard": guard, "source": source, "barter": barter, "driven": driven,
+    "guard": guard, "keeper": keeper, "attacker": attacker, "bystander": neutral(0),
+    "band": band(), "band_patient": band("patient"),
+    "band_tired": band(rest_below=0.3), "band_random": band("random"), "source": source, "barter": barter, "driven": driven,
 }
 
 
@@ -432,7 +529,7 @@ def make(name):
         return afflict(name.split(":", 1)[1])
     kind, _, arg = name.partition(":")
     if arg:
-        return {"nature": nature, "weather": lambda who: nature(who, foe=False), "feed": feed,
+        return {"nature": nature, "thanks": thanks, "defend": lambda x: neutral(float(x)), "weather": lambda who: nature(who, foe=False), "feed": feed,
                 "won_over": lambda n: won_over(int(n)),
                 "shy": lambda n: won_over(int(n), shy=True),
                 "recruit": lambda n: recruit(int(n))}[kind](arg)

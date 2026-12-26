@@ -1,0 +1,48 @@
+# PROPOSAL: a campaign from one dial and a theme
+
+**Status: under test. Not agreed, and not in the rules doc.**
+
+## The idea
+
+The numbers come first, the names second. A campaign is a budget of negative, positive and neutral Resources, in proportion to the party, spread over settings: villages that can help, a sanctuary, an ambush on the road, a lair. The master sets **one dial** (how many campaigns out of ten the heroes lose) and picks a theme. Everything else has a default.
+
+    python -m rxp campaign --danger 3 --theme dragon --party 3 --save my.json
+    python -m rxp campaign --danger 3 --desk villages=4 --desk boss=1.2 --desk gifts=0.8
+
+The second line is the mixing desk: `boss, ambush, troubles, gifts, rest, distance, villages, needed, luck`. Themes so far: dragon, plague, heist. A theme only changes names.
+
+The tool drafts six campaigns, plays each, keeps the one that is on target with the best worst route, and prints a sheet: per setting, how much of what, with an easier and a harder number. About fifteen seconds.
+
+**Not a railroad**: any 2 of 3 or 4 villages are enough, nothing is locked, and a lost village can be replaced by another.
+
+## Does it land where the dial says?
+
+30 campaigns, uneven parties of 2 to 4, replayed with 300 fresh games each:
+
+| Asked: won | average won | typical miss | same, from a fixed table |
+|---|---|---|---|
+| 90% | 90% | 5 points | 24 |
+| 70% | 70% | 8 | 31 |
+| 50% | 48% | 9 | 37 |
+| 30% | 28% | 8 | 35 |
+
+So the campaign has to be played by the tool before the table plays it. Budgets alone are not enough: which types meet decides too much. From easy (80% won) to hard (20%) takes about 40% more negative Resources.
+
+The players are one script. Same campaigns, danger 3: patient heroes 66%, heroes who rest late 70%, heroes who split up 18%, heroes who act at random 0%.
+
+## More than one way through (danger 3, 24 campaigns)
+
+- Two or more routes above a third: 100% of campaigns. Every route above a third: 38%.
+- Best route 100%, worst 24%. Choosing the best of six drafts lifts the worst only to 28% once the dial is kept honest. **Not solved.** Part of the danger sits in choosing the wrong villages, not in the dice.
+- One village lost and nothing done about it: 52%. Lost, and they look for another: 71%.
+- Straight to the end without help: 27%. All villages: 86%.
+
+## The mixing desk (danger 3, 72% as tuned)
+
+| | a quarter less | a quarter more |
+|---|---|---|
+| last enemy | 88% | 37% |
+| troubles in villages | 80% | 50% |
+| ambush | 82% | 60% |
+| gifts | 54% | 81% |
+| rest, distance | 72% | 72% |

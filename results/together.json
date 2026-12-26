@@ -1,0 +1,1216 @@
+{
+ "farmers": {
+  "dragon 90, brave, alone": {
+   "0": 1.0,
+   "3": 1.0,
+   "5": 1.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 90, brave, together": {
+   "0": 0.0,
+   "3": 1.0,
+   "5": 1.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 90, run when one dies, alone": {
+   "0": 1.0,
+   "3": 1.0,
+   "5": 1.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 90, run when one dies, together": {
+   "0": 0.0,
+   "3": 0.0,
+   "5": 1.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 150, brave, alone": {
+   "0": 0.0,
+   "3": 1.0,
+   "5": 1.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 150, brave, together": {
+   "0": 0.0,
+   "3": 0.0,
+   "5": 1.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 150, run when one dies, alone": {
+   "0": 0.0,
+   "3": 0.0,
+   "5": 0.0,
+   "10": 0.0,
+   "20": 1.0,
+   "50": 0.0
+  },
+  "dragon 150, run when one dies, together": {
+   "0": 0.0,
+   "3": 0.0,
+   "5": 0.0,
+   "10": 1.0,
+   "20": 1.0,
+   "50": 0.0
+  }
+ },
+ "goblins": {
+  "separate, alone": {
+   "3": 1.0,
+   "4": 1.0,
+   "5": 1.0,
+   "6": 0.0
+  },
+  "separate, together": {
+   "3": 1.0,
+   "4": 1.0,
+   "5": 1.0,
+   "6": 0.0
+  },
+  "pack, all at once, alone": {
+   "3": 1.0,
+   "4": 1.0,
+   "5": 0.492,
+   "6": 0.0
+  },
+  "pack, all at once, together": {
+   "3": 1.0,
+   "4": 1.0,
+   "5": 0.492,
+   "6": 0.0
+  },
+  "pack, one at a time, alone": {
+   "3": 1.0,
+   "4": 1.0,
+   "5": 1.0,
+   "6": 1.0
+  },
+  "pack, one at a time, together": {
+   "3": 1.0,
+   "4": 1.0,
+   "5": 1.0,
+   "6": 1.0
+  }
+ },
+ "campaigns": {
+  "tuned alone, played alone": {
+   "won": 0.705625,
+   "typical_miss": 0.041874999999999996
+  },
+  "tuned alone, only the clock added": {
+   "won": 0.629375,
+   "typical_miss": 0.18312499999999998
+  },
+  "tuned alone, played with everything on": {
+   "won": 0.21687499999999998,
+   "typical_miss": 0.553125
+  },
+  "tuned with everything on, played with everything on": {
+   "won": 0.621875,
+   "typical_miss": 0.08937499999999995
+  },
+  "alone, rest x0.5": {
+   "won": 0.705625,
+   "typical_miss": 0.041874999999999996
+  },
+  "everything on, rest x0.5": {
+   "won": 0.621875,
+   "typical_miss": 0.08937499999999995
+  },
+  "alone, rest x2.0": {
+   "won": 0.705625,
+   "typical_miss": 0.041874999999999996
+  },
+  "everything on, rest x2.0": {
+   "won": 0.621875,
+   "typical_miss": 0.08937499999999995
+  },
+  "alone, distance x0.5": {
+   "won": 0.648125,
+   "typical_miss": 0.108125
+  },
+  "everything on, distance x0.5": {
+   "won": 0.99125,
+   "typical_miss": 0.29125000000000006
+  },
+  "alone, distance x2.0": {
+   "won": 0.705625,
+   "typical_miss": 0.041874999999999996
+  },
+  "everything on, distance x2.0": {
+   "won": 0.65125,
+   "typical_miss": 0.18375
+  },
+  "alone, gifts x0.5": {
+   "won": 0.425625,
+   "typical_miss": 0.31437499999999996
+  },
+  "everything on, gifts x0.5": {
+   "won": 0.54625,
+   "typical_miss": 0.15749999999999997
+  },
+  "alone, gifts x2.0": {
+   "won": 0.908125,
+   "typical_miss": 0.20812500000000003
+  },
+  "everything on, gifts x2.0": {
+   "won": 0.698125,
+   "typical_miss": 0.128125
+  },
+  "alone, boss x0.5": {
+   "won": 0.96875,
+   "typical_miss": 0.26875000000000004
+  },
+  "everything on, boss x0.5": {
+   "won": 1.0,
+   "typical_miss": 0.30000000000000004
+  },
+  "alone, boss x2.0": {
+   "won": 0.040625,
+   "typical_miss": 0.6593749999999999
+  },
+  "everything on, boss x2.0": {
+   "won": 0.0,
+   "typical_miss": 0.7
+  }
+ },
+ "first_day": {
+  "alone": {
+   "types": {
+    "mirror": {
+     "table": {
+      "physical": {
+       "physical": 0.3625,
+       "economic": 1.0,
+       "social": 1.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "economic": {
+       "physical": 0.0,
+       "economic": 0.3625,
+       "social": 1.0,
+       "psychological": 1.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "social": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.3625,
+       "psychological": 1.0,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "psychological": {
+       "physical": 1.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.3625,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "supernatural": {
+       "physical": 1.0,
+       "economic": 1.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.3625,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "common": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 0.38,
+       "key": 0.0
+      },
+      "key": {
+       "physical": 1.0,
+       "economic": 1.0,
+       "social": 1.0,
+       "psychological": 1.0,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.3625
+      }
+     },
+     "average_vs_base": {
+      "physical": 0.4725,
+      "economic": 0.4725,
+      "social": 0.4725,
+      "psychological": 0.4725,
+      "supernatural": 0.4725,
+      "common": 0.0,
+      "key": 1.0
+     }
+    },
+    "key": {
+     "table": {
+      "physical": {
+       "physical": 0.3625,
+       "economic": 1.0,
+       "social": 1.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.485
+      },
+      "economic": {
+       "physical": 0.0,
+       "economic": 0.3625,
+       "social": 1.0,
+       "psychological": 1.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.485
+      },
+      "social": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.3625,
+       "psychological": 1.0,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.485
+      },
+      "psychological": {
+       "physical": 1.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.3625,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.485
+      },
+      "supernatural": {
+       "physical": 1.0,
+       "economic": 1.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.3625,
+       "common": 1.0,
+       "key": 0.485
+      },
+      "common": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 0.38,
+       "key": 0.485
+      },
+      "key": {
+       "physical": 0.485,
+       "economic": 0.485,
+       "social": 0.485,
+       "psychological": 0.485,
+       "supernatural": 0.485,
+       "common": 0.485,
+       "key": 0.3625
+      }
+     },
+     "average_vs_base": {
+      "physical": 0.4725,
+      "economic": 0.4725,
+      "social": 0.4725,
+      "psychological": 0.4725,
+      "supernatural": 0.4725,
+      "common": 0.0,
+      "key": 0.485
+     }
+    },
+    "advantage_on_recovery": {
+     "table": {
+      "physical": {
+       "physical": 0.4575,
+       "economic": 0.8775,
+       "social": 0.8775,
+       "psychological": 0.115,
+       "supernatural": 0.115,
+       "common": 0.8775,
+       "key": 0.115
+      },
+      "economic": {
+       "physical": 0.115,
+       "economic": 0.4575,
+       "social": 0.8775,
+       "psychological": 0.8775,
+       "supernatural": 0.115,
+       "common": 0.8775,
+       "key": 0.115
+      },
+      "social": {
+       "physical": 0.115,
+       "economic": 0.115,
+       "social": 0.4575,
+       "psychological": 0.8775,
+       "supernatural": 0.8775,
+       "common": 0.8775,
+       "key": 0.115
+      },
+      "psychological": {
+       "physical": 0.8775,
+       "economic": 0.115,
+       "social": 0.115,
+       "psychological": 0.4575,
+       "supernatural": 0.8775,
+       "common": 0.8775,
+       "key": 0.115
+      },
+      "supernatural": {
+       "physical": 0.8775,
+       "economic": 0.8775,
+       "social": 0.115,
+       "psychological": 0.115,
+       "supernatural": 0.4575,
+       "common": 0.8775,
+       "key": 0.115
+      },
+      "common": {
+       "physical": 0.115,
+       "economic": 0.115,
+       "social": 0.115,
+       "psychological": 0.115,
+       "supernatural": 0.115,
+       "common": 0.38,
+       "key": 0.115
+      },
+      "key": {
+       "physical": 0.8775,
+       "economic": 0.8775,
+       "social": 0.8775,
+       "psychological": 0.8775,
+       "supernatural": 0.8775,
+       "common": 0.8775,
+       "key": 0.4575
+      }
+     },
+     "average_vs_base": {
+      "physical": 0.4885,
+      "economic": 0.4885,
+      "social": 0.4885,
+      "psychological": 0.4885,
+      "supernatural": 0.4885,
+      "common": 0.11500000000000002,
+      "key": 0.8774999999999998
+     }
+    }
+   },
+   "handicap": {
+    "1": 0.0,
+    "2": 0.0585,
+    "3": 0.4465,
+    "4": 0.754,
+    "5": 0.795,
+    "6": 0.84,
+    "8": 0.84
+   },
+   "tactics": {
+    "as_written": {
+     "tempo": {
+      "tempo": 0.4545,
+      "patient": 0.9,
+      "heavy": 1.0,
+      "allin": 1.0,
+      "random": 0.989
+     },
+     "patient": {
+      "tempo": 0.1,
+      "patient": 0.5,
+      "heavy": 0.681,
+      "allin": 0.9,
+      "random": 0.723
+     },
+     "heavy": {
+      "tempo": 0.0,
+      "patient": 0.322,
+      "heavy": 0.4915,
+      "allin": 0.945,
+      "random": 0.7265
+     },
+     "allin": {
+      "tempo": 0.0,
+      "patient": 0.1,
+      "heavy": 0.055,
+      "allin": 0.5,
+      "random": 0.135
+     },
+     "random": {
+      "tempo": 0.0065,
+      "patient": 0.2745,
+      "heavy": 0.262,
+      "allin": 0.891,
+      "random": 0.4535
+     }
+    },
+    "recovery per tick": {
+     "tempo": {
+      "tempo": 0.4545,
+      "patient": 0.9,
+      "heavy": 1.0,
+      "allin": 1.0,
+      "random": 0.988
+     },
+     "patient": {
+      "tempo": 0.1,
+      "patient": 0.5,
+      "heavy": 0.646,
+      "allin": 0.9,
+      "random": 0.708
+     },
+     "heavy": {
+      "tempo": 0.0,
+      "patient": 0.353,
+      "heavy": 0.503,
+      "allin": 0.945,
+      "random": 0.722
+     },
+     "allin": {
+      "tempo": 0.0,
+      "patient": 0.1,
+      "heavy": 0.055,
+      "allin": 0.5,
+      "random": 0.136
+     },
+     "random": {
+      "tempo": 0.0085,
+      "patient": 0.2905,
+      "heavy": 0.2665,
+      "allin": 0.89,
+      "random": 0.4435
+     }
+    },
+    "level guards": {
+     "tempo": {
+      "tempo": 0.4765,
+      "patient": 0.84,
+      "heavy": 0.7495,
+      "allin": 0.86,
+      "random": 0.823
+     },
+     "patient": {
+      "tempo": 0.16,
+      "patient": 0.5,
+      "heavy": 0.341,
+      "allin": 0.58,
+      "random": 0.419
+     },
+     "heavy": {
+      "tempo": 0.251,
+      "patient": 0.662,
+      "heavy": 0.4905,
+      "allin": 0.945,
+      "random": 0.753
+     },
+     "allin": {
+      "tempo": 0.14,
+      "patient": 0.42,
+      "heavy": 0.055,
+      "allin": 0.5,
+      "random": 0.153
+     },
+     "random": {
+      "tempo": 0.168,
+      "patient": 0.5805,
+      "heavy": 0.239,
+      "allin": 0.872,
+      "random": 0.436
+     }
+    }
+   },
+   "luck": {
+    "pairs": 100,
+    "decided_before_the_first_roll": 0.96
+   },
+   "advancement": {
+    "60": {
+     "fixed": 0.5225,
+     "variable": 0.589,
+     "speed": 0.923
+    },
+    "150": {
+     "fixed": 0.6895,
+     "variable": 0.641,
+     "speed": 0.939
+    },
+    "300": {
+     "fixed": 0.7175,
+     "variable": 0.6675,
+     "speed": 0.933
+    }
+   },
+   "outnumbered": {
+    "1": {
+     "win": 1.0,
+     "lost_together": 0.48600000000000065,
+     "lost_one_by_one": 0.48600000000000065
+    },
+    "2": {
+     "win": 1.0,
+     "lost_together": 2.9869999999999983,
+     "lost_one_by_one": 0.9720000000000013
+    },
+    "3": {
+     "win": 1.0,
+     "lost_together": 7.469999999999999,
+     "lost_one_by_one": 1.458000000000002
+    },
+    "4": {
+     "win": 1.0,
+     "lost_together": 14.014,
+     "lost_one_by_one": 1.9440000000000026
+    },
+    "5": {
+     "win": 1.0,
+     "lost_together": 22.514,
+     "lost_one_by_one": 2.4300000000000033
+    },
+    "6": {
+     "win": 0.0,
+     "lost_together": 30,
+     "lost_one_by_one": 2.916000000000004
+    },
+    "7": {
+     "win": 0.0,
+     "lost_together": 30,
+     "lost_one_by_one": 3.4020000000000046
+    },
+    "8": {
+     "win": 0.0,
+     "lost_together": 30,
+     "lost_one_by_one": 3.8880000000000052
+    }
+   },
+   "harm_pool": {
+    "attacker, no spill": 0.451,
+    "attacker, spills": 0.3375,
+    "defender, no spill": 0.412,
+    "defender, spills": 0.3315,
+    "in_flight, no spill": 0.465,
+    "in_flight, spills": 0.28
+   },
+   "first_move": {
+    "out before recovery": {
+     "win": 0.725,
+     "draw": 0.258,
+     "score": 0.854,
+     "ticks": 4.09
+    },
+    "out after recovery": {
+     "win": 0.97,
+     "draw": 0.03,
+     "score": 0.985,
+     "ticks": 4.565
+    }
+   },
+   "patience": {
+    "supernatural, quest": {
+     "opens": 1.0,
+     "ticks": 2,
+     "resources_lost": 0
+    },
+    "supernatural, quest_patient": {
+     "opens": 1.0,
+     "ticks": 2,
+     "resources_lost": 0
+    },
+    "physical, quest": {
+     "opens": 1.0,
+     "ticks": 8,
+     "resources_lost": 5.978999999999999
+    },
+    "physical, quest_patient": {
+     "opens": 1.0,
+     "ticks": 12,
+     "resources_lost": 0
+    }
+   },
+   "medicine": {
+    "mirror, medicine": {
+     "4": 0.0,
+     "8": 0.0,
+     "12": 0.0,
+     "16": 0.0,
+     "24": 1.0,
+     "32": 1.0,
+     "48": 1.0,
+     "64": 1.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "mirror, no medicine": {
+     "4": 0.0,
+     "8": 0.0,
+     "12": 0.0,
+     "16": 0.0,
+     "24": 0.0,
+     "32": 0.0,
+     "48": 0.0,
+     "64": 0.0,
+     "96": 0.0,
+     "128": 1.0
+    },
+    "key, medicine": {
+     "4": 0.0,
+     "8": 1.0,
+     "12": 1.0,
+     "16": 1.0,
+     "24": 1.0,
+     "32": 1.0,
+     "48": 1.0,
+     "64": 1.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "key, no medicine": {
+     "4": 0.0,
+     "8": 0.0,
+     "12": 0.0,
+     "16": 0.0,
+     "24": 0.0,
+     "32": 1.0,
+     "48": 1.0,
+     "64": 1.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "mirror, medicine as a weapon": 1.0,
+    "key, medicine as a weapon": 0.497
+   }
+  },
+  "together": {
+   "types": {
+    "mirror": {
+     "table": {
+      "physical": {
+       "physical": 0.52,
+       "economic": 1.0,
+       "social": 1.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "economic": {
+       "physical": 0.0,
+       "economic": 0.52,
+       "social": 1.0,
+       "psychological": 1.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "social": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.52,
+       "psychological": 1.0,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "psychological": {
+       "physical": 1.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.52,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "supernatural": {
+       "physical": 1.0,
+       "economic": 1.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.52,
+       "common": 1.0,
+       "key": 0.0
+      },
+      "common": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 0.4925,
+       "key": 0.0
+      },
+      "key": {
+       "physical": 1.0,
+       "economic": 1.0,
+       "social": 1.0,
+       "psychological": 1.0,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.52
+      }
+     },
+     "average_vs_base": {
+      "physical": 0.504,
+      "economic": 0.504,
+      "social": 0.504,
+      "psychological": 0.504,
+      "supernatural": 0.504,
+      "common": 0.0,
+      "key": 1.0
+     }
+    },
+    "key": {
+     "table": {
+      "physical": {
+       "physical": 0.52,
+       "economic": 1.0,
+       "social": 1.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.46
+      },
+      "economic": {
+       "physical": 0.0,
+       "economic": 0.52,
+       "social": 1.0,
+       "psychological": 1.0,
+       "supernatural": 0.0,
+       "common": 1.0,
+       "key": 0.46
+      },
+      "social": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.52,
+       "psychological": 1.0,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.46
+      },
+      "psychological": {
+       "physical": 1.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.52,
+       "supernatural": 1.0,
+       "common": 1.0,
+       "key": 0.46
+      },
+      "supernatural": {
+       "physical": 1.0,
+       "economic": 1.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.52,
+       "common": 1.0,
+       "key": 0.46
+      },
+      "common": {
+       "physical": 0.0,
+       "economic": 0.0,
+       "social": 0.0,
+       "psychological": 0.0,
+       "supernatural": 0.0,
+       "common": 0.4925,
+       "key": 0.46
+      },
+      "key": {
+       "physical": 0.46,
+       "economic": 0.46,
+       "social": 0.46,
+       "psychological": 0.46,
+       "supernatural": 0.46,
+       "common": 0.46,
+       "key": 0.52
+      }
+     },
+     "average_vs_base": {
+      "physical": 0.504,
+      "economic": 0.504,
+      "social": 0.504,
+      "psychological": 0.504,
+      "supernatural": 0.504,
+      "common": 0.0,
+      "key": 0.4600000000000001
+     }
+    },
+    "advantage_on_recovery": {
+     "table": {
+      "physical": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      },
+      "economic": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      },
+      "social": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      },
+      "psychological": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      },
+      "supernatural": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      },
+      "common": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      },
+      "key": {
+       "physical": 0.4925,
+       "economic": 0.4925,
+       "social": 0.4925,
+       "psychological": 0.4925,
+       "supernatural": 0.4925,
+       "common": 0.4925,
+       "key": 0.4925
+      }
+     },
+     "average_vs_base": {
+      "physical": 0.4925,
+      "economic": 0.4925,
+      "social": 0.4925,
+      "psychological": 0.4925,
+      "supernatural": 0.4925,
+      "common": 0.4925,
+      "key": 0.4925
+     }
+    }
+   },
+   "handicap": {
+    "1": 0.0,
+    "2": 0.0745,
+    "3": 0.442,
+    "4": 0.7535,
+    "5": 0.795,
+    "6": 0.84,
+    "8": 0.84
+   },
+   "tactics": {
+    "as_written": {
+     "tempo": {
+      "tempo": 0.498,
+      "patient": 0.433,
+      "heavy": 1.0,
+      "allin": 1.0,
+      "random": 0.833
+     },
+     "patient": {
+      "tempo": 0.5615,
+      "patient": 0.4995,
+      "heavy": 0.98,
+      "allin": 1.0,
+      "random": 0.8975
+     },
+     "heavy": {
+      "tempo": 0.0,
+      "patient": 0.02,
+      "heavy": 0.501,
+      "allin": 0.945,
+      "random": 0.6035
+     },
+     "allin": {
+      "tempo": 0.0,
+      "patient": 0.0,
+      "heavy": 0.055,
+      "allin": 0.5,
+      "random": 0.065
+     },
+     "random": {
+      "tempo": 0.157,
+      "patient": 0.1035,
+      "heavy": 0.3755,
+      "allin": 0.934,
+      "random": 0.4655
+     }
+    },
+    "recovery per tick": {
+     "tempo": {
+      "tempo": 0.498,
+      "patient": 0.433,
+      "heavy": 1.0,
+      "allin": 1.0,
+      "random": 0.833
+     },
+     "patient": {
+      "tempo": 0.5615,
+      "patient": 0.4995,
+      "heavy": 0.98,
+      "allin": 1.0,
+      "random": 0.8975
+     },
+     "heavy": {
+      "tempo": 0.0,
+      "patient": 0.02,
+      "heavy": 0.501,
+      "allin": 0.945,
+      "random": 0.6035
+     },
+     "allin": {
+      "tempo": 0.0,
+      "patient": 0.0,
+      "heavy": 0.055,
+      "allin": 0.5,
+      "random": 0.065
+     },
+     "random": {
+      "tempo": 0.157,
+      "patient": 0.1035,
+      "heavy": 0.3755,
+      "allin": 0.934,
+      "random": 0.4655
+     }
+    },
+    "level guards": {
+     "tempo": {
+      "tempo": 0.5105,
+      "patient": 0.787,
+      "heavy": 0.7165,
+      "allin": 0.86,
+      "random": 0.7095
+     },
+     "patient": {
+      "tempo": 0.2095,
+      "patient": 0.4815,
+      "heavy": 0.412,
+      "allin": 0.6635,
+      "random": 0.455
+     },
+     "heavy": {
+      "tempo": 0.283,
+      "patient": 0.587,
+      "heavy": 0.501,
+      "allin": 0.945,
+      "random": 0.6715
+     },
+     "allin": {
+      "tempo": 0.14,
+      "patient": 0.3365,
+      "heavy": 0.055,
+      "allin": 0.5,
+      "random": 0.0945
+     },
+     "random": {
+      "tempo": 0.28,
+      "patient": 0.5365,
+      "heavy": 0.3095,
+      "allin": 0.905,
+      "random": 0.435
+     }
+    }
+   },
+   "luck": {
+    "pairs": 100,
+    "decided_before_the_first_roll": 0.93
+   },
+   "advancement": {
+    "60": {
+     "fixed": 0.534,
+     "variable": 0.572,
+     "speed": 0.923
+    },
+    "150": {
+     "fixed": 0.6595,
+     "variable": 0.618,
+     "speed": 0.9205
+    },
+    "300": {
+     "fixed": 0.688,
+     "variable": 0.62,
+     "speed": 0.9055
+    }
+   },
+   "outnumbered": {
+    "1": {
+     "win": 1.0,
+     "lost_together": 0.48600000000000065,
+     "lost_one_by_one": 0.48600000000000065
+    },
+    "2": {
+     "win": 1.0,
+     "lost_together": 2.9869999999999983,
+     "lost_one_by_one": 0.9720000000000013
+    },
+    "3": {
+     "win": 1.0,
+     "lost_together": 7.469999999999999,
+     "lost_one_by_one": 1.458000000000002
+    },
+    "4": {
+     "win": 1.0,
+     "lost_together": 14.014,
+     "lost_one_by_one": 1.9440000000000026
+    },
+    "5": {
+     "win": 1.0,
+     "lost_together": 22.514,
+     "lost_one_by_one": 2.4300000000000033
+    },
+    "6": {
+     "win": 0.0,
+     "lost_together": 30,
+     "lost_one_by_one": 2.916000000000004
+    },
+    "7": {
+     "win": 0.0,
+     "lost_together": 30,
+     "lost_one_by_one": 3.4020000000000046
+    },
+    "8": {
+     "win": 0.0,
+     "lost_together": 30,
+     "lost_one_by_one": 3.8880000000000052
+    }
+   },
+   "harm_pool": {
+    "attacker, no spill": 0.5545,
+    "attacker, spills": 0.453,
+    "defender, no spill": 0.5135,
+    "defender, spills": 0.4345,
+    "in_flight, no spill": 0.5505,
+    "in_flight, spills": 0.435
+   },
+   "first_move": {
+    "out before recovery": {
+     "win": 0.702,
+     "draw": 0.266,
+     "score": 0.835,
+     "ticks": 40.501
+    },
+    "out after recovery": {
+     "win": 0.731,
+     "draw": 0.264,
+     "score": 0.863,
+     "ticks": 43.808
+    }
+   },
+   "patience": {
+    "supernatural, quest": {
+     "opens": 1.0,
+     "ticks": 20,
+     "resources_lost": 0
+    },
+    "supernatural, quest_patient": {
+     "opens": 1.0,
+     "ticks": 20,
+     "resources_lost": 0
+    },
+    "physical, quest": {
+     "opens": 1.0,
+     "ticks": 80,
+     "resources_lost": 0
+    },
+    "physical, quest_patient": {
+     "opens": 1.0,
+     "ticks": 120,
+     "resources_lost": 0
+    }
+   },
+   "medicine": {
+    "mirror, medicine": {
+     "4": 0.0,
+     "8": 0.0,
+     "12": 0.0,
+     "16": 0.0,
+     "24": 1.0,
+     "32": 1.0,
+     "48": 1.0,
+     "64": 1.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "mirror, no medicine": {
+     "4": 0.0,
+     "8": 0.0,
+     "12": 0.0,
+     "16": 0.0,
+     "24": 0.0,
+     "32": 0.0,
+     "48": 0.0,
+     "64": 0.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "key, medicine": {
+     "4": 0.0,
+     "8": 1.0,
+     "12": 1.0,
+     "16": 1.0,
+     "24": 1.0,
+     "32": 1.0,
+     "48": 1.0,
+     "64": 1.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "key, no medicine": {
+     "4": 0.0,
+     "8": 0.0,
+     "12": 0.0,
+     "16": 0.0,
+     "24": 1.0,
+     "32": 1.0,
+     "48": 1.0,
+     "64": 1.0,
+     "96": 1.0,
+     "128": 1.0
+    },
+    "mirror, medicine as a weapon": 1.0,
+    "key, medicine as a weapon": 0.4765
+   }
+  }
+ }
+}

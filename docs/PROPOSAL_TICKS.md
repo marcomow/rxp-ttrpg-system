@@ -50,7 +50,7 @@ Zooming out must be a fast forward. If instead a macro tick is one big action (a
 
 ## Does full speed still always win?
 
-Yes. Slow, heavy actions lose every fight, even when recovery counts all the time they took. The units don't fix that: harm that lands later is too late.
+**No** (corrected on 26 December; an earlier version of this page said yes). One full-speed blow per tick used to beat small careful actions in 90% of fights. With rates it wins 43%: many small, quick actions use the same flow and land sooner. Slow, heavy actions still lose every fight, even when recovery counts all the time they took.
 
 ## Three stances for entities without goals
 
