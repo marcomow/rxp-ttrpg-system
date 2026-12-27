@@ -35,6 +35,9 @@ class Rules:
     # weak elsewhere, so a medicine is no sword. Key targets resist every other
     # type in both modes.
     key_mode: str = "mirror"
+    # TRIAL: a multiplier of its own for that type (the rules document calls it
+    # rare): it acts at this much, every other type acts on it at one over this.
+    rare: float = 0
     # A gift arrives 1:1 at best. False: it can multiply, like harm.
     gift_max_one: bool = True
     # A gift never brings more than selling would (spoons into gold).
@@ -100,7 +103,7 @@ class Rules:
     # Resources of a type the receiver lacks open a characteristic with nothing
     # else on it. False: it copies level and speed from where they came from.
     opens_empty: bool = False
-    # TRIAL: how long stealing takes. "double": twice as long as harm. "level":
+    # How long stealing takes. "double" (agreed): twice as long as harm. "level":
     # speed + the level of what is stolen from. "level_slows": as long as harm
     # plus one unit per level. "same": as long as harm. "minus": speed minus
     # the level of what is stolen from; at 0 or less it can't be stolen.
@@ -117,6 +120,8 @@ class Rules:
 
     def mult(self, a, b):
         """Type multiplier of `a` acting on `b`."""
+        if self.rare and KEY in (a, b):
+            return self.rare if a == KEY else 1 / self.rare
         if a == KEY:
             if b == KEY or self.key_mode == "mirror":
                 return self.strong
@@ -163,10 +168,11 @@ PROPOSED = Rules(key_mode="key", gift_below_price=True, cap_full=True, spill=Tru
 # generator and the experiments of that day were made with it.
 FIRST_CLOCK = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
 # The rules document as of 27 December 2026. Scenarios go through rates() first.
-# On trial in it: flat gifts, stealing.
+# Gifts and trades: a wrong type halves, everything else moves 1:1. Stealing
+# takes twice as long as harm.
 AGREED = AS_WRITTEN.with_(
     clock="rate", whole_units=True, recovery="landing", committed_first=True,
     initiative="total", finite_sources=True, must_perceive=True, leaving="one",
-    exchange_table="ring", gift_types="flat", opens_empty=True)
+    exchange_table="weak", opens_empty=True)
 PRESETS = {"agreed": AGREED, "first_clock": FIRST_CLOCK, "as_written": AS_WRITTEN,
            "proposed": PROPOSED}

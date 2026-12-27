@@ -45,9 +45,9 @@ def back(c, put):
     return min(put, c.fixed + ((1 + c.variable) / 2 if c.variable else 0))
 
 
-def sizes(c, top, extra=0):
+def sizes(c, top, extra=0, least=1):
     s = c.speed + extra
-    out = set(range(1, c.speed + 1)) | {2 * c.speed, 3 * c.speed, s, 2 * s}
+    out = set(range(1, c.speed + 1)) | {least} | {2 * c.speed, 3 * c.speed, s, 2 * s}
     return sorted(p for p in out if 1 <= p <= top)
 
 
@@ -89,7 +89,7 @@ def options(game, e, targets, steals=True, only=None, greed=1.0, harms=True):
                 flying = game.pending.get(t.name)
                 for do in ("harm",) * harms + ("steal",) * steals:
                     extra = g.level if do == "steal" and r.steal_time == "level" else 0
-                    for put in sizes(c, top, extra):
+                    for put in sizes(c, top, extra, round(1 / min(1, m))):
                         hit = min(g.amount, r.round(put * m))
                         if hit < 1:
                             continue
@@ -220,13 +220,16 @@ def errand(game, e, how, trades):
                 if o:
                     return o[1]
                 continue
-            cs = [c for c in usable(e) if safe_max(game, e, c) > 0]
+            # Enough at once for at least one to arrive.
+            unit = lambda c: round(1 / min(1, r.gift_mult(c.type, x.type)))
+            cs = [c for c in usable(e) if safe_max(game, e, c) >= unit(c)]
             if cs:
                 c = max(cs, key=lambda c: (r.gift_mult(c.type, x.type), c.amount))
                 m = r.gift_mult(c.type, x.type)
-                need = -(-(value - x.amount) // m) if m else 1
+                need = max(1, -(-(value - x.amount) // m))
+                put = int(min(need, max(c.speed, 2), safe_max(game, e, c)))
                 return {"do": "gift", "with": c.name, "to": name, "into": char,
-                        "put": int(min(max(1, need), max(c.speed, 2), safe_max(game, e, c)))}
+                        "put": max(unit(c), put - put % unit(c))}
     return WAIT
 
 

@@ -6,9 +6,11 @@ The default rules are `agreed` (`rxp/rules.py`), in line with the rules document
 - Within a tick: declared Resources land, zero is checked, recovery is applied.
 - A hit on the characteristic in use drains the committed Resources first; the action lands with the rest, or fails.
 - First goes who has more Resources in total, then more speed in total, then a coin.
-- Sources don't refill. Trades follow the ring of types.
+- Sources don't refill. In gifts and trades a wrong type halves and everything else moves 1:1.
+- Stealing removes what harm would, takes twice as long, and everything it removes goes to the thief.
 - The first strike at something whose type you don't know is a perception.
-- On trial: gifts arrive 1:1 whatever the types, a type you lack opens a characteristic with everything else at 0, and stealing (`steal_time`).
+- A type you lack opens a characteristic with everything else at 0.
+- On trial: a multiplier of its own for the rare type (`rare`, `python -m rxp.rare_experiments`).
 - Assumed: an action aimed at a characteristic that is already empty fails and costs nothing.
 
 `rxp/heroes.py` holds heroes who know only what they saw. `python -m rxp.steal_experiments` (10 seconds) compares the gift and stealing rules, `python -m rxp.parry_experiments` (40 seconds) weakness-only trade, stealing at speed minus level and blows that parry each other. In a trade the payer pays in full and the seller keeps all of it; a parry is only between two who strike each other, and compares effects after types.

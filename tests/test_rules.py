@@ -480,10 +480,10 @@ def test_the_first_strike_at_something_unknown_only_perceives_it():
     assert g.world.entities["B"].total == 9 and g.world.entities["A"].total == 6
 
 
-def test_what_moves_ignores_types_and_opens_an_empty_characteristic():
+def test_a_wrong_type_halves_what_moves_and_opens_an_empty_characteristic():
     g, a, b = table([char("a", "physical", 10, 5, fixed=3)], [char("b", "supernatural", 4, 1)],
                     {"A": [{"do": "gift", "with": "a", "to": "B", "into": "b", "put": 5}]})
-    assert (a.total, b.total, a.xp) == (5, 9, 0)
+    assert (a.total, b.total, a.xp) == (5, 6, 3)  # the lost half was used up
     g, a, b = table([char("a", "physical", 10, 5)], [char("b", "supernatural", 4, 1)],
                     {"A": [{"do": "gift", "with": "a", "to": "B", "put": 5}]})
     new = b.chars["a"]
@@ -545,4 +545,11 @@ def test_speed_minus_level_makes_stealing_slow_or_impossible():
 
 def test_weakness_only_never_makes_anything_out_of_a_round_trip():
     from rxp.parry_experiments import circles
-    assert circles(NOW.with_(exchange_table="weak")) == 8 < circles(NOW)
+    assert circles(NOW) == 8 < circles(NOW.with_(exchange_table="ring"))
+
+
+def test_the_rare_type_can_have_a_multiplier_of_its_own():
+    r = NOW.with_(rare=5)
+    assert (r.mult(KEY, "physical"), r.mult("physical", KEY)) == (5, 0.2)
+    assert (r.gift_mult(KEY, "physical"), r.gift_mult("physical", KEY), r.gift_mult(KEY, KEY)) == (1, 0.2, 1)
+    assert (r.price("economic", KEY), r.price(KEY, "economic")) == (0.2, 1)

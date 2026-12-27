@@ -7,8 +7,8 @@ import json
 from itertools import product
 from statistics import mean, median
 
-from .rules import AGREED, BASE
-from .steal_experiments import (PAIRS, _rng, char, duel, errand, many, rate, robbery, share_of, sheet)
+from .rules import BASE
+from .steal_experiments import (AGREED, PAIRS, _rng, char, duel, errand, many, rate, robbery, share_of, sheet)
 
 HARM = "hero:steals"
 WEAK = AGREED.with_(gift_types="table", exchange_table="weak")

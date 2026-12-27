@@ -12,6 +12,8 @@ from .batch import run_many
 from .engine import Game
 from .rules import AGREED, BASE
 
+# The day's first round still had trades by type and gifts 1:1 as its base.
+AGREED = AGREED.with_(gift_types="flat", exchange_table="ring")
 GIFTS = {"flat": AGREED, "halved": AGREED.with_(gift_types="table"),
          "doubled": AGREED.with_(gift_types="table", gift_max_one=False)}
 STEAL = ("double", "level", "level_slows")
