@@ -549,7 +549,9 @@ def test_weakness_only_never_makes_anything_out_of_a_round_trip():
 
 
 def test_the_rare_type_can_have_a_multiplier_of_its_own():
-    r = NOW.with_(rare=5)
-    assert (r.mult(KEY, "physical"), r.mult("physical", KEY)) == (5, 0.2)
+    from rxp.rules import type_table
+    r = NOW.with_(table=type_table(5))
+    assert (r.mult(KEY, "physical"), r.mult("physical", KEY), r.mult(KEY, KEY)) == (1, 0.2, 5)
+    assert r.mult("physical", "social") == 2  # the ring is untouched
     assert (r.gift_mult(KEY, "physical"), r.gift_mult("physical", KEY), r.gift_mult(KEY, KEY)) == (1, 0.2, 1)
     assert (r.price("economic", KEY), r.price(KEY, "economic")) == (0.2, 1)

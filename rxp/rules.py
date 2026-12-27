@@ -35,9 +35,9 @@ class Rules:
     # weak elsewhere, so a medicine is no sword. Key targets resist every other
     # type in both modes.
     key_mode: str = "mirror"
-    # TRIAL: a multiplier of its own for that type (the rules document calls it
-    # rare): it acts at this much, every other type acts on it at one over this.
-    rare: float = 0
+    # The type table itself: {(acting type, target type): multiplier}. A campaign
+    # can bring its own types and relations. None: the ring above.
+    table: dict | None = None
     # A gift arrives 1:1 at best. False: it can multiply, like harm.
     gift_max_one: bool = True
     # A gift never brings more than selling would (spoons into gold).
@@ -120,8 +120,8 @@ class Rules:
 
     def mult(self, a, b):
         """Type multiplier of `a` acting on `b`."""
-        if self.rare and KEY in (a, b):
-            return self.rare if a == KEY else 1 / self.rare
+        if self.table is not None:
+            return self.table[a, b]
         if a == KEY:
             if b == KEY or self.key_mode == "mirror":
                 return self.strong
@@ -160,6 +160,18 @@ class Rules:
         return int(x + 0.5) if self.round_up else int(x + 1e-9)
 
 
+def type_table(rare=5, rare_on_others=1):
+    """The agreed table as plain numbers: the ring, common, and rare, which is a
+    key or a cure: `rare` on itself, everything else acts on it at 1 / `rare`.
+    The size of `rare` is still being tuned."""
+    ring = Rules()
+    out = {(a, b): ring.mult(a, b) for a in TYPES for b in TYPES}
+    for t in TYPES:
+        out[KEY, t], out[t, KEY] = rare_on_others, 1 / rare
+    out[KEY, KEY] = rare
+    return out
+
+
 AS_WRITTEN = Rules()
 OLD_GIFTS = Rules(gift_rule="plain", gift_max_one=False, gift_recovers=True,
                   exchange_recovers=True)
@@ -173,6 +185,7 @@ FIRST_CLOCK = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
 AGREED = AS_WRITTEN.with_(
     clock="rate", whole_units=True, recovery="landing", committed_first=True,
     initiative="total", finite_sources=True, must_perceive=True, leaving="one",
-    exchange_table="weak", opens_empty=True)
+    exchange_table="weak", opens_empty=True,
+    table=type_table())
 PRESETS = {"agreed": AGREED, "first_clock": FIRST_CLOCK, "as_written": AS_WRITTEN,
            "proposed": PROPOSED}
