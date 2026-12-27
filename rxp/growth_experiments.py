@@ -51,7 +51,7 @@ def case(d, base, cost, earn=1, uses=0, gifts=0, blind=False):
 def total(tallies):
     """Averages per hero and scene over a list of tallies."""
     n = max(1, sum(t["n"] for t in tallies))
-    out = {k: round(sum(t[k] for t in tallies) / n, 3) for k in ("steps", "grew", "xp", "done", "died", "free")}
+    out = {k: round(sum(t[k] for t in tallies) / n, 3) for k in ("steps", "grew", "xp", "done", "died", "free", "ticks")}
     out["fixed, variable, speed"] = [round(sum(t["main"][i] for t in tallies) / n, 1) for i in range(3)]
     return out
 

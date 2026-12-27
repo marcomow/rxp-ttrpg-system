@@ -228,6 +228,23 @@ pub struct Entity {
     pub on: Option<usize>,
 }
 
+/// How many times as long as destroying the others last.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields, default)]
+pub struct Times {
+    pub take: f64,
+    pub give: f64,
+    pub reveal: f64,
+    /// Counted in micro ticks, so that one tick can be halved. Otherwise rounded
+    /// up to whole ticks.
+    pub micro: bool,
+}
+impl Default for Times {
+    fn default() -> Self {
+        Times { take: 2.0, give: 1.0, reveal: 1.0, micro: false }
+    }
+}
+
 pub struct Spec {
     pub names: Names,
     pub kinds: Vec<String>,
@@ -235,8 +252,7 @@ pub struct Spec {
     pub gifts_convert: bool,
     /// Since 27 December 2026, 21:56 UTC: giving and trading take effort too.
     pub effort: bool,
-    /// How many times as long taking lasts.
-    pub take_time: f64,
+    pub times: Times,
     pub settings: Vec<Setting>,
     pub entities: Vec<Entity>,
     pub goals: Vec<Goal>,
@@ -370,6 +386,6 @@ impl Job {
             goals.push(Goal { name: g.name.clone(), conditions, any_of: g.any_of.unwrap_or(needs.len()), needs });
         }
         let end = s.end.as_ref().map(|n| goal(n)).transpose()?;
-        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, effort: self.effort, take_time: 2.0, settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
+        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, effort: self.effort, times: Times::default(), settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
     }
 }

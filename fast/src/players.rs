@@ -230,7 +230,7 @@ impl Game<'_> {
                         let put = top.min(c.speed);
                         if put > 0 {
                             let hit = (amount as f64).min(1.4 * put as f64);
-                            let d = (2 * self.duration(c, put, false)) as f64 / TICK as f64;
+                            let d = (self.duration(c, put, Do::Perceive) + self.duration(c, put, Do::Harm)) as f64 / TICK as f64;
                             weigh((hit / total as f64 - (put as f64 - back(c, put)) / me) / d, act(Do::Perceive, put), hit / d);
                         }
                         continue;
@@ -248,7 +248,7 @@ impl Game<'_> {
                             if hit < 1 {
                                 continue;
                             }
-                            let d = self.duration(c, put, what == Do::Steal);
+                            let d = self.duration(c, put, what);
                             let mut value = hit as f64 / total as f64 + (-put as f64 + back(c, put)) / me;
                             if what == Do::Steal {
                                 value += b.greed * hit as f64 / me;
@@ -281,7 +281,7 @@ impl Game<'_> {
                 for n in [me.chars[f].amount / 4, me.chars[f].amount / 2].into_iter().filter(|&n| n > 0) {
                     let Some(act) = self.haul(e, f, n, o, me.chars[f].name) else { continue };
                     let c = me.get(act.with).unwrap();
-                    let d = self.duration(c, act.put, false) as f64 / TICK as f64;
+                    let d = self.duration(c, act.put, Do::Gift) as f64 / TICK as f64;
                     let value = act.much as f64 * (counts / theirs - 1.0 / mine) - (act.put as f64 - back(c, act.put)) / mine;
                     if found.as_ref().is_none_or(|b| value / d > b.score) {
                         *found = Some(Choice { score: value / d, act, rate: found.as_ref().map_or(0.0, |b| b.rate) });

@@ -101,3 +101,16 @@ Also assumed:
 ## How the experiments are made
 
 Each comparison runs over the same 100 random sheets (12 to 36 Resources, speed 1 to 6, fixed recovery 0 to 3, die none to d6, level 1 to 3), so it doesn't hang on one lucky set of numbers. A draw counts as half a win. The players are simple scripts, not people.
+
+## Take, give, destroy, reveal (27 December 2026, 21:56 UTC)
+
+`rules.EFFORT` is the rule as agreed: giving and trading take effort like taking and destroying do, effort times
+type is how much goes over, and only what leaves the world gives XP. Both engines have it (`tests/test_fast.py`
+holds them against each other). In the code the four keep their older names: steal, gift, harm, perceive. All of
+`fast/src/workshop.rs` plays by it now, so running `growth_experiments` or `used_experiments` again gives slightly
+other numbers than the saved results wherever somebody gives.
+
+`rxp/effort_experiments.py` tests it, `results/effort-*.json` holds the results. Assumptions, not rules: trades go
+one for one; what a hero took isn't kept after a scene; 25 to 100 % of what is missing comes back between scenes
+(`rest` varies this from nothing to everything); players give with one tick's effort at a time; they never study
+anything longer than one tick.

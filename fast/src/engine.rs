@@ -209,10 +209,17 @@ impl<'a> Game<'a> {
     fn local(&self, e: usize) -> i64 {
         self.spec.entities[e].scale.unwrap_or(self.settings[self.who[e].setting].scale)
     }
-    /// Micro ticks until `put` lands. Stealing takes twice as long.
-    pub fn duration(&self, c: &Char, put: i64, steals: bool) -> i64 {
-        let units = ceil_div(put, c.speed);
-        if steals { (units as f64 * self.spec.take_time - 1e-9).ceil() as i64 * c.per } else { units * c.per }
+    /// Micro ticks until `put` lands. Taking takes twice as long.
+    pub fn duration(&self, c: &Char, put: i64, what: Do) -> i64 {
+        let (units, t) = (ceil_div(put, c.speed), &self.spec.times);
+        let times = match what {
+            Do::Steal => t.take,
+            Do::Gift | Do::Exchange => t.give,
+            Do::Perceive => t.reveal,
+            _ => return units * c.per,
+        };
+        if t.micro { (units as f64 * times * c.per as f64 - 1e-9).ceil() as i64 }
+        else { (units as f64 * times - 1e-9).ceil() as i64 * c.per }
     }
     /// The effort it takes to move `n` of `kind`.
     pub fn effort(&self, c: &Char, kind: usize, n: i64) -> i64 {
@@ -271,11 +278,11 @@ impl<'a> Game<'a> {
                 assert!(act.what == Do::Gift || t.at(act.aim).is_some(), "{}: nothing like that there", name(self, e));
                 assert!(act.what != Do::Exchange || self.spec.entities[act.to].accepts.contains(&act.aim), "not for trade");
                 assert!(!act.whole || act.what == Do::Gift && act.put == c.amount, "only a whole gift");
-                let mut far = self.duration(c, if act.whole { 1 } else { act.put }, act.what == Do::Steal);
+                let mut far = self.duration(c, if act.whole { 1 } else { act.put }, act.what);
                 if self.spec.effort && act.what == Do::Exchange {
                     // Two gives that land together, once the slower one is ready.
                     let (i, put) = self.carrier(act.to, t.at(act.aim).unwrap(), act.much).expect("they can't hand it over");
-                    far = far.max(self.duration(&t.chars[i], put, false));
+                    far = far.max(self.duration(&t.chars[i], put, act.what));
                 }
                 far
             }
