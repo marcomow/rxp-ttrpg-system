@@ -66,6 +66,9 @@ pub struct Being {
     pub spent: i64,
     /// Spent on actions that recover, so without gifts and trades.
     pub used: i64,
+    /// The part of `used`, and of `lost`, that went into perceiving.
+    pub looked: [i64; 2],
+    looking: bool,
     /// (from where, when, how many blows may still hit) while on the road.
     left: Option<(usize, i64, i64)>,
     order: Option<(Act, i64)>,
@@ -120,7 +123,7 @@ impl<'a> Game<'a> {
         let mut rng = Rng::new(seed);
         let who: Vec<Being> = spec.entities.iter().map(|e| Being {
             side: e.side, setting: e.setting, chars: e.chars.clone(), out: false,
-            known: vec![0; n * spec.names.len()], lost: 0, spent: 0, used: 0, left: None, order: None,
+            known: vec![0; n * spec.names.len()], lost: 0, spent: 0, used: 0, looked: [0; 2], looking: false, left: None, order: None,
             did: [0; 7], tiebreak: rng.random(),
         }).collect();
         // A place of its own on the road for everybody.
@@ -350,6 +353,7 @@ impl<'a> Game<'a> {
 
     fn perceive(&mut self, e: usize, c: usize, t: usize, x: usize, put: i64) -> Landed {
         self.spend(e, c, put);
+        self.who[e].looking = true;
         self.burned -= put;
         let m = self.kinds(e, c, t, x);
         let (name, level) = (self.who[t].chars[x].name, self.who[t].chars[x].level);
@@ -430,6 +434,10 @@ impl<'a> Game<'a> {
         self.who[e].chars[c].amount += back;
         self.who[e].lost += spent - back;
         self.who[e].used += spent;
+        if std::mem::take(&mut self.who[e].looking) {
+            self.who[e].looked[0] += spent;
+            self.who[e].looked[1] += spent - back;
+        }
         self.recovery += back;
     }
 

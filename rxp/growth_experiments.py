@@ -42,10 +42,10 @@ def lives(n, seed=5):
     return out
 
 
-def case(d, base, cost, earn=1, uses=0):
+def case(d, base, cost, earn=1, uses=0, gifts=0, blind=False):
     return dict(case=dict(common=10, special=20, cost=[c * base / 10 for c in cost], xp=0, resources=d["resources"], team=d["team"],
                           most=d["most"], heroes=120, seed=d["seed"], max_ticks=1000, players=f"hero:slips={d['slips']:.2f}"),
-                steps=d["steps"], scenes=SCENES, foes=d["foes"], mix=d["mix"], size=[0.5 * d["danger"], 1.5 * d["danger"]], refill=d["refill"], earn=earn, uses=uses)
+                steps=d["steps"], scenes=SCENES, foes=d["foes"], mix=d["mix"], size=[0.5 * d["danger"], 1.5 * d["danger"]], refill=d["refill"], earn=earn, uses=uses, gifts=gifts, blind=blind)
 
 
 def total(tallies):

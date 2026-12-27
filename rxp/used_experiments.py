@@ -16,25 +16,28 @@ import numpy as np
 from .growth_experiments import AGES, KINDS, case, lives, summary, total
 from .survey_experiments import ask
 
-# (XP per Resource used, XP per Resource not recovered, base price of common)
+# (XP per Resource used, XP per Resource not recovered, base price of common), and
+# if it matters: XP per Resource given away, and whether perceiving gives none.
 OPTIONS = [(0, 1, 1), (0, 15, 1), (1, 0, 1), (1, 1, 1), (1, 5, 1), (1, 10, 1), (1, 15, 1), (1, 30, 1), (5, 15, 1),
-           (1, 15, 2), (1, 15, 3), (1, 15, 5), (1, 15, 10)]
+           (1, 15, 2), (1, 15, 3), (1, 15, 5), (1, 15, 10),
+           (1, 15, 1, 0, True), (1, 15, 1, 1, True), (1, 15, 1, 16, True)]
 
 
 def main(n=300):
     start, out, scenes = time.time(), {}, 0
     all_ = lives(n)
-    got = ask("career", [case(d, b, (3, 2, 3), e, u) for u, e, b in OPTIONS for d in all_])
-    for j, (u, e, b) in enumerate(OPTIONS):
+    got = ask("career", [case(d, b, (3, 2, 3), e, u, *more) for u, e, b, *more in OPTIONS for d in all_])
+    for j, (u, e, b, *more) in enumerate(OPTIONS):
         part = got[j * n:(j + 1) * n]
-        name = f"{u} used + {e} not recovered, common {b}"
+        name = f"{u} used + {e} not recovered, common {b}" + (f", {more[0]} given, none for perceiving" if more else "")
         v = out[name] = summary(part)
         v["spread of steps (5, 25, 50, 75, 95 %)"] = np.quantile([total(g["ages"])["steps"] for g in part], [0.05, 0.25, 0.5, 0.75, 0.95]).round(2).tolist()
         scenes += sum(t["n"] for g in part for t in g["ages"])
         print(name.ljust(40), [v[a]["steps"] for a in AGES], "all", v["all"]["steps"], "grew", v["all"]["grew"], v["spread of steps (5, 25, 50, 75, 95 %)"],
               "| pay/free", v["pays for acting"]["steps"], v["acts for free"]["steps"], "| free", v["all"]["free"], "died", v["all"]["died"],
               "end", v["21-30"]["fixed, variable, speed"], "alive", v["alive after 10, 20, 30 scenes"])
-    for name in ("0 used + 15 not recovered, common 1", "1 used + 15 not recovered, common 1"):
+    for name in ("0 used + 15 not recovered, common 1", "1 used + 15 not recovered, common 1",
+                 "1 used + 15 not recovered, common 1, 1 given, none for perceiving", "1 used + 15 not recovered, common 1, 16 given, none for perceiving"):
         print(name)
         for k in KINDS:
             print("  ", k.ljust(30), {a: out[name][k][a] for a in ("xp", "steps", "grew", "died")})

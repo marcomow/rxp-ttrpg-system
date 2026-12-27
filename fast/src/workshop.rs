@@ -772,6 +772,12 @@ pub struct Career {
     /// XP for every Resource used in an action, recovered or not, on top.
     #[serde(default)]
     uses: usize,
+    /// XP for every Resource given away.
+    #[serde(default)]
+    gifts: usize,
+    /// Perceiving gives no XP at all.
+    #[serde(default)]
+    blind: bool,
 }
 
 /// Sums over heroes and scenes.
@@ -961,7 +967,9 @@ pub fn career(life: &Career) -> Lives {
                     one.died = 1.0;
                     hero.dead = true;
                 } else {
-                    let earned = being.lost * life.earn as i64 + being.used * life.uses as i64;
+                    let [looked, faded] = if life.blind { being.looked } else { [0; 2] };
+                    let earned = (being.lost - faded) * life.earn as i64 + (being.used - looked) * life.uses as i64
+                        + (being.spent - being.used) * life.gifts as i64;
                     one.xp = earned as f64;
                     hero.xp += earned;
                     loop {
