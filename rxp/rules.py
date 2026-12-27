@@ -163,7 +163,7 @@ class Rules:
 def type_table(rare=5, rare_on_others=None):
     """The agreed table as plain numbers: the ring, common, and rare, which is a
     key or a cure: `rare` on itself, 1 / `rare` between it and everything else,
-    both ways. The size of `rare` is still being tuned."""
+    both ways. 5 is the agreed default; a campaign can bring its own."""
     if rare_on_others is None:
         rare_on_others = 1 / rare
     ring = Rules()
