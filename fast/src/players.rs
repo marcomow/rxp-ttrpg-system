@@ -156,10 +156,13 @@ impl Game<'_> {
 
     /// Weighs everything `e` could do to `targets`: the share of the enemy that
     /// goes, plus its own share gained or lost, per tick.
-    fn best(&self, e: usize, targets: &[usize], b: &Brain, only: Option<Name>) -> Option<Choice> {
+    fn best(&self, e: usize, targets: &[usize], b: &Brain, only: Option<Name>, mut all: Option<&mut Vec<Act>>) -> Option<Choice> {
         let me = self.who[e].total().max(1) as f64;
         let mut best: Option<Choice> = None;
         let mut weigh = |score: f64, act: Act, rate: f64| {
+            if let Some(all) = &mut all {
+                all.push(act);
+            }
             if best.as_ref().is_none_or(|b| score > b.score) {
                 best = Some(Choice { score, act, rate });
             }
@@ -220,6 +223,13 @@ impl Game<'_> {
         best
     }
 
+    /// Any of the options, for whoever isn't thinking it through.
+    fn any(&mut self, e: usize, targets: &[usize], b: &Brain, only: Option<Name>) -> Option<Act> {
+        let mut all = vec![];
+        self.best(e, targets, b, only, Some(&mut all))?;
+        Some(all[self.rng.die(all.len() as i64) as usize - 1])
+    }
+
     /// Would `e` be out well before they are, going by what was seen so far?
     fn losing(&mut self, e: usize, targets: &[usize], rate: f64) -> bool {
         let hurt: i64 = self.who[e].chars.iter().map(|c| c.hurt).sum();
@@ -275,8 +285,14 @@ impl Game<'_> {
         }
         let near = self.foes(e);
         let place = self.who[e].setting;
+        let slip = b.slips > 0.0 && self.rng.random() < b.slips;
+        if slip && !near.is_empty() {
+            let act = self.any(e, &near, b, None);
+            self.minds[e].after = near;
+            return act.unwrap_or(WAIT);
+        }
         if !near.is_empty() {
-            let found = self.best(e, &near, b, None);
+            let found = self.best(e, &near, b, None, None);
             if let Some(o) = &found {
                 if b.leaves && !self.settings[place].links.is_empty() && !self.minds[e].left && self.losing(e, &near, o.rate) {
                     self.minds[e].left = true;
@@ -306,16 +322,18 @@ impl Game<'_> {
         if total >= 0.95 * full {
             mind.rest = false;
         }
-        if b.rests && mind.rest {
+        if b.rests && mind.rest && !slip {
             if let Some(act) = self.to_bed(place) {
                 return act;
             }
         }
-        self.minds[e].rested = true;
-        self.minds[e].rest = false;
+        if !slip {
+            self.minds[e].rested = true;
+            self.minds[e].rest = false;
+        }
         let thankful = self.here(e).any(|o| matches!(*self.policy(o), Policy::HandsOver { goal, item }
             if self.met[goal].is_some() && self.who[o].at(item).is_some()));
-        if thankful { WAIT } else { self.errand(e, b) }
+        if thankful { WAIT } else { self.errand(e, b, slip) }
     }
 
     fn to_bed(&self, from: usize) -> Option<Act> {
@@ -330,11 +348,12 @@ impl Game<'_> {
     }
 
     /// Work on the first open goal that something can be done about.
-    fn errand(&self, e: usize, b: &Brain) -> Act {
+    fn errand(&mut self, e: usize, b: &Brain, slip: bool) -> Act {
         let mut goals = self.open_goals();
         goals.sort_by_key(|&g| Some(g) == self.spec.end);
         let place = self.who[e].setting;
-        for c in goals.iter().flat_map(|&g| &self.spec.goals[g].conditions) {
+        let spec = self.spec;
+        for c in goals.iter().flat_map(|&g| &spec.goals[g].conditions) {
             let t = c.who;
             let Some(x) = self.who[t].get(c.what) else { continue };
             if self.who[t].out || self.holds(c) {
@@ -352,7 +371,10 @@ impl Game<'_> {
                 }
             }
             if !c.least {
-                if let Some(o) = self.best(e, &[t], b, Some(c.what)) {
+                if slip {
+                    return self.any(e, &[t], b, Some(c.what)).unwrap_or(WAIT);
+                }
+                if let Some(o) = self.best(e, &[t], b, Some(c.what), None) {
                     return o.act;
                 }
                 continue;
@@ -368,6 +390,12 @@ impl Game<'_> {
             let need = (-floor_div(-((c.value - x.amount) as f64), m)).max(1.0);
             let put = need.min(mine.speed.max(2) as f64).min(self.safe(e, mine) as f64) as i64;
             let least = unit(m);
+            if slip {
+                // Enough to make a difference, but any amount: the rest is wasted.
+                let (what, top) = (mine.name, self.safe(e, mine).min(least.max(3 * mine.speed)));
+                let put = least + self.rng.die(top - least + 1) - 1;
+                return Act { what: Do::Gift, with: what, to: t, aim: c.what, put, whole: false };
+            }
             return Act { what: Do::Gift, with: mine.name, to: t, aim: c.what, put: least.max(put - put % least), whole: false };
         }
         WAIT

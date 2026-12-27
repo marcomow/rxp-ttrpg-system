@@ -195,6 +195,8 @@ pub struct Brain {
     pub harms: bool,
     pub sees_all: bool,
     pub greed: f64,
+    /// How often it takes any of its options instead of the best (Rust only).
+    pub slips: f64,
 }
 
 #[derive(Clone)]
@@ -240,7 +242,7 @@ fn find<'a>(what: &str, name: &str, mut all: impl Iterator<Item = &'a str>) -> R
 fn brain(name: &str) -> Result<Brain, String> {
     let (kind, rest) = name.split_once(':').unwrap_or((name, ""));
     let mut b = Brain { steals: true, leaves: kind == "hero", follows: kind == "hunter", trades: true,
-                        rests: true, harms: true, sees_all: false, greed: 1.0 };
+                        rests: true, harms: true, sees_all: false, greed: 1.0, slips: 0.0 };
     for item in rest.split(',').filter(|s| !s.is_empty()) {
         let (k, v) = item.split_once('=').unwrap_or((item, ""));
         let v: f64 = if v.is_empty() { 0.0 } else { v.parse().map_err(|_| format!("bad switch {item:?}"))? };
@@ -254,6 +256,7 @@ fn brain(name: &str) -> Result<Brain, String> {
             "harms" => b.harms = on,
             "sees_all" => b.sees_all = on,
             "greed" => b.greed = v,
+            "slips" => b.slips = v,
             _ => return Err(format!("unknown switch {k:?}")),
         }
     }

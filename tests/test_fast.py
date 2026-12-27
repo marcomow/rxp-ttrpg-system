@@ -51,3 +51,12 @@ def test_what_it_does_not_know_is_refused():
         fast.run_many({1: (spec, AGREED)}, 1)
     with pytest.raises(ValueError, match="agreed rules"):
         fast.run_many({1: (spec, AGREED.with_(same_tick="parry"))}, 1)
+
+
+def test_heroes_who_slip_win_less_and_zero_slips_change_nothing():
+    groups = [[sheet() for _ in range(8)] for _ in range(60)]
+    wins = {}
+    for who in ("hero", "hero:slips=0", "hero:slips=0.6"):
+        c = {i: (adventure(g[:4], g[4:8], 0.65, 0.05, True, who), AGREED) for i, g in enumerate(groups)}
+        wins[who] = sum(r["end"] == "goal" for v in fast.run_many(c, 10).values() for r in v)
+    assert wins["hero"] == wins["hero:slips=0"] > wins["hero:slips=0.6"] + 60

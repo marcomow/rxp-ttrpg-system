@@ -27,12 +27,12 @@ def scaled(sheet, total):
     return [{**a, "amount": first}, {**b, "amount": total - first}]
 
 
-def adventure(heroes, foes, foe_share, ill, medicine):
+def adventure(heroes, foes, foe_share, ill, medicine, who="hero"):
     """`foes` together have `foe_share` of the party's Resources, in equal parts."""
     total = sum(c["amount"] for h in heroes for c in h)
     need = max(1, round(ill * total))
     foes = [scaled(f, max(2, round(foe_share * total / len(foes)))) for f in foes]
-    ents = [{"name": n, "side": "party", "setting": "village", "policy": "hero", "chars": h} for n, h in zip(NAMES, heroes)]
+    ents = [{"name": n, "side": "party", "setting": "village", "policy": who, "chars": h} for n, h in zip(NAMES, heroes)]
     ents += [{"name": "Child", "side": "child", "setting": "village", "policy": "passive", "chars": [char("life", KEY, 1, 0, 0, 1)]},
              {"name": "Bed", "side": "source", "setting": "inn", "policy": "positive",
               "chars": [char("rest", "physical", max(2, round(BED * total)), 0, 0, 3)]}]

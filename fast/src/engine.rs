@@ -95,7 +95,7 @@ pub struct Game<'a> {
     pub minds: Vec<Mind>,
     pub met: Vec<Option<i64>>,
     pub tick: i64,
-    rng: Rng,
+    pub rng: Rng,
     recovery: i64,
     interaction: i64,
     burned: i64,
