@@ -5,6 +5,7 @@ mod engine;
 mod players;
 mod rng;
 mod spec;
+mod workshop;
 
 use engine::{Game, Outcome};
 use std::io::{Read, Write};
@@ -16,13 +17,40 @@ const CHUNK: u64 = 50;
 fn main() {
     let mut text = String::new();
     std::io::stdin().read_to_string(&mut text).expect("reading the jobs");
-    match play(&text) {
+    let answer = match std::env::args().nth(1).as_deref() {
+        Some("workshop") => workshop(&text, workshop::run),
+        Some("worth") => workshop(&text, workshop::worth),
+        _ => play(&text),
+    };
+    match answer {
         Ok(out) => std::io::stdout().write_all(&out).expect("writing the results"),
         Err((code, e)) => {
             eprintln!("rxp-fast: {e}");
             std::process::exit(code);
         }
     }
+}
+
+/// One answer per question, see workshop.rs.
+fn workshop<Q, A>(text: &str, ask: fn(&Q) -> A) -> Result<Vec<u8>, (i32, String)>
+where Q: serde::de::DeserializeOwned + Sync, A: serde::Serialize + Send {
+    let cases: Vec<Q> = serde_json::from_str(text).map_err(|e| (2, e.to_string()))?;
+    let next = AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mut done: Vec<(usize, A)> = std::thread::scope(|s| {
+        let all: Vec<_> = (0..workers).map(|_| s.spawn(|| {
+            let mut done = vec![];
+            loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                let Some(case) = cases.get(i) else { return done };
+                done.push((i, ask(case)));
+            }
+        })).collect();
+        all.into_iter().map(|h| h.join().map_err(|_| (3, "a fight broke the rules, see above".to_string())))
+            .collect::<Result<Vec<_>, _>>().map(|v| v.into_iter().flatten().collect())
+    })?;
+    done.sort_by_key(|d| d.0);
+    serde_json::to_vec(&done.into_iter().map(|d| d.1).collect::<Vec<_>>()).map_err(|e| (3, e.to_string()))
 }
 
 /// Error 2: a scenario this engine can't play. Error 3: something went wrong in a game.

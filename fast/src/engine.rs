@@ -577,8 +577,8 @@ impl<'a> Game<'a> {
 #[derive(serde::Serialize)]
 pub struct Outcome {
     end: &'static str,
-    winner: Option<String>,
-    ticks: i64,
+    pub winner: Option<String>,
+    pub ticks: i64,
     left: BTreeMap<String, i64>,
     lost: BTreeMap<String, i64>,
     spent: BTreeMap<String, i64>,

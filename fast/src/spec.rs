@@ -243,7 +243,7 @@ fn find<'a>(what: &str, name: &str, mut all: impl Iterator<Item = &'a str>) -> R
     all.position(|n| n == name).ok_or_else(|| format!("unknown {what} {name:?}"))
 }
 
-fn brain(name: &str) -> Result<Brain, String> {
+pub fn brain(name: &str) -> Result<Brain, String> {
     let (kind, rest) = name.split_once(':').unwrap_or((name, ""));
     let mut b = Brain { steals: true, leaves: kind == "hero", follows: kind == "hunter", trades: true,
                         rests: true, harms: true, sees_all: false, greed: 1.0, slips: 0.0 };
