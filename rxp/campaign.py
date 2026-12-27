@@ -3,8 +3,7 @@
     make("dragon", number=5)            -> a campaign at that difficulty, 1 to 10
     make("plague", 8, villages=4, boss=1.2, gifts=0.8)   -> the mixing desk
 
-The dial is the die: the master picks the number, or rolls a ten-sided die. The
-campaign is the same for every number, only the opposition's strength changes.
+The master picks the number. The campaign is the same for every number, only the opposition's strength changes.
 
 The numbers come first, the names second: a campaign is a budget of negative,
 positive and neutral Resources, in proportion to the party. The simulator then
@@ -17,7 +16,9 @@ from itertools import combinations
 from math import exp, log
 from statistics import mean
 
+from . import sheets
 from .batch import run_many, summary
+from .build import build as build_sheet
 from .rates import TICK, rates
 from .rules import AGREED, AS_WRITTEN
 
@@ -79,10 +80,11 @@ def build(desk=Desk(), theme="dragon", party=3, seed=0, route=None, broken=(), t
 
     route: only these villages count (to test one way through).
     broken: villages whose help is lost.
-    together: all agreed rules. Speeds and recoveries are rates on one clock,
-        and the last enemy has a goal of its own: a hunger is tied to it and it
-        feeds on the hub, which has to survive. The generator uses this.
+    together: all agreed rules, see `written`. The generator uses this; the
+        other form is kept for the older experiments.
     """
+    if together:
+        return written(desk, theme, party, seed, route, broken)
     t, rng = THEMES[theme], random.Random(seed)
     party = party_of(party) if isinstance(party, int) else party
     if not 1 <= desk.villages <= 5 or not 0 <= desk.needed <= desk.villages:
@@ -141,25 +143,81 @@ def build(desk=Desk(), theme="dragon", party=3, seed=0, route=None, broken=(), t
     goals.append({"name": "the end", "needs": helps, "any_of": min(desk.needed, len(helps)),
                   "conditions": [[boss, "strength", "<=", 0]]})
     spec = {"settings": settings, "entities": entities, "goals": goals, "end": "the end", "max_ticks": 1500}
-    return all_on(spec, hub, boss) if together else spec
+    return spec
 
 
-def all_on(spec, hub, boss):
-    for e in spec["entities"]:
-        c = e["chars"][0]
-        if e["name"] == boss:
-            big = c["amount"]
-            e["policy"], e["goals"] = "driven", [[boss, "strength", ">=", round(0.8 * big)]]
-            lair, typ = e["setting"], c["type"]
-    # Hunger takes about a hundredth of it per tick; the town lasts about 100.
-    spec["entities"] += [
-        {"name": "Hunger", "on": boss, "side": "hunger", "setting": lair, "policy": f"afflict:{boss}",
-         "chars": [{"name": "hunger", "type": "common", "amount": 9, "fixed": 2, "speed": 2,
-                    "per": max(1, round(1000 / big)), "recover_per": max(1, round(1000 / big))}]},
-        {"name": "People", "side": "neutral", "setting": hub, "policy": f"feed:{boss}",
-         "chars": [{"name": "lives", "type": typ, "amount": big, "speed": max(1, big // 10)}]}]
-    spec["goals"][-1]["conditions"].append(["People", "lives", ">=", 1])
-    return rates(spec)
+def written(desk, theme, party, seed, route=None, broken=()):
+    """The same campaign by all agreed rules: every entity is built from a pool
+    of XP and has the characteristics its story needs (`sheets`)."""
+    t, own, rng = THEMES[theme], sheets.THEMES[theme], random.Random(seed)
+    party = party_of(party) if isinstance(party, int) else party
+    if not 1 <= desk.villages <= 5 or not 0 <= desk.needed <= desk.villages:
+        raise ValueError("1 to 5 villages, and no more needed than there are")
+    made = [sheets.hero(h)[:2] for h in party]
+    pool = sum(xp for _, xp in made)                 # the party's XP
+    size = sum(c["amount"] for h, _ in made for c in h["chars"])
+    bad = desk.threat * pool
+
+    def far(a, b, x=1):
+        return max(1, round(rng.randint(a, b) * desk.distance * x))
+
+    def entity(name, where, side, policy, plan, xp, **more):
+        chars, spare, _ = build_sheet(plan, max(30, round(xp)))
+        return {"name": name, "side": side, "setting": where, "policy": policy, "chars": chars, "spare": spare, **more}
+
+    def beaten(e):
+        return [[e["name"], c["name"], "<=", 0] for c in e["chars"]]
+
+    hub, (rest, bed), (road, ambush), (lair, boss) = t["hub"], t["rest"], t["road"], t["lair"]
+    links = {rest: far(2, 3), road: far(3, 5)}
+    settings = [{"name": hub, "links": links}, {"name": rest, "links": {hub: links[rest]}}]
+    settings += [{"name": road, "links": {hub: links[road], lair: far(2, 4)}}]
+    settings += [{"name": lair, "links": {road: settings[-1]["links"][lair]}}]
+    entities = [{**h, "side": "party", "setting": hub, "policy": "band"} for h, _ in made]
+    goals, helps = [], []
+    for i in range(desk.villages):
+        near, hard, rich, _ = desk.places[i] if desk.places else (1, 1, 1, None)
+        v = t["villages"][i]
+        links[v] = far(2, 5, near)
+        settings.append({"name": v, "links": {hub: links[v]}})
+        xp = bad * desk.troubles * hard
+        if (i + seed) % 2:
+            who = entity(f"{t['foe']} of {v}", v, "negative", "smart", rng.choice(own["foes"]), xp * 0.3)
+            over = beaten(who)
+        else:
+            # Won over once its first characteristic gives in; the rest stays.
+            who = entity(f"{t['doubter']} of {v}", v, "neutral", "bystander", rng.choice(own["doubters"]), xp * 0.4)
+            over = beaten(who)[:1]
+        entities.append(who)
+        goal = f"{v} helps"
+        (mine, kind), (item, sort) = own["own"][i], own["items"][i]
+        holds = [] if i in broken else [{"name": item, "type": sort, "speed": 3, "level": 2,
+                                         "amount": max(1, round(size * 0.2 * desk.gifts * rich))}]
+        entities.append({"name": t["givers"][i], "side": "source", "setting": v, "policy": f"hands_over:{goal}/{item}",
+                         "chars": [{"name": mine, "type": kind, "amount": 4}] + holds})
+        if route is None or i in route:
+            goals.append({"name": goal, "conditions": over})
+            helps.append(goal)
+    types = dict.fromkeys(c["type"] for h, _ in made for c in h["chars"])
+    entities.append({"name": bed, "side": "source", "setting": rest, "policy": "positive", "chars": [
+        {"name": f"{k} rest", "type": k, "amount": max(1, round(size * 0.12 * desk.rest)) + 1, "speed": 3,
+         "refill": max(1, round(3 * desk.rest)), "refill_every": 8} for k in types]})
+    entities.append(entity(ambush, road, "negative", "smart", own["ambush"], bad * 0.3 * desk.ambush))
+    last = entity(boss, lair, "negative", "driven", own["boss"], bad * desk.boss)
+    main, big = last["chars"][0]["name"], last["chars"][0]["amount"]
+    last["goals"] = [[boss, main, ">=", round(0.8 * big)]]
+    # The want takes about a hundredth of it per tick; the town lasts about 100.
+    (prey, lives, kind), (want, eats) = own["prey"], own["want"]
+    slow = max(1, round(1000 / big))
+    entities += [last,
+                 {"name": want, "on": boss, "side": "hunger", "setting": lair, "policy": f"afflict:{boss}/{main}",
+                  "chars": [{"name": eats, "type": "common", "amount": 9, "fixed": 2, "speed": 2,
+                             "per": slow, "recover_per": slow}]},
+                 {"name": prey, "side": "neutral", "setting": hub, "policy": f"feed:{boss}",
+                  "chars": [{"name": lives, "type": kind, "amount": big, "speed": max(1, big // 10)}]}]
+    goals.append({"name": "the end", "needs": helps, "any_of": min(desk.needed, len(helps)),
+                  "conditions": beaten(last) + [[prey, lives, ">=", 1]]})
+    return rates({"settings": settings, "entities": entities, "goals": goals, "end": "the end", "max_ticks": 1500})
 
 
 GRID = tuple(round(0.45 * 1.09 ** i, 3) for i in range(22))   # 0.45 to about 2.7
@@ -292,7 +350,7 @@ def level(want, chosen, rules, games=10, rounds=6):
 
 
 NUMBERS = range(1, 11)
-ROLLED = 0.7                # share won when the number is rolled
+TYPICAL = 0.7               # share won, averaged over the ten numbers
 
 
 def strength(number):
@@ -304,8 +362,8 @@ def strength(number):
 
 
 def redial(want, chosen, rules, games=10):
-    """Set 5 on the scale so that a rolled number wins `want` on average, with
-    dice not used for balancing: the best of many tries looks better than it is."""
+    """Set 5 on the scale so that the ten numbers together win `want` on average,
+    with dice not used for balancing: the best of many tries looks better than it is."""
     shifts = [1.04 ** i for i in range(-5, 6)]
     cases = {(k, r, x, n): (build(c[0].with_(threat=c[0].threat * x * strength(n)), *c[1:4],
                                   route=r, together=True), rules)
@@ -337,7 +395,7 @@ def make(theme="dragon", number=5, party=3, seed=0, rules=AGREED, **desk):
     """The whole thing: a theme, a difficulty from 1 to 10, and whatever should
     be fine-tuned. Returns (scenario, sheet for the master)."""
     at = strength(number)
-    d, _, _, seed, worst = even(10 - 10 * ROLLED, {0: (Desk(**desk), theme, party, seed)}, rules)[0]
+    d, _, _, seed, worst = even(10 - 10 * TYPICAL, {0: (Desk(**desk), theme, party, seed)}, rules)[0]
     every = {n: build(d.with_(threat=d.threat * strength(n)), theme, party, seed, together=True) for n in NUMBERS}
     res = run_many({n: (spec, rules) for n, spec in every.items()}, 200, seed=23000, size=50)
     chance = {n: summary(v, "party")["win"] for n, v in res.items()}
@@ -366,11 +424,11 @@ def sheet(every, number, desk, chance, worst):
                 lines.append(f"  {word[e['side']]}: {e['name']}, {c['amount']} {c['type']}{more}")
     boss = next(e["name"] for e in spec["entities"] if e["policy"] == "driven")
     lines += ["", f"Any {desk.needed} of {desk.villages} places are enough before the end.", "",
-              "The scale. Pick a number, or roll a ten-sided die for a surprise. Five is as written,",
-              "each step is a twentieth more or less for everything negative and neutral.", "",
+              "The scale. Five is as written, each step is a twentieth more or less XP in everything",
+              "negative and neutral.", "",
               f"number  {boss}  scripted heroes win"]
     lines += [f"{n:>6}  {a:>{len(boss)}}  {round(100 * chance[n])}%" for n, a in zip(NUMBERS, amounts(boss, 0))]
-    lines += ["", f"Rolled: about {round(100 * mean(chance.values()))}% on average, and {round(100 * worst)}% by the "
+    lines += ["", f"All ten together: about {round(100 * mean(chance.values()))}%, and {round(100 * worst)}% by the "
               "hardest way through. At one number the scripts nearly always win or nearly always lose;",
               "people will be less predictable."]
     return "\n".join(lines)

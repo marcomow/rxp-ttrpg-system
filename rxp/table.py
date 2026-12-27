@@ -8,7 +8,10 @@ everything is written down.
 DIR holds campaign.json, table.json ({"seed", "seats", "title"}), and optionally
 prep.md. A decision names the hero: {"hero": "Knight", "do": "harm", ...}. It may
 carry "say" (in character), "why" (the player's reasoning), "times" (repeat while
-nothing changes) and, with "wait", "ticks". Without "do" it is only talk.
+nothing changes) and, with "wait", "ticks". Without "do" it is talk, or XP spent:
+{"hero", "improve": "sword", "what": "speed"} or {"hero", "learn": name, "type"}.
+The party stays together: when one travels, everybody goes. Talk needs somebody
+in the same setting, and the players only know what is there.
 
 The session is replayed from its seed and its decisions, like `rxp.play`, and
 transcript.md is written anew each time.
@@ -19,10 +22,11 @@ import re
 import sys
 
 from .engine import Game, IllegalAction
-from .play import NeedDecision, view
+from .build import price
+from .play import NeedDecision
 from .policies import WAIT
 from .rates import TICK
-from .rules import AGREED
+from .rules import AGREED, PRESETS
 
 EXTRA = ("hero", "say", "why", "times", "ticks")
 
@@ -30,10 +34,10 @@ EXTRA = ("hero", "say", "why", "times", "ticks")
 class TableGame(Game):
     """A game that remembers who could see what."""
 
-    def __init__(self, spec, seats, decisions, seed):
+    def __init__(self, spec, seats, decisions, seed, rules=AGREED):
         self.seats, self.left, self.used = seats, list(decisions), 0
-        self.story, self.standing = [], {}
-        super().__init__(spec, AGREED, seed, {n: self.seat for n in seats}, log=True)
+        self.story, self.standing, self.march = [], {}, {}
+        super().__init__(spec, rules, seed, {n: self.seat for n in seats}, log=True)
 
     def note(self, text):
         super().note(text)
@@ -55,7 +59,30 @@ class TableGame(Game):
         """The players tell each other what they know."""
         return all(any((t.name, c, "all") in self.world.entities[n].known for n in self.seats) for c in t.chars)
 
+    def aside(self, e, d):
+        """Talk, or XP spent: takes no turn."""
+        speaker = self.world.entities.get(d.get("hero"))
+        if speaker is None or speaker.name not in self.seats or speaker.out_at is not None:
+            raise IllegalAction(f"{d.get('hero')} can't speak or act")
+        if speaker.setting != e.setting:
+            raise IllegalAction(f"{speaker.name} is somewhere else; nobody here can hear them")
+        self.story.append(("talk", self.tick, d))
+        if "improve" in d:
+            self.improve(speaker, d["improve"], d.get("what"))
+        elif "learn" in d:
+            self.learn(speaker, d["learn"], d.get("type"))
+
+    def _declare_all(self):
+        super()._declare_all()
+        for n, act in self.march.items():        # those who had already decided
+            e = self.world.entities[n]
+            self._drop(e)
+            self.declare(e, act)
+        self.march = {}
+
     def seat(self, game, e):
+        if e.name in self.march:
+            return self.march.pop(e.name)
         near = frozenset(o.name for o in self.here(e) if o.total > 0)
         s = self.standing.get(e.name)
         if s:
@@ -67,7 +94,8 @@ class TableGame(Game):
                 return act
             del self.standing[e.name]
         while self.left and not self.left[0].get("do"):
-            self.story.append(("talk", self.tick, self.left.pop(0)))
+            self.aside(e, self.left[0])
+            self.left.pop(0)
             self.used += 1
         if not self.left:
             raise NeedDecision(e.name)
@@ -79,6 +107,8 @@ class TableGame(Game):
             t = self.world.entities.get(act.get("to"))
             if t and act["do"] in ("harm", "perceive") and act.get("pool") is None and t.chars:
                 act["pool"] = next(iter(t.chars))
+            if act.get("whole") and act.get("with") in e.chars:
+                act["put"] = e.chars[act["with"]].amount
         # Checked here, so that a wrong decision is refused before it counts.
         if act["do"] == "travel":
             if act.get("to") not in self.world.settings[e.setting].links:
@@ -91,6 +121,12 @@ class TableGame(Game):
         self.story.append(("decision", self.tick, d, self.sheet()))
         until = self.tick + max(1, int(d.get("ticks", 1))) * TICK
         self.standing[e.name] = (act, int(d.get("times", 1)) - 1, until, near)
+        if act["do"] == "travel":
+            for n in self.seats:
+                h = self.world.entities[n]
+                if h is not e and h.out_at is None and h.setting == e.setting:
+                    self.march[n] = act
+                    self.standing.pop(n, None)
         return act
 
     def _next(self):
@@ -107,9 +143,11 @@ class TableGame(Game):
                     and act["put"] <= c.amount and t.setting == e.setting)
 
     def sheet(self):
-        """Where everybody stands, for the master's side of the transcript."""
-        return "; ".join(f"{e.name} {e.total} at {e.setting}" for e in self.world.entities.values()
-                         if e.side != "source" and e.on is None and e.out_at is None)
+        """Who stands where with what, around the party, for the transcript."""
+        places = {self.world.entities[n].setting for n in self.seats if self.world.entities[n].out_at is None}
+        return "; ".join(f"{e.name} ({', '.join(f'{c.name} {c.amount}' for c in e.chars.values())})"
+                         for e in self.world.entities.values()
+                         if e.setting in places and e.out_at is None and e.on is None)
 
 
 def clock(t):
@@ -117,7 +155,8 @@ def clock(t):
 
 
 def replay(spec, conf, decisions):
-    g = TableGame(spec, conf["seats"], decisions, conf["seed"])
+    rules = PRESETS["agreed"].with_(**conf.get("rules", {}))
+    g = TableGame(spec, conf["seats"], decisions, conf["seed"], rules)
     try:
         return g, "done", g.run()
     except NeedDecision as need:
@@ -126,49 +165,76 @@ def replay(spec, conf, decisions):
         return g, "refused", str(why)
 
 
-def screen(g, who):
-    """What the players see when it is `who`'s turn to decide."""
+def recovery(c):
+    return f"{c.fixed}+d{c.variable}" if c.variable else str(c.fixed)
+
+
+def screen(g, conf, who):
+    """What the players see when it is `who`'s turn to decide: only what is in
+    the same setting, and what they know about it."""
     e = g.world.entities[who]
-    v = view(g, e)
-    for o in v["here"]:                          # knowledge is shared at the table
-        t = g.world.entities[o["name"]]
-        for c in o["characteristics"]:
-            x = t.chars[c["characteristic"]]
-            what = {w for n in g.seats for (a, b, w) in g.world.entities[n].known if (a, b) == (t.name, x.name)}
-            if t.name in g.seats:
-                what = {"type", "all"}
-            if what:
-                c["type"] = x.type
-            if "all" in what:
-                c.update(amount=x.amount, level=x.level, speed=x.speed)
-    out = [f"Tick {clock(g.tick)}. {who} decides, at {e.setting}.", "The party:"]
+    out = [f"Tick {clock(g.tick)}. {who} decides, at {e.setting}.", "", "The party:"]
     for n in g.seats:
         h = g.world.entities[n]
-        c = next(iter(h.chars.values()))
-        busy = g.pending.get(n)
-        doing = "out of play" if h.out_at is not None else "idle"
+        if h.out_at is not None:
+            out.append(f"  {n}: out of play")
+            continue
+        if h.setting != e.setting:
+            out.append(f"  {n}: not here")
+            continue
+        busy, doing = g.pending.get(n), "idle"
         if busy:
             a = busy.act
-            doing = f"{a['do']} {a['to']}" + (f" with {a['put']}" if "put" in a else "") + f", lands at {clock(busy.due)}"
-        back = f"{c.fixed}+d{c.variable}" if c.variable else c.fixed
-        out.append(f"  {n}: {c.amount} of {c.full} {c.type} ('{c.name}'), speed {c.speed}, recovery {back} per tick, "
-                   f"level {c.level}, XP {h.xp:g}; at {h.setting}; {doing}")
+            doing = f"{a['do']} {a['to']}" + (f" with {a['put']} from {a['with']}" if "put" in a else "") + \
+                f", lands at {clock(busy.due)}"
+        out.append(f"  {n} (XP to spend {h.xp:g}; {doing})")
+        for c in h.chars.values():
+            cost = ", ".join(f"{name} {price(c.level, k)}" for name, k in
+                             (("Resource", "amount"), ("fixed", "fixed"), ("variable", "variable"), ("speed", "speed")))
+            out.append(f"    {c.name} ({c.type}): level {c.level}, Resources {c.amount} of {c.full}, "
+                       f"recovery {recovery(c)}, speed {c.speed}" + (f"  [one more, in XP: {cost}]" if n == who else ""))
     out.append("Here:")
-    for o in v["here"]:
-        if o["name"] not in g.seats:
-            for c in o["characteristics"]:
-                facts = ", ".join(f"{k} {c[k]}" for k in ("type", "amount", "level", "speed") if k in c)
-                out.append(f"  {o['name']}, '{c['characteristic']}': {facts or 'you see nothing more'}"
-                           + (" (is doing something)" if o["in_flight"] else ""))
-    out.append("Ways out: " + ", ".join(f"{k} ({x // TICK} ticks)" for k, x in v["ways_out"].items()))
-    out.append("Open goals: " + "; ".join(
-        f"{x['goal']} ({', '.join(f'{n} {c} {op} {val}' for n, c, op, val in x['conditions'])})"
-        for x in v["open_goals"]))
-    boss = [o for o in g.world.entities.values() if g.policies[o.name] is not None and o.goals and o.out_at is None]
-    hub = g.world.entities.get("People")
-    if hub and any(b.setting == hub.setting for b in boss):
-        out.append(f"News: {boss[0].name} is at {hub.setting}, feeding on the people!")
+    for t in g.here(e):
+        if t.name in g.seats or t.total <= 0:
+            continue
+        out.append(f"  {t.name}" + (" (is doing something)" if t.name in g.pending else ""))
+        for x in t.chars.values():
+            what = {w for n in g.seats if g.world.entities[n].setting == e.setting
+                    for (a, b, w) in g.world.entities[n].known if (a, b) == (t.name, x.name)}
+            facts = [x.type] if what else ["you can't tell its type"]
+            if "all" in what:
+                facts += [f"level {x.level}", f"Resources {x.amount}", f"recovery {recovery(x)}", f"speed {x.speed}"]
+            out.append(f"    {x.name}: {', '.join(facts)}")
+    out.append("Ways out: " + ", ".join(f"{k} ({x // TICK} ticks)"
+                                        for k, x in g.world.settings[e.setting].links.items()))
+    met = [x.name for x in g.world.goals.values() if x.met_at is not None]
+    out.append("Done: " + (", ".join(met) or "nothing yet"))
     return "\n".join(out)
+
+
+def told(d):
+    """A decision in plain words."""
+    do, put = d.get("do"), d.get("put")
+    if "improve" in d:
+        return f"spends XP: one more {'Resource' if d.get('what') == 'amount' else d.get('what')} for {d['improve']}"
+    if "learn" in d:
+        return f"spends XP: learns {d['learn']} ({d.get('type')})"
+    more = f", {d['times']} times" if d.get("times", 1) > 1 else ""
+    if do == "harm":
+        return f"harm: {put} Resources from {d.get('with')} against {d.get('to')}" + \
+            (f" ({d['pool']})" if d.get("pool") else "") + more
+    if do == "gift" and d.get("whole"):
+        return f"gift: hands {d.get('with')} to {d.get('to')}"
+    if do == "gift":
+        return f"gift: {put} Resources from {d.get('with')} into {d.get('to')}'s {d.get('into')}{more}"
+    if do == "perceive":
+        return f"perception: {put} Resources from {d.get('with')} to study {d.get('to')}" + \
+            (f" ({d['pool']})" if d.get("pool") else "")
+    if do == "travel":
+        return f"the party travels to {d.get('to')}"
+    if do == "wait":
+        return f"waits {d.get('ticks', 1)} ticks"
+    return ", ".join(f"{k} {v}" for k, v in d.items())
 
 
 def transcript(conf, prep, g, kind, data, refused, debrief):
@@ -184,14 +250,14 @@ def transcript(conf, prep, g, kind, data, refused, debrief):
             out += [f"- `{clock(tick)}` {item}{extra}"]
             continue
         for bad in (b for b in refused if b["at"] == n):
-            out += ["", f"> Refused by the rules: `{json.dumps(bad['decision'], ensure_ascii=False)}`: {bad['reason']}"]
+            out += ["", f"> Refused by the rules: {bad['decision'].get('hero')}, {told(bad['decision'])}. {bad['reason']}."]
         n += 1
         order = {k: v for k, v in item.items() if k not in ("hero", "say", "why")}
         out += ["", f"**{item.get('hero', 'Table')}** `{clock(tick)}`" + (f": {item['say']}" if item.get("say") else "")]
         if item.get("why"):
             out += ["", f"*Thinking:* {item['why']}"]
         if order:
-            out += ["", f"Decision: `{json.dumps(order, ensure_ascii=False)}`", "", f"Standing: {more[0]}", ""]
+            out += ["", f"**Decision:** {told(order)}", ""] + ([f"Here now: {more[0]}", ""] if more else [])
         else:
             out += [""]
     if kind == "done":
@@ -248,7 +314,7 @@ def main(argv):
     if kind == "done":
         print(f"THE END: {'you win' if data['winner'] == 'party' else 'you lose'} at tick {clock(data['ticks'])}, {data['end']}.")
     else:
-        print(screen(g, data))
+        print(screen(g, conf, data))
 
 
 if __name__ == "__main__":

@@ -43,4 +43,4 @@ It prints what that character may know and which actions exist. Add the choice t
 
 [Ticks as a resolution, and three stances](docs/PROPOSAL_TICKS.md): speed and recovery as rates with a unit; goal-less entities are negative, positive or neutral. `python -m rxp.rate_experiments` (about 40 seconds).
 
-[A campaign from one dial and a theme](docs/PROPOSAL_CAMPAIGNS.md): `python -m rxp campaign --difficulty 5 --theme dragon` (or `--difficulty roll`). [Packs, and everything at once](docs/PROPOSAL_PACKS.md): `python -m rxp.together_experiments` (about 3 minutes).
+[A campaign from one dial and a theme](docs/PROPOSAL_CAMPAIGNS.md): `python -m rxp campaign --difficulty 5 --theme dragon`. [Packs, and everything at once](docs/PROPOSAL_PACKS.md): `python -m rxp.together_experiments` (about 3 minutes).

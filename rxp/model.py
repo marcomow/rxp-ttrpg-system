@@ -5,11 +5,11 @@ import json
 class Characteristic:
     __slots__ = ("name", "type", "amount", "level", "fixed", "variable",
                  "speed", "full", "refill", "refill_every", "flavor",
-                 "per", "recover_per", "owed", "window", "closed")
+                 "per", "recover_per", "owed", "window", "closed", "paid")
 
     def __init__(self, name, type, amount, level=1, fixed=0, variable=0,
                  speed=1, full=None, refill=0, refill_every=0, flavor="",
-                 per=10, recover_per=None):
+                 per=10, recover_per=None, paid=None):
         self.name, self.type, self.amount, self.level = name, type, amount, level
         self.fixed, self.variable, self.speed = fixed, variable, speed
         self.full = amount if full is None else full
@@ -19,6 +19,8 @@ class Characteristic:
         # Trial (rules.clock == "rate"): speed is so many Resources per `per`
         # micro ticks, recovery comes once per `recover_per` micro ticks.
         self.per, self.recover_per = per, recover_per or per
+        # XP spent on each property, for characteristics made by `build`.
+        self.paid = dict(paid or {})
         # Spent since the last recovery, and when that stretch began.
         self.owed, self.window, self.closed = 0, None, 0
 
@@ -27,11 +29,12 @@ class Entity:
     __slots__ = ("name", "side", "setting", "chars", "policy", "accepts",
                  "initiative", "growth", "xp", "xp_total", "lost", "gained",
                  "spent", "out_at", "flavor", "known", "scale",
-                 "goals", "on", "joins", "hit_by", "parallel", "free", "left")
+                 "goals", "on", "joins", "hit_by", "parallel", "free", "left", "plan")
 
     def __init__(self, name, chars, side=None, setting="here", policy="passive",
                  accepts=(), initiative=0, growth=(), flavor="", scale=None,
-                 goals=(), on=None, joins=None, parallel=False):
+                 goals=(), on=None, joins=None, parallel=False,
+                 plan=(), spare=0):
         self.name = name
         self.side = side if side is not None else name
         self.setting, self.policy = setting, policy
@@ -54,7 +57,10 @@ class Entity:
         self.parallel, self.free = parallel, None
         # Repeating plan of advancements: [["sword", "fixed"], ["sword", "speed"]]
         self.growth = [tuple(g) for g in growth]
+        # What to buy with XP during play (see `build.choose`); a player decides alone.
+        self.plan = plan
         self.xp = self.xp_total = self.lost = self.gained = self.spent = 0
+        self.xp = spare
         self.out_at = None
         self.left = None  # (from where, when, what may still hit) on the road
         self.known = set()

@@ -1,6 +1,5 @@
 import argparse
 import json
-import random
 import sys
 
 from .batch import run_many, summary
@@ -51,7 +50,7 @@ def main():
     q.add_argument("--games", type=int, default=1000)
     q.add_argument("--out", default="results/experiments.json")
     q = sub.add_parser("campaign", help="a campaign from one dial and a theme")
-    q.add_argument("--difficulty", default="5", help="1 to 10, or 'roll'")
+    q.add_argument("--difficulty", type=int, choices=range(1, 11), default=5, help="1 to 10")
     q.add_argument("--theme", default="dragon")
     q.add_argument("--party", type=int, default=3, help="how many heroes, 1 to 5")
     q.add_argument("--seed", type=int, default=0)
@@ -68,13 +67,7 @@ def main():
             if k not in Desk.__dataclass_fields__ or k in ("threat", "places") or not v:
                 sys.exit(f"unknown knob: {item}")
             knobs[k] = type(getattr(Desk, k))(v)
-        if a.difficulty == "roll":
-            number = random.randint(1, 10)
-        elif a.difficulty.isdigit() and 1 <= int(a.difficulty) <= 10:
-            number = int(a.difficulty)
-        else:
-            sys.exit("the difficulty is a whole number from 1 to 10, or 'roll'")
-        spec, text = make(a.theme, number, a.party, a.seed, **knobs)
+        spec, text = make(a.theme, a.difficulty, a.party, a.seed, **knobs)
         print(text)
         if a.save:
             save(spec, a.save)

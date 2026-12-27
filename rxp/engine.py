@@ -8,8 +8,10 @@ gives the same game.
 import math
 import random
 
-from .model import World
+from .build import OPEN_COST, OPEN_WITH, choose, price
+from .model import Characteristic, World
 
+TICK = 10
 INTERACTIONS = ("harm", "gift", "exchange", "perceive")
 
 
@@ -113,6 +115,11 @@ class Game:
         t = self.world.entities.get(act.get("to"))
         if t is None or t is e or t.setting != e.setting or t.out_at is not None:
             raise IllegalAction(f"{act.get('to')!r} can't be reached")
+        if act.get("whole"):
+            if do != "gift" or put != c.amount:
+                raise IllegalAction("only a gift can hand over a whole characteristic, with all it holds")
+            self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, 1), self.tick)
+            return
         need = {"gift": "into", "exchange": "want", "perceive": "pool"}.get(do)
         if need and act.get(need) not in t.chars:
             raise IllegalAction(f"{do} needs {need!r}: one of {list(t.chars)}")
@@ -213,6 +220,15 @@ class Game:
         return c, put, first if first is not None else 1.0
 
     def _gift(self, e, c, t, put, act):
+        if act.get("whole"):
+            # An item changes hands: the characteristic itself moves.
+            del e.chars[c.name]
+            name = c.name if c.name not in t.chars else f"{c.name} of {e.name}"
+            c.name, t.chars[name] = name, c
+            t.gained += put
+            t.known |= {(o.name, x.name, "all") for o in (e, t) for x in o.chars.values() if x is c}
+            self.note(f"{e.name} gives {t.name} the {name} ({c.type}, {c.amount} Resources)")
+            return None
         self._spend(e, c, put)
         x, rule = t.chars[act["into"]], self.rules.gift_rule
         m = self.rules.gift_mult(c.type, x.type)
@@ -230,7 +246,10 @@ class Game:
         x.amount += got
         t.gained += got
         self.created["interaction"] += got - put
-        self.note(f"{e.name} gives {put} {c.name}: {t.name}'s {x.name} +{got}")
+        if getattr(self.policies[e.name], "feeds", None) == t.name:
+            self.note(f"{t.name} feeds on {e.name}: {c.name} -{put}, {t.name}'s {x.name} +{got}")
+        else:
+            self.note(f"{e.name} gives {put} from {c.name}: {t.name}'s {x.name} +{got}")
         if rule in ("net", "moved"):
             # XP for what vanished on the way ("moved") or was lost ("net").
             self._lose(e, put - back if rule == "net" else max(0, put - got))
@@ -259,7 +278,6 @@ class Game:
         if mine is None or mine.type != like.type:
             mine = next((m for m in e.chars.values() if m.type == like.type), None)
         if mine is None:
-            from .model import Characteristic
             # Never overwrite something else that has the same name.
             name = like.name if like.name not in e.chars else f"{like.name} ({like.type})"
             mine = e.chars[name] = Characteristic(name, like.type, 0,
@@ -339,6 +357,46 @@ class Game:
             e.growth.append(e.growth.pop(0))
             self.note(f"{e.name} raises {name} {what} (level {c.level})")
 
+    def improve(self, e, name, what):
+        """Buy one more of `what` for a characteristic, now."""
+        c = e.chars.get(name)
+        if c is None or what not in ("amount", "fixed", "variable", "speed"):
+            raise IllegalAction(f"{e.name} can't improve {what!r} of {name!r}")
+        cost = price(c.level, what)
+        if e.xp < cost:
+            raise IllegalAction(f"{what} of {name} costs {cost} XP, {e.name} has {e.xp:g}")
+        e.xp -= cost
+        c.paid[what] = c.paid.get(what, 0) + cost
+        if what == "amount":
+            c.amount += 1
+            c.full += 1
+        else:
+            setattr(c, what, getattr(c, what) + 1)
+            c.level += 1
+        self.note(f"{e.name} improves {name}: {'Resources' if what == 'amount' else what} (level {c.level})")
+
+    def learn(self, e, name, type):
+        """Open a new characteristic."""
+        if name in e.chars:
+            raise IllegalAction(f"{e.name} already has {name!r}")
+        if e.xp < OPEN_COST:
+            raise IllegalAction(f"a new characteristic costs {OPEN_COST} XP, {e.name} has {e.xp:g}")
+        e.xp -= OPEN_COST
+        e.chars[name] = Characteristic(name, type, OPEN_WITH, per=TICK, paid={"amount": OPEN_COST})
+        self.note(f"{e.name} learns {name} ({type})")
+
+    def _advance(self, e):
+        """A scripted entity follows its plan."""
+        while True:
+            has = {n: {"level": c.level, "paid": c.paid} for n, c in e.chars.items() if c.paid}
+            step = choose(has, e.plan, e.xp)
+            if step is None:
+                return
+            if step[0] == "open":
+                self.learn(e, step[1]["name"], step[1]["type"])
+            else:
+                self.improve(e, step[1], step[0])
+
     def _drop(self, e):
         """Whatever `e` had in flight is off."""
         for k in [k for k, p in self.pending.items() if p.actor is e]:
@@ -373,6 +431,8 @@ class Game:
                 if ok:
                     g.met_at, moved = self.tick, True
                     self.note(f"goal met: {g.name}")
+                    for n, *_ in g.conditions:  # won over: no hard feelings
+                        self.world.entities[n].hit_by = None
 
     def over(self):
         w = self.world
@@ -492,6 +552,8 @@ class Game:
             for e, *_ in landed:
                 if e.out_at is None and e.growth:
                     self._grow(e)
+                if e.out_at is None and e.plan and e.xp >= 2:
+                    self._advance(e)
             if self._undecided:
                 self._join()
             self._goals()

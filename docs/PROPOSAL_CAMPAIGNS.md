@@ -62,7 +62,7 @@ The dial holds. **The routes got more uneven**: with an enemy that comes to town
 
 Why routes failed (63 routes): the heroes ran out of time or Resources on the way. On the 11 weak ones (3% won), a road cut to 40% gave 77% and a trouble cut to 60% gave 76%; a doubled gift only 23%, a gift of the type that suits the last enemy 5%.
 
-A second finding: **with exact numbers a route is nearly always won or nearly always lost.** One Resource tips it, so "70% won" meant that the heroes happened to pick a good road. The generator now looks at a band of strengths, about a fifth either way, and the master rolls once per campaign for how strong the negative and neutral side is. A saved scenario holds the middle strength only.
+A second finding: **with exact numbers a route is nearly always won or nearly always lost.** One Resource tips it, so "70% won" meant that the heroes happened to pick a good road. The generator now looks at a band of strengths, about a fifth either way. A saved scenario holds the middle strength only.
 
 The generator eases a weak village (smaller trouble, richer gift) and does the opposite to a strong one, until all routes can bear the same threat. Roads stay as drawn: a long way becomes generous, a short one dangerous. Then it sets the dial again with fresh dice.
 
@@ -79,7 +79,7 @@ One campaign takes about 25 seconds. Scripted players only.
 
 ## One scale from 1 to 10
 
-The dial and the roll are one thing: the master picks a number or rolls a ten-sided die. The campaign stays the same; 5 is as written and each step makes everything negative and neutral a twentieth weaker or stronger (1: a fifth weaker, 10: a quarter stronger). The generator sets 5 so that a rolled number wins 70% on average for the scripts.
+The master picks a number. The campaign stays the same; 5 is as written and each step makes everything negative and neutral a twentieth weaker or stronger (1: a fifth weaker, 10: a quarter stronger). The generator sets 5 so that the ten numbers together win 70% on average for the scripts.
 
     python -m rxp campaign --difficulty 5 --theme dragon --seed 1
 

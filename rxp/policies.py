@@ -436,6 +436,20 @@ def recruit(muster):
     return policy
 
 
+def hands_over(goal, item):
+    """Positive, once a goal is met: hands an item to the weakest hero there."""
+    def policy(game, e):
+        c = e.chars.get(item)
+        near = [o for o in game.here(e) if o.side == "party" and o.total > 0]
+        g = game.world.goals.get(goal)
+        if c is None or g is None or g.met_at is None or not near:
+            return WAIT
+        return {"do": "gift", "with": item, "to": min(near, key=lambda o: (o.total, o.name)).name,
+                "put": c.amount, "whole": True}
+    policy.peaceful, policy.goal, policy.item = True, goal, item
+    return policy
+
+
 def thanks(trouble):
     """Positive, once its trouble is over: gives all it has to a hero there."""
     def policy(game, e):
@@ -456,6 +470,9 @@ def thankful(game, e):
     """Somebody here is about to give the party something."""
     for o in game.here(e):
         trouble = getattr(game.policies[o.name], "trouble", None)
+        goal = game.world.goals.get(getattr(game.policies[o.name], "goal", None))
+        if goal and goal.met_at is not None and game.policies[o.name].item in o.chars:
+            return True
         if trouble and o.total > 0 and game.world.entities[trouble].total <= 0:
             types = {c.type for c in o.chars.values()}
             if any(h.side == "party" and types & {c.type for c in h.chars.values()}
@@ -479,7 +496,7 @@ def band(style="smart", rest_below=0.6, rested=0.95, flees_below=0):
             step = flees_below and plan.get("rest") and beds and travel_step(game, e.setting, beds[0])
             return {"do": "travel", "to": step} if step else fighting(game, e)
         # Who has left can't be thanked any more; "stay" still reaches them.
-        if game.rules.leaving != "stay" and thankful(game, e):
+        if (game.rules.leaving != "stay" or e.plan) and thankful(game, e):
             return WAIT
         if any(o.name in game.pending and game.pending[o.name].act.get("to") == e.setting
                and game.pending[o.name].act["do"] == "travel" for o in us):
@@ -532,7 +549,10 @@ NAMED = {
 
 
 def afflict(victim):
-    """Something that only harms one entity: a fever, a curse, rising water."""
+    """Something that only harms one entity: a fever, a curse, rising water.
+    "Dragon/body" names the characteristic it eats at."""
+    victim, _, part = victim.partition("/")
+
     def policy(game, e):
         t = game.world.entities[victim]
         if t.out_at is not None or t.setting != e.setting:
@@ -542,7 +562,7 @@ def afflict(victim):
         if top < 1:
             return WAIT
         return {"do": "harm", "with": c.name, "to": t.name,
-                "pool": best_pool(game, c, t).name, "put": top}
+                "pool": part or best_pool(game, c, t).name, "put": top}
     return policy
 
 
@@ -551,7 +571,7 @@ def make(name):
         return afflict(name.split(":", 1)[1])
     kind, _, arg = name.partition(":")
     if arg:
-        return {"nature": nature, "thanks": thanks, "defend": lambda x: neutral(float(x)), "weather": lambda who: nature(who, foe=False), "feed": feed,
+        return {"nature": nature, "thanks": thanks, "hands_over": lambda a: hands_over(*a.split("/", 1)), "defend": lambda x: neutral(float(x)), "weather": lambda who: nature(who, foe=False), "feed": feed,
                 "won_over": lambda n: won_over(int(n)),
                 "shy": lambda n: won_over(int(n), shy=True),
                 "recruit": lambda n: recruit(int(n))}[kind](arg)
