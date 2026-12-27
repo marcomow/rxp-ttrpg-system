@@ -59,7 +59,7 @@ def setups(n, seed):
 
 
 def life(d, seed):
-    return dict(case=dict(common=10, special=round(10 * d["special"]), cost=[3, d["variable"], d["speed"]], open=d["opening"],
+    return dict(case=dict(common=10, special=round(10 * d["special"]), cost=[d.get("fixed", 3), d["variable"], d["speed"]], open=d["opening"],
                           xp=int(d["xp"]), resources=0, buy=d["resource"], team=d["team"], most=d["most"], heroes=60, fights=6,
                           generations=14, seed=seed, max_ticks=10 * round(d["clock"]),
                           players=f"hunter:sees_all={int(d['knows'])},slips={d['slips']:.2f}"),
@@ -121,6 +121,10 @@ def side_by_side(change, options, n=80, seed=7):
     return out, sum(r["games"] for r in lives)
 
 
+# Fixed recovery dearer, to see whether that stops heroes from acting for free.
+DEARER = [(f, v, s) for f in (6, 9) for v in (2, 4) for s in (1, 2, 3)]
+
+
 def main(n=3200):
     start, out = time.time(), {}
     part = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -131,6 +135,9 @@ def main(n=3200):
         out["laws"], games = laws(designs, lives), sum(r["games"] for r in lives)
     if part in ("", "prices"):
         out["prices (variable, speed)"], g = side_by_side(lambda o: {"variable": o[0], "speed": o[1]}, PRICES)
+        games += g
+    if part in ("", "fixed"):
+        out["prices (fixed, variable, speed)"], g = side_by_side(lambda o: dict(zip(("fixed", "variable", "speed"), o)), DEARER)
         games += g
     if part in ("", "types"):
         out["price of special"], g = side_by_side(lambda o: {"special": o}, [1, 1.5, 2, 2.5, 3, 4, 6])

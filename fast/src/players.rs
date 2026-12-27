@@ -301,6 +301,13 @@ impl Game<'_> {
                 }
             }
             self.minds[e].after = near;
+            if found.is_none() && !b.harms && !b.steals && b.leaves {
+                // Not here to fight, and nothing left to find out.
+                if let Some(way) = self.settings[place].links.iter().min_by_key(|l| l.1) {
+                    self.minds[e].left = true;
+                    return go(way.0);
+                }
+            }
             return found.filter(|o| o.score > -1.0).map_or(WAIT, |o| o.act);
         }
         self.minds[e].met = None;

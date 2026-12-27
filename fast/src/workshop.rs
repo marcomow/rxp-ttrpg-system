@@ -746,7 +746,8 @@ pub fn live(life: &Life) -> Lived {
 }
 
 /// Heroes who start small and grow scene by scene from the XP they earn: 1 for
-/// every Resource lost. Prices come from `case`; its `xp` is not used.
+/// every Resource lost. Prices come from `case`; its `xp` is not used. Whoever
+/// is out is dead, and a new hero, as small as everybody was at first, joins.
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Career {
@@ -755,29 +756,56 @@ pub struct Career {
     steps: usize,
     scenes: usize,
     foes: usize,
-    /// All foes together have this share of the party's Resources, at least and at most.
+    /// How likely each kind of scene is: what the party does (wear them down,
+    /// take from them, give to somebody, find out about them, nothing of the
+    /// kind) x 3 + what the others do (hit, nothing, give).
+    mix: Vec<f64>,
+    /// What a scene is up against, as a share of what the party has when it is
+    /// rested: at least and at most.
     size: [f64; 2],
     /// Share of the missing Resources that is back before the next scene.
     refill: f64,
+    /// XP for every Resource lost. Twice as much is the same as half the prices,
+    /// but prices stay whole numbers.
+    #[serde(default = "one")]
+    earn: usize,
 }
 
-/// One scene, averaged over all heroes who got into it.
+/// Sums over heroes and scenes.
 #[derive(Serialize, Default, Clone)]
-pub struct Scene {
-    /// XP earned, steps bought, share of heroes with at least one step.
+pub struct Tally {
+    n: f64,
     xp: f64,
     steps: f64,
+    /// At least one step.
     grew: f64,
-    won: f64,
-    /// Share of heroes whose recovery covers a full action, and the steps
-    /// they and the others bought.
+    /// Fight won, obstacle gone, need met.
+    done: f64,
+    died: f64,
+    /// Heroes whose recovery covers a full action.
     free: f64,
-    steps_free: f64,
-    steps_other: f64,
-    /// Resources lost, as a share of all the hero has.
-    drained: f64,
-    /// Properties of the characteristic that is used most.
     main: [f64; 3],
+}
+
+impl Tally {
+    fn add(&mut self, o: &Tally) {
+        self.n += o.n;
+        self.xp += o.xp;
+        self.steps += o.steps;
+        self.grew += o.grew;
+        self.done += o.done;
+        self.died += o.died;
+        self.free += o.free;
+        (0..3).for_each(|i| self.main[i] += o.main[i]);
+    }
+}
+
+#[derive(Serialize, Default)]
+pub struct Lives {
+    /// By kind of scene, first for heroes who pay for acting, then for those who act for free.
+    kinds: Vec<[Tally; 2]>,
+    /// By how many scenes the hero has lived through before this one.
+    ages: Vec<Tally>,
 }
 
 impl Case {
@@ -803,12 +831,19 @@ fn free(c: &Made) -> bool {
     s > 0 && back > 0.95 * s as f64
 }
 
-pub fn career(life: &Career) -> Vec<Scene> {
-    let case = &life.case;
-    let mut dice = Dice(Rng::new(case.seed));
-    let table = table();
-    let n = case.heroes / case.team * case.team;
-    let mut heroes: Vec<(Vec<Gene>, Vec<Made>, i64, Vec<i64>)> = (0..n).map(|_| {
+/// A hero in the middle of its life.
+#[derive(Clone)]
+struct Grown {
+    genes: Vec<Gene>,
+    made: Vec<Made>,
+    now: Vec<i64>,
+    xp: i64,
+    age: usize,
+}
+
+impl Grown {
+    fn born(life: &Career, dice: &mut Dice) -> Grown {
+        let case = &life.case;
         let genes = dice.recipe(case.most).genes;
         let all: f64 = genes.iter().map(|g| g.res).sum();
         let mut made: Vec<Made> = genes.iter().map(|g| Made {
@@ -820,80 +855,131 @@ pub fn career(life: &Career) -> Vec<Scene> {
             made[i].has[what] += 1;
         }
         let now = made.iter().map(|c| c.amount).collect();
-        (genes, made, 0, now)
-    }).collect();
-    let mut out = vec![];
+        Grown { genes, made, now, xp: 0, age: 0 }
+    }
+    fn full(&self) -> i64 {
+        self.made.iter().map(|c| c.amount).sum()
+    }
+    fn steps(&self) -> i64 {
+        self.made.iter().map(|c| c.has.iter().sum::<i64>()).sum()
+    }
+}
+
+pub fn career(life: &Career) -> Lives {
+    let case = &life.case;
+    let mut dice = Dice(Rng::new(case.seed));
+    let table = table();
+    let n = case.heroes / case.team * case.team;
+    let mut heroes: Vec<Grown> = (0..n).map(|_| Grown::born(life, &mut dice)).collect();
+    let mut out = Lives { kinds: vec![Default::default(); life.mix.len()], ages: vec![Tally::default(); life.scenes] };
     for _ in 0..life.scenes {
-        let mut scene = Scene::default();
-        let (mut frees, mut others) = (0.0, 0.0);
         let before = heroes.clone();
         for party in dice.shuffle(n).chunks_exact(case.team) {
+            let mut roll = dice.0.random() * life.mix.iter().sum::<f64>();
+            let kind = (0..life.mix.len() - 1).find(|&k| { roll -= life.mix[k]; roll < 0.0 }).unwrap_or(life.mix.len() - 1);
+            let (does, they) = (kind / 3, kind % 3);
             let mut names = Names::default();
             let (us, source, them) = (names.id("party"), names.id("source"), names.id("negative"));
-            let ours: i64 = party.iter().map(|&i| before[i].1.iter().map(|c| c.amount).sum::<i64>()).sum();
-            let size = life.size[0] + dice.0.random() * (life.size[1] - life.size[0]);
-            let foes: Vec<usize> = (0..life.foes).map(|_| dice.below(n)).collect();
-            let all: i64 = foes.iter().map(|&i| before[i].1.iter().map(|c| c.amount).sum::<i64>()).sum();
-            let share = size * ours as f64 / all as f64;
+            let ours: i64 = party.iter().map(|&i| before[i].full()).sum();
+            let size = ours as f64 * (life.size[0] + dice.0.random() * (life.size[1] - life.size[0]));
+            // Of a few others, the one who has grown about as much as the party.
+            let level = party.iter().map(|&i| before[i].steps()).sum::<i64>() as f64 / case.team as f64;
+            let foes: Vec<usize> = (0..life.foes).map(|_| {
+                (0..6).map(|_| dice.below(n)).min_by(|&a, &b| {
+                    let off = |i: usize| (before[i].steps() as f64 - level).abs();
+                    off(a).total_cmp(&off(b))
+                }).unwrap()
+            }).collect();
+            let share = size / foes.iter().map(|&i| before[i].full()).sum::<i64>() as f64;
+            let mut own = brain(&case.players).unwrap();
+            own.harms = does == 0 || does == 2;
+            own.steals = does == 1 || does == 2;
+            let own = Policy::Brain(own);
             let mut entities = vec![];
-            for (k, &i) in party.iter().chain(&foes).enumerate() {
-                let mine = k < case.team;
-                let chars = before[i].1.iter().enumerate().map(|(j, c)| {
-                    let amount = if mine { before[i].3[j] } else { ((c.amount as f64 * share).round() as i64).max(1) };
-                    Char { name: names.id(&format!("{k}.{j}")), kind: c.kind, amount, level: c.has.iter().sum(), fixed: c.has[FIXED],
-                           variable: c.has[VARIABLE], speed: c.has[SPEED], full: c.amount.max(amount), per: 10, hurt: 0 }
-                }).collect();
-                entities.push(Entity { name: String::new(), side: if mine { us } else { them }, setting: 0, chars, accepts: vec![], scale: None,
-                                       on: None, policy: Policy::Brain(brain(&case.players).unwrap()) });
+            for (k, &i) in party.iter().enumerate() {
+                let chars = before[i].made.iter().enumerate().map(|(j, c)| Char {
+                    name: names.id(&format!("{k}.{j}")), kind: c.kind, amount: before[i].now[j], level: c.has.iter().sum(), fixed: c.has[FIXED],
+                    variable: c.has[VARIABLE], speed: c.has[SPEED], full: c.amount, per: 10, hurt: 0 }).collect();
+                entities.push(Entity { name: String::new(), side: us, setting: 0, chars, accepts: vec![], scale: None, on: None, policy: own.clone() });
             }
-            let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table.clone(), gifts_convert: false,
-                              settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }], entities, goals: vec![], end: None,
+            let mut conditions = vec![];
+            for (f, &i) in foes.iter().enumerate() {
+                let chars: Vec<Char> = before[i].made.iter().enumerate().map(|(j, c)| {
+                    let amount = ((c.amount as f64 * share).round() as i64).max(1);
+                    let name = names.id(&format!("f{f}.{j}"));
+                    // Wearing down, taking and finding out are about them.
+                    if does < 2 && they > 0 || does == 3 && they > 0 {
+                        conditions.push(Condition { who: entities.len(), what: name, least: false, value: 0 });
+                    }
+                    Char { name, kind: c.kind, amount, level: c.has.iter().sum(), fixed: c.has[FIXED],
+                           variable: c.has[VARIABLE], speed: c.has[SPEED], full: amount, per: 10, hurt: 0 }
+                }).collect();
+                let policy = match they {
+                    0 => Policy::Brain(brain("hunter:follows=0").unwrap()),
+                    1 => Policy::Passive,
+                    _ => Policy::Source,
+                };
+                entities.push(Entity { name: String::new(), side: if they == 2 { source } else { them }, setting: 0, chars,
+                                       accepts: vec![], scale: None, on: None, policy });
+            }
+            if does == 2 {
+                // Somebody needs what one of the party has, up to as much as the others are worth.
+                let giver = &before[party[dice.below(case.team)]].made;
+                let what = names.id("need");
+                let value = 1 + (size * dice.0.random()).round().max(1.0) as i64;
+                conditions.push(Condition { who: entities.len(), what, least: true, value });
+                let c = Char { name: what, kind: giver[dice.below(giver.len())].kind, amount: 1, level: 0, fixed: 0, variable: 0, speed: 0,
+                               full: value, per: 10, hurt: 0 };
+                entities.push(Entity { name: String::new(), side: source, setting: 0, chars: vec![c], accepts: vec![], scale: None, on: None,
+                                       policy: Policy::Passive });
+            }
+            let goals = if conditions.is_empty() { vec![] } else {
+                vec![Goal { name: "done".into(), needs: vec![], any_of: 0, conditions }]
+            };
+            let end = (!goals.is_empty()).then_some(0);
+            // There is a way out, for whoever sees that a fight is lost, but not back in.
+            let settings = vec![Setting { name: "here".into(), links: vec![(1, 10)], scale: 10 }, Setting { name: "away".into(), links: vec![], scale: 10 }];
+            let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table.clone(), gifts_convert: false, settings, entities, goals, end,
                               max_ticks: case.max_ticks, party: us, source, negative: them };
             let mut game = Game::new(&spec, dice.below(1 << 30) as u64);
             let won = game.run().winner.as_deref() == Some("party");
+            // Nothing to win where the party only looks or stands by.
+            let done = won || does > 2;
             for (k, &i) in party.iter().enumerate() {
-                let (genes, made, xp, now) = &mut heroes[i];
-                let earned = game.who[k].lost;
-                let main = made.iter().max_by_key(|c| c.paid.iter().sum::<i64>()).unwrap();
-                let was_free = free(main);
-                for w in 0..3 {
-                    scene.main[w] += main.has[w] as f64;
-                }
-                scene.drained += earned as f64 / made.iter().map(|c| c.amount).sum::<i64>() as f64;
-                *xp += earned;
-                let mut steps = 0.0;
-                loop {
-                    let (i, what) = case.wish(made, genes);
-                    let cost = case.step(&made[i], what);
-                    if cost > *xp {
-                        break;
+                let hero = &mut heroes[i];
+                let main = hero.made.iter().max_by_key(|c| c.paid.iter().sum::<i64>()).unwrap();
+                let (is_free, being) = (free(main), &game.who[k]);
+                let mut one = Tally { n: 1.0, done: done as i64 as f64, free: is_free as i64 as f64, main: main.has.map(|x| x as f64), ..Default::default() };
+                let age = hero.age;
+                if being.out {
+                    one.died = 1.0;
+                    *hero = Grown::born(life, &mut dice);
+                } else {
+                    one.xp = being.lost as f64;
+                    hero.xp += being.lost * life.earn as i64;
+                    loop {
+                        let (i, what) = case.wish(&hero.made, &hero.genes);
+                        let cost = case.step(&hero.made[i], what);
+                        if cost > hero.xp {
+                            break;
+                        }
+                        hero.xp -= cost;
+                        hero.made[i].has[what] += 1;
+                        hero.made[i].paid[what] += cost;
+                        one.steps += 1.0;
                     }
-                    *xp -= cost;
-                    made[i].has[what] += 1;
-                    made[i].paid[what] += cost;
-                    steps += 1.0;
+                    one.grew = (one.steps > 0.0) as i64 as f64;
+                    // Loot isn't kept; part of what is missing comes back.
+                    for (j, c) in hero.made.iter().enumerate() {
+                        let left = being.chars[j].amount.min(c.amount);
+                        hero.now[j] = (left + (life.refill * (c.amount - left) as f64).round() as i64).max(1);
+                    }
+                    hero.age += 1;
                 }
-                // What was stolen or lost evens out; part of what is missing comes back.
-                for (j, c) in made.iter().enumerate() {
-                    let left = game.who[k].chars[j].amount.min(c.amount);
-                    now[j] = (left + (life.refill * (c.amount - left) as f64).round() as i64).max(1);
-                }
-                scene.xp += earned as f64;
-                scene.steps += steps;
-                scene.grew += (steps > 0.0) as i64 as f64;
-                scene.won += won as i64 as f64;
-                if was_free { scene.steps_free += steps; frees += 1.0 } else { scene.steps_other += steps; others += 1.0 }
+                out.kinds[kind][is_free as usize].add(&one);
+                out.ages[age].add(&one);
             }
         }
-        let n = n as f64;
-        for x in [&mut scene.xp, &mut scene.steps, &mut scene.grew, &mut scene.won, &mut scene.drained] {
-            *x /= n;
-        }
-        scene.main.iter_mut().for_each(|x| *x /= n);
-        scene.free = frees / n;
-        scene.steps_free /= f64::max(frees, 1.0);
-        scene.steps_other /= f64::max(others, 1.0);
-        out.push(scene);
     }
     out
 }
