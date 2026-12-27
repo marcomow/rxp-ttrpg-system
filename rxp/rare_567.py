@@ -5,16 +5,23 @@ Run with: python -m rxp.rare_567   (writes results/rare567.json)
 import json
 from statistics import mean
 
-from .rare_experiments import HARM, armed, plain, rare
+from .parry_experiments import fight
+from .rare_experiments import plain, rare
 from .rules import AGREED, KEY, type_table
 from .steal_experiments import PAIRS, char, errand, many, rate, sheet
 
 SIZES = (5, 6, 7)
+HERO = "hero"  # everything on, stealing too
 NAMES = ("One", "Two", "Three")
 
 
+def armed(item, foe_item):
+    """Every pair from both sides: A carries `item`, B `foe_item` on top."""
+    return [fight(x + [item(x)], y + [foe_item(y)], HERO, HERO) for a, b in PAIRS for x, y in ((a, b), (b, a))]
+
+
 def party(sheets):
-    return [{"name": n, "side": "party", "policy": HARM, "chars": s} for n, s in zip(NAMES, sheets)]
+    return [{"name": n, "side": "party", "policy": HERO, "chars": s} for n, s in zip(NAMES, sheets)]
 
 
 def task(sheets, size, heal):
@@ -30,7 +37,7 @@ def adventure(trio, way):
     "strength": heal her first, then the foe. "strength later": the other way
     round. "medicine": the foe first; the elder then hands over the medicine,
     a whole item of 5 rare, and that heals her."""
-    s = errand(*trio, mate=HARM)
+    s = errand(*trio, mate=HERO)
     ents = {e["name"]: e for e in s["entities"]}
     ents["Child"] = {**ents["Child"], "chars": [char("life", KEY, 4, 0, 0, 1)]}
     child = {"name": "child", "conditions": [["Child", "life", ">=", 8]]}

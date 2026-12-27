@@ -3,154 +3,154 @@
   "5 / 1": {
    "5": {
     "won": 0.857,
-    "ticks": 15.6,
-    "left": 15.5
+    "ticks": 21.3,
+    "left": 17.4
    },
    "6": {
     "won": 0.665,
-    "ticks": 15.7,
-    "left": 11.3
+    "ticks": 25.7,
+    "left": 14.4
    },
    "7": {
     "won": 0.302,
-    "ticks": 16.3,
-    "left": 9.4
+    "ticks": 30.5,
+    "left": 13.0
    }
   },
   "10 / 1": {
    "5": {
-    "won": 0.403,
-    "ticks": 24.0,
-    "left": 10.6
+    "won": 0.405,
+    "ticks": 30.9,
+    "left": 12.7
    },
    "6": {
     "won": 0.098,
-    "ticks": 19.8,
-    "left": 7.8
+    "ticks": 31.0,
+    "left": 11.1
    },
    "7": {
-    "won": 0,
-    "ticks": 17.0,
-    "left": 8.5
+    "won": 0.003,
+    "ticks": 32.3,
+    "left": 12.2
    }
   },
   "15 / 1": {
    "5": {
-    "won": 0.24,
-    "ticks": 28.5,
-    "left": 8.5
+    "won": 0.238,
+    "ticks": 35.6,
+    "left": 10.8
    },
    "6": {
     "won": 0.007,
-    "ticks": 20.4,
-    "left": 7.4
+    "ticks": 31.6,
+    "left": 10.8
    },
    "7": {
     "won": 0,
-    "ticks": 17.0,
-    "left": 8.5
+    "ticks": 32.3,
+    "left": 12.2
    }
   },
   "5 / 2": {
    "5": {
     "won": 1,
-    "ticks": 9.0,
-    "left": 41.2
+    "ticks": 11.4,
+    "left": 43.9
    },
    "6": {
     "won": 1,
-    "ticks": 10.2,
-    "left": 35.6
+    "ticks": 14.9,
+    "left": 39.6
    },
    "7": {
     "won": 0.95,
-    "ticks": 12.8,
-    "left": 30.0
+    "ticks": 21.8,
+    "left": 35.1
    }
   },
   "10 / 2": {
    "5": {
     "won": 0.928,
-    "ticks": 16.5,
-    "left": 30.9
+    "ticks": 19.1,
+    "left": 33.0
    },
    "6": {
-    "won": 0.703,
-    "ticks": 19.4,
-    "left": 21.6
+    "won": 0.707,
+    "ticks": 25.1,
+    "left": 25.4
    },
    "7": {
     "won": 0.228,
-    "ticks": 21.1,
-    "left": 17.9
+    "ticks": 33.7,
+    "left": 23.7
    }
   },
   "15 / 2": {
    "5": {
-    "won": 0.708,
-    "ticks": 25.3,
-    "left": 22.3
+    "won": 0.698,
+    "ticks": 27.7,
+    "left": 24.6
    },
    "6": {
-    "won": 0.217,
-    "ticks": 25.0,
-    "left": 15.7
+    "won": 0.22,
+    "ticks": 31.2,
+    "left": 19.7
    },
    "7": {
     "won": 0,
-    "ticks": 21.9,
-    "left": 16.9
+    "ticks": 34.9,
+    "left": 22.7
    }
   },
   "5 / 3": {
    "5": {
     "won": 1,
-    "ticks": 6.6,
-    "left": 66.8
+    "ticks": 8.7,
+    "left": 69.9
    },
    "6": {
     "won": 1,
-    "ticks": 7.2,
-    "left": 61.6
+    "ticks": 11.1,
+    "left": 65.8
    },
    "7": {
     "won": 1,
-    "ticks": 9.1,
-    "left": 55.6
+    "ticks": 15.4,
+    "left": 60.9
    }
   },
   "10 / 3": {
    "5": {
     "won": 1,
-    "ticks": 11.2,
-    "left": 56.7
+    "ticks": 13.1,
+    "left": 59.4
    },
    "6": {
-    "won": 0.998,
-    "ticks": 13.2,
-    "left": 45.6
+    "won": 0.997,
+    "ticks": 16.8,
+    "left": 50.0
    },
    "7": {
-    "won": 0.82,
-    "ticks": 18.0,
-    "left": 35.1
+    "won": 0.822,
+    "ticks": 26.1,
+    "left": 41.8
    }
   },
   "15 / 3": {
    "5": {
-    "won": 0.977,
-    "ticks": 16.6,
-    "left": 44.9
+    "won": 0.98,
+    "ticks": 18.6,
+    "left": 48.0
    },
    "6": {
-    "won": 0.74,
-    "ticks": 20.7,
-    "left": 31.0
+    "won": 0.737,
+    "ticks": 25.0,
+    "left": 35.4
    },
    "7": {
-    "won": 0.157,
-    "ticks": 24.2,
-    "left": 26.0
+    "won": 0.153,
+    "ticks": 33.0,
+    "left": 32.6
    }
   }
  },
@@ -312,208 +312,208 @@
  "fight": {
   "2 / 0": {
    "5": {
-    "won": 0.517,
-    "ticks": 11.6,
-    "never ends": 0.035
+    "won": 0.56,
+    "ticks": 15.6,
+    "never ends": 0.019
    },
    "6": {
-    "won": 0.531,
-    "ticks": 11.8,
-    "never ends": 0.062
+    "won": 0.568,
+    "ticks": 16.1,
+    "never ends": 0.034
    },
    "7": {
-    "won": 0.55,
-    "ticks": 12.2,
-    "never ends": 0.1
+    "won": 0.574,
+    "ticks": 17.2,
+    "never ends": 0.046
    }
   },
   "2 / 1": {
    "5": {
-    "won": 0.515,
-    "ticks": 12.3,
-    "never ends": 0.043
+    "won": 0.532,
+    "ticks": 17.1,
+    "never ends": 0.033
    },
    "6": {
-    "won": 0.541,
-    "ticks": 12.4,
-    "never ends": 0.095
+    "won": 0.545,
+    "ticks": 18.0,
+    "never ends": 0.059
    },
    "7": {
-    "won": 0.566,
-    "ticks": 12.9,
-    "never ends": 0.146
+    "won": 0.557,
+    "ticks": 19.7,
+    "never ends": 0.083
    }
   },
   "2 / 2": {
    "5": {
-    "won": 0.479,
-    "ticks": 12.4,
-    "never ends": 0.042
+    "won": 0.485,
+    "ticks": 17.6,
+    "never ends": 0.023
    },
    "6": {
-    "won": 0.519,
-    "ticks": 12.4,
-    "never ends": 0.121
+    "won": 0.494,
+    "ticks": 18.6,
+    "never ends": 0.041
    },
    "7": {
-    "won": 0.541,
-    "ticks": 13.0,
-    "never ends": 0.166
+    "won": 0.517,
+    "ticks": 20.5,
+    "never ends": 0.087
    }
   },
   "4 / 0": {
    "5": {
-    "won": 0.549,
-    "ticks": 13.2,
-    "never ends": 0.101
+    "won": 0.564,
+    "ticks": 16.9,
+    "never ends": 0.029
    },
    "6": {
-    "won": 0.583,
-    "ticks": 13.2,
-    "never ends": 0.17
+    "won": 0.574,
+    "ticks": 17.3,
+    "never ends": 0.05
    },
    "7": {
-    "won": 0.617,
-    "ticks": 13.5,
-    "never ends": 0.237
+    "won": 0.588,
+    "ticks": 18.4,
+    "never ends": 0.077
    }
   },
   "4 / 1": {
    "5": {
-    "won": 0.531,
-    "ticks": 13.9,
-    "never ends": 0.126
+    "won": 0.57,
+    "ticks": 18.3,
+    "never ends": 0.083
    },
    "6": {
-    "won": 0.575,
-    "ticks": 13.9,
-    "never ends": 0.213
+    "won": 0.6,
+    "ticks": 19.2,
+    "never ends": 0.142
    },
    "7": {
-    "won": 0.617,
-    "ticks": 14.2,
-    "never ends": 0.297
+    "won": 0.64,
+    "ticks": 21.3,
+    "never ends": 0.223
    }
   },
   "4 / 2": {
    "5": {
-    "won": 0.548,
-    "ticks": 15.1,
-    "never ends": 0.196
+    "won": 0.556,
+    "ticks": 21.5,
+    "never ends": 0.17
    },
    "6": {
-    "won": 0.6,
-    "ticks": 14.8,
-    "never ends": 0.301
+    "won": 0.618,
+    "ticks": 23.1,
+    "never ends": 0.294
    },
    "7": {
-    "won": 0.658,
-    "ticks": 14.9,
-    "never ends": 0.416
+    "won": 0.688,
+    "ticks": 26.0,
+    "never ends": 0.435
    }
   },
   "8 / 0": {
    "5": {
-    "won": 0.555,
-    "ticks": 14.5,
-    "never ends": 0.082
+    "won": 0.546,
+    "ticks": 19.2,
+    "never ends": 0.017
    },
    "6": {
-    "won": 0.617,
-    "ticks": 15.4,
-    "never ends": 0.205
+    "won": 0.565,
+    "ticks": 20.5,
+    "never ends": 0.056
    },
    "7": {
-    "won": 0.631,
-    "ticks": 15.4,
-    "never ends": 0.233
+    "won": 0.584,
+    "ticks": 22.2,
+    "never ends": 0.087
    }
   },
   "8 / 1": {
    "5": {
-    "won": 0.544,
-    "ticks": 15.8,
-    "never ends": 0.126
+    "won": 0.566,
+    "ticks": 22.4,
+    "never ends": 0.127
    },
    "6": {
-    "won": 0.59,
-    "ticks": 15.6,
-    "never ends": 0.217
+    "won": 0.614,
+    "ticks": 23.9,
+    "never ends": 0.214
    },
    "7": {
-    "won": 0.661,
-    "ticks": 16.4,
-    "never ends": 0.366
+    "won": 0.695,
+    "ticks": 28.0,
+    "never ends": 0.384
    }
   },
   "8 / 2": {
    "5": {
-    "won": 0.559,
-    "ticks": 18.4,
-    "never ends": 0.184
+    "won": 0.553,
+    "ticks": 25.5,
+    "never ends": 0.155
    },
    "6": {
-    "won": 0.597,
-    "ticks": 16.7,
-    "never ends": 0.261
+    "won": 0.634,
+    "ticks": 26.7,
+    "never ends": 0.33
    },
    "7": {
-    "won": 0.605,
-    "ticks": 16.8,
-    "never ends": 0.276
+    "won": 0.696,
+    "ticks": 30.0,
+    "never ends": 0.448
    }
   }
  },
  "adventure": {
   "strength / ": {
    "5": {
-    "won": 0.5,
-    "ticks": 20.4,
-    "left": 18.3
+    "won": 0.478,
+    "ticks": 22.6,
+    "left": 22.1
    },
    "6": {
-    "won": 0.547,
-    "ticks": 20.9,
-    "left": 16.7
+    "won": 0.517,
+    "ticks": 23.3,
+    "left": 20.5
    },
    "7": {
-    "won": 0.58,
-    "ticks": 22.9,
-    "left": 16.4
+    "won": 0.565,
+    "ticks": 25.8,
+    "left": 20.9
    }
   },
   "strength later / ": {
    "5": {
-    "won": 0.84,
-    "ticks": 21.0,
-    "left": 25.1
+    "won": 0.792,
+    "ticks": 23.1,
+    "left": 27.0
    },
    "6": {
-    "won": 0.805,
-    "ticks": 22.0,
-    "left": 22.5
+    "won": 0.752,
+    "ticks": 23.6,
+    "left": 24.5
    },
    "7": {
-    "won": 0.742,
-    "ticks": 23.8,
-    "left": 21.2
+    "won": 0.683,
+    "ticks": 25.3,
+    "left": 23.5
    }
   },
   "medicine / ": {
    "5": {
-    "won": 0.935,
-    "ticks": 14.9,
-    "left": 39.6
+    "won": 0.883,
+    "ticks": 18.0,
+    "left": 41.9
    },
    "6": {
-    "won": 0.935,
-    "ticks": 14.9,
-    "left": 39.6
+    "won": 0.883,
+    "ticks": 18.0,
+    "left": 41.9
    },
    "7": {
-    "won": 0.935,
-    "ticks": 14.9,
-    "left": 39.6
+    "won": 0.883,
+    "ticks": 18.0,
+    "left": 41.9
    }
   }
  }
