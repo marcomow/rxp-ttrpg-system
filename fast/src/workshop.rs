@@ -8,7 +8,7 @@
 //! side; a price is fair when none of them beats the others.
 use crate::engine::Game;
 use crate::rng::Rng;
-use crate::spec::{brain, Char, Condition, Entity, Goal, Names, Policy, Setting, Spec};
+use crate::spec::{brain, Char, Condition, Entity, Goal, Name, Names, Policy, Setting, Spec};
 use serde::{Deserialize, Serialize};
 
 pub const FIXED: usize = 0;
@@ -23,12 +23,15 @@ pub struct Case {
     common: i64,
     special: i64,
     /// Coefficients of fixed recovery, variable recovery and speed.
-    cost: [i64; 3],
+    cost: [f64; 3],
+    /// Opening a characteristic costs base x this.
+    #[serde(default = "even")]
+    open: f64,
     xp: i64,
     resources: i64,
     /// XP one Resource costs on top of the free ones; 0: can't be bought.
     #[serde(default)]
-    buy: i64,
+    buy: f64,
     /// What to compare: "properties", "counts", "types", or nothing.
     #[serde(default)]
     groups: String,
@@ -47,12 +50,18 @@ pub struct Case {
     seed: u64,
     #[serde(default = "far")]
     max_ticks: i64,
+    /// How everybody fights, see `brain`: "hunter" only knows what it saw,
+    /// "hunter:sees_all=1" knows every number.
+    #[serde(default = "hunter")]
+    players: String,
 }
 fn one() -> usize { 1 }
+fn even() -> f64 { 1.0 }
 fn four() -> usize { 4 }
 fn twenty() -> usize { 20 }
 fn crowd() -> usize { 160 }
 fn far() -> i64 { 1000 }
+fn hunter() -> String { "hunter".into() }
 
 /// One characteristic of a recipe; every number is a share of what there is.
 #[derive(Clone)]
@@ -86,19 +95,19 @@ impl Case {
     }
     /// What the next step in `what` costs.
     pub fn step(&self, c: &Made, what: usize) -> i64 {
-        self.base(c.kind) * self.cost[what] * (c.has[what] + 1)
+        ((self.base(c.kind) * (c.has[what] + 1)) as f64 * self.cost[what]).round() as i64
     }
 
     fn grow(&self, recipe: &Recipe) -> Vec<Made> {
         let (mut xp, mut free) = (self.xp, self.resources);
-        if self.buy > 0 {
-            let n = (self.xp as f64 * recipe.buys) as i64 / self.buy;
-            xp -= n * self.buy;
+        if self.buy > 0.0 {
+            let n = (self.xp as f64 * recipe.buys / self.buy) as i64;
+            xp -= (n as f64 * self.buy).ceil() as i64;
             free += n;
         }
         let mut made: Vec<(Made, &Gene)> = vec![];
         for g in &recipe.genes {
-            let open = self.base(g.kind);
+            let open = (self.base(g.kind) as f64 * self.open).round() as i64;
             if open <= xp {
                 xp -= open;
                 made.push((Made { kind: g.kind, amount: 0, has: [0; 3], paid: [0; 3], open }, g));
@@ -163,7 +172,7 @@ impl Dice {
     }
     fn recipe(&mut self, most: usize) -> Recipe {
         let n = 1 + self.below(most);
-        Recipe { genes: (0..n).map(|_| self.gene()).collect(), buys: 0.8 * self.0.random() }
+        Recipe { genes: (0..n).map(|_| self.gene()).collect(), buys: 0.98 * self.0.random() }
     }
     fn vary(&mut self, r: &Recipe, most: usize) -> Recipe {
         let mut r = r.clone();
@@ -177,7 +186,7 @@ impl Dice {
                 let i = self.below(r.genes.len());
                 r.genes[i].kind = self.below(6);
             }
-            3 => r.buys = (r.buys + 0.4 * (self.0.random() - 0.5)).clamp(0.0, 0.9),
+            3 => r.buys = (r.buys + 0.4 * (self.0.random() - 0.5)).clamp(0.0, 0.98),
             _ => {
                 let i = self.below(r.genes.len());
                 let by = (2.0 * (self.0.random() - 0.5)).exp();
@@ -230,7 +239,7 @@ impl Arena<'_> {
                 let amount = if locks { all } else { c.amount };
                 as_char(&mut names, &n.to_string(), i, c, ((amount as f64 * share).round() as i64).max(1))
             }).collect();
-            let brain = || Policy::Brain(brain("hunter").unwrap());
+            let brain = || Policy::Brain(brain(&self.case.players).unwrap());
             let goals = if !locks { vec![] } else {
                 vec![Goal { name: "open".into(), needs: vec![], any_of: 0,
                             conditions: vec![Condition { who: 1, what: theirs[0].name, least: false, value: 0 }] }]
@@ -251,6 +260,7 @@ impl Arena<'_> {
                 return n as f64 / others.len() as f64;
             }
             mine = game.who[0].chars.clone();
+            names = game.names.clone(); // stolen characteristics may have new ones
         }
         1.0
     }
@@ -266,7 +276,7 @@ impl Arena<'_> {
                     name: names.id(&format!("{who}.{i}")), kind: c.kind, amount: c.amount, level: c.has.iter().sum(),
                     fixed: c.has[FIXED], variable: c.has[VARIABLE], speed: c.has[SPEED], full: c.amount, per: 10, hurt: 0,
                 }).collect();
-                entities.push(Entity { name: who.to_string(), side, setting: 0, policy: Policy::Brain(brain("hunter").unwrap()),
+                entities.push(Entity { name: who.to_string(), side, setting: 0, policy: Policy::Brain(brain(&self.case.players).unwrap()),
                                        chars, accepts: vec![], scale: None, on: None });
             }
         }
@@ -321,7 +331,7 @@ fn shape(case: &Case, heroes: &[&Vec<Made>]) -> Shape {
     let mut s = Shape::default();
     for h in heroes {
         let sum = |f: &dyn Fn(&Made) -> i64| h.iter().map(f).sum::<i64>() as f64;
-        let bought = ((sum(&|c| c.amount) as i64 - case.resources).max(0) * case.buy) as f64;
+        let bought = (sum(&|c| c.amount) as i64 - case.resources).max(0) as f64 * case.buy;
         let all = (sum(&|c| c.open + c.paid.iter().sum::<i64>()) + bought).max(1.0);
         s.open += sum(&|c| c.open) / all / n;
         s.fixed += sum(&|c| c.paid[FIXED]) / all / n;
@@ -502,6 +512,10 @@ pub struct Worth {
     seed: u64,
     #[serde(default = "far")]
     max_ticks: i64,
+    /// How everybody fights, see `brain`: "hunter" only knows what it saw,
+    /// "hunter:sees_all=1" knows every number.
+    #[serde(default = "hunter")]
+    players: String,
     /// "fight", or a journey past several "foes" or "locks" in a row, each with
     /// this share of a hero's Resources.
     #[serde(default)]
@@ -526,9 +540,9 @@ pub struct Row {
 }
 
 pub fn worth(w: &Worth) -> Vec<Row> {
-    let case = Case { common: 0, special: 0, cost: [0; 3], xp: 0, resources: w.resources, buy: 0,
+    let case = Case { common: 0, special: 0, cost: [0.0; 3], open: 1.0, xp: 0, resources: w.resources, buy: 0.0,
                       groups: String::new(), team: w.team, most: w.most, heroes: 0, fights: 0, generations: 0,
-                      seed: 0, max_ticks: w.max_ticks };
+                      seed: 0, max_ticks: w.max_ticks, players: w.players.clone() };
     let mut dice = Dice(Rng::new(w.seed));
     let mut arena = Arena { case: &case, table: table(), games: 0, draws: 0, ticks: 0 };
     let make = |dice: &mut Dice| {
@@ -576,6 +590,193 @@ pub fn worth(w: &Worth) -> Vec<Row> {
         });
         Row { has: hero[0].has, amount: hero[0].amount, chars: hero.len(), common: hero[0].kind == 5, won, games: arena.games - before }
     }).collect()
+}
+
+/// One setup out of a survey of everything at once: prices, starting XP, and
+/// the kind of life the heroes lead. Heroes buy everything, Resources too, and
+/// are bred for that life; what they end up buying shows what the prices do.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Life {
+    case: Case,
+    /// A party of `case.team` meets `foes` at a time, `waves` times, without rest.
+    foes: usize,
+    waves: usize,
+    /// Each foe has this share of the Resources it would have as a hero, at
+    /// first. From then on it follows how well the heroes do, so that about
+    /// half the waves are got past, whatever the setup.
+    share: f64,
+    /// Chance that a wave doesn't fight back and only has to be got past.
+    still: f64,
+    /// Foes are heroes of the same breed; otherwise anything the XP can buy.
+    rivals: bool,
+}
+
+#[derive(Serialize)]
+pub struct Lived {
+    /// Waves got past, as a share: everybody, and the better half.
+    all: f64,
+    top: f64,
+    /// Share of parties stopped by the clock.
+    late: f64,
+    /// How big the foes ended up.
+    share: f64,
+    games: u64,
+    shape: Shape,
+    /// How much the better half differ among themselves: standard deviation of
+    /// the XP shares, in the order opening, fixed, variable, speed, Resources.
+    differ: [f64; 5],
+    best: Vec<(usize, i64, [i64; 3])>,
+}
+
+impl Arena<'_> {
+    /// Waves got past by one party, and whether it ran out of time.
+    fn march(&mut self, life: &Life, party: &[&Vec<Made>], foes: &[&Vec<Made>], dice: &mut Dice) -> (f64, bool) {
+        let mut names = Names::default();
+        let (us, source, them) = (names.id("party"), names.id("source"), names.id("negative"));
+        let mut mine: Vec<Vec<Char>> = vec![];
+        for (h, hero) in party.iter().enumerate() {
+            mine.push(hero.iter().enumerate().map(|(i, c)| Char {
+                name: names.id(&format!("{h}.{i}")), kind: c.kind, amount: c.amount, level: c.has.iter().sum(), fixed: c.has[FIXED],
+                variable: c.has[VARIABLE], speed: c.has[SPEED], full: c.amount, per: 10, hurt: 0 }).collect());
+        }
+        let fights = Policy::Brain(brain(&self.case.players).unwrap());
+        let opens = Policy::Brain(brain(&self.case.players.replace("hunter", "hero")).unwrap());
+        for (w, wave) in foes.chunks_exact(life.foes).enumerate() {
+            let still = dice.0.random() < life.still;
+            let theirs: Vec<Vec<Name>> = (0..life.foes).map(|f| (0..self.case.most).map(|i| names.id(&format!("{w}.{f}.{i}"))).collect()).collect();
+            let mut entities: Vec<Entity> = mine.iter().map(|chars| Entity {
+                name: String::new(), side: us, setting: 0, chars: chars.clone(), accepts: vec![], scale: None, on: None,
+                policy: if still { opens.clone() } else { fights.clone() } }).collect();
+            let mut conditions = vec![];
+            for (f, foe) in wave.iter().enumerate() {
+                let all: i64 = foe.iter().map(|c| c.amount).sum();
+                let parts = if still { 1 } else { foe.len() };
+                let chars: Vec<Char> = foe[..parts].iter().enumerate().map(|(i, c)| {
+                    let amount = (((if still { all } else { c.amount }) as f64 * life.share).round() as i64).max(1);
+                    if still {
+                        conditions.push(Condition { who: entities.len(), what: theirs[f][i], least: false, value: 0 });
+                    }
+                    Char { name: theirs[f][i], kind: c.kind, amount, level: c.has.iter().sum(), fixed: c.has[FIXED],
+                           variable: c.has[VARIABLE], speed: c.has[SPEED], full: amount, per: 10, hurt: 0 }
+                }).collect();
+                entities.push(Entity { name: String::new(), side: them, setting: 0, chars, accepts: vec![], scale: None, on: None,
+                                       policy: if still { Policy::Passive } else { fights.clone() } });
+            }
+            let spec = Spec { names: names.clone(), kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false,
+                              settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }], entities,
+                              goals: if still { vec![Goal { name: "open".into(), needs: vec![], any_of: 0, conditions }] } else { vec![] },
+                              end: still.then_some(0), max_ticks: self.case.max_ticks, party: us, source, negative: them };
+            let mut game = Game::new(&spec, dice.below(1 << 30) as u64);
+            let out = game.run();
+            self.games += 1;
+            if out.winner.as_deref() != Some("party") {
+                let lost = out.winner.is_some() || game.who[..mine.len()].iter().all(|e| e.out);
+                return (w as f64 / life.waves as f64, !lost);
+            }
+            names = game.names.clone();
+            mine = game.who[..mine.len()].iter().filter(|e| !e.out).map(|e| e.chars.clone()).collect();
+        }
+        (1.0, false)
+    }
+}
+
+pub fn live(life: &Life) -> Lived {
+    let mut life = life.clone();
+    let case = &life.case.clone();
+    let mut dice = Dice(Rng::new(case.seed));
+    let mut arena = Arena { case, table: table(), games: 0, draws: 0, ticks: 0 };
+    let n = case.heroes;
+    let new = |dice: &mut Dice, old: Option<&Recipe>| {
+        // Whoever can't act or has no Resources isn't a hero.
+        for _ in 0..50 {
+            let r = match old {
+                Some(old) => dice.vary(old, case.most),
+                None => dice.recipe(case.most),
+            };
+            let made: Vec<Made> = case.grow(&r).into_iter().filter(|c| c.amount > 0).collect();
+            if made.iter().any(|c| c.has[SPEED] > 0) {
+                return (r, made);
+            }
+        }
+        let gene = Gene { kind: 5, want: [1.0; 3], xp: 1.0, res: 1.0 };
+        let c = Made { kind: 5, amount: 1, has: [0, 0, 1], paid: [0; 3], open: 0 };
+        (Recipe { genes: vec![gene], buys: 0.5 }, vec![c])
+    };
+    let world: Vec<Vec<Made>> = (0..if life.rivals { 0 } else { 200 }).map(|_| new(&mut dice, None).1).collect();
+    let mut heroes: Vec<(Recipe, Vec<Made>)> = (0..n).map(|_| new(&mut dice, None)).collect();
+    for g in 0..=case.generations {
+        let last = g == case.generations;
+        let (mut won, mut met, mut late) = (vec![0.0; n], 0.0, 0.0);
+        for _ in 0..case.fights * if last { 3 } else { 1 } {
+            for party in dice.shuffle(n).chunks_exact(case.team) {
+                let mine: Vec<&Vec<Made>> = party.iter().map(|&i| &heroes[i].1).collect();
+                let foes: Vec<&Vec<Made>> = (0..life.foes * life.waves).map(|_| {
+                    if life.rivals { &heroes[dice.below(n)].1 } else { &world[dice.below(world.len())] }
+                }).collect();
+                let (got, slow) = arena.march(&life, &mine, &foes, &mut dice);
+                party.iter().for_each(|&i| won[i] += got);
+                met += 1.0;
+                late += slow as i64 as f64;
+            }
+        }
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by(|&a, &b| won[b].total_cmp(&won[a]));
+        if last {
+            let top: Vec<&Vec<Made>> = order[..n / 2].iter().map(|&i| &heroes[i].1).collect();
+            let each: Vec<Shape> = top.iter().map(|h| shape(case, &[h])).collect();
+            let games = met * case.team as f64;
+            let differ = [|s: &Shape| s.open, |s: &Shape| s.fixed, |s: &Shape| s.variable, |s: &Shape| s.speed, |s: &Shape| s.bought].map(|f| {
+                let mean = each.iter().map(f).sum::<f64>() / each.len() as f64;
+                (each.iter().map(|s| (f(s) - mean).powi(2)).sum::<f64>() / each.len() as f64).sqrt()
+            });
+            return Lived { all: won.iter().sum::<f64>() / games, top: order[..n / 2].iter().map(|&i| won[i]).sum::<f64>() / games * 2.0,
+                           late: late / met, share: life.share, games: arena.games, shape: shape(case, &top), differ,
+                           best: top[0].iter().map(|c| (c.kind, c.amount, c.has)).collect() };
+        }
+        let got = won.iter().sum::<f64>() / met / case.team as f64;
+        life.share = (life.share * (1.5 * (got - 0.5)).exp()).clamp(0.01, 100.0);
+        for i in 0..n / 2 {
+            let (from, to) = (order[i], order[n / 2 + i]);
+            let old = heroes[from].0.clone();
+            heroes[to] = new(&mut dice, (i % 10 != 9).then_some(&old));
+        }
+    }
+    unreachable!()
+}
+
+/// Two given sides against each other, to hold a formula against the engine.
+/// Sides are lists of heroes, heroes lists of (type, Resources, properties).
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Duel {
+    sides: [Vec<Vec<(usize, i64, [i64; 3])>>; 2],
+    games: usize,
+    #[serde(default)]
+    seed: u64,
+    #[serde(default = "far")]
+    max_ticks: i64,
+    /// How everybody fights, see `brain`: "hunter" only knows what it saw,
+    /// "hunter:sees_all=1" knows every number.
+    #[serde(default = "hunter")]
+    players: String,
+}
+
+/// (share won by the first side, share without a winner, ticks), on average.
+pub fn duel(d: &Duel) -> (f64, f64, f64) {
+    let case = Case { common: 0, special: 0, cost: [0.0; 3], open: 1.0, xp: 0, resources: 0, buy: 0.0, groups: String::new(), team: 1, most: 0,
+                      heroes: 0, fights: 0, generations: 0, seed: 0, max_ticks: d.max_ticks, players: d.players.clone() };
+    let mut arena = Arena { case: &case, table: table(), games: 0, draws: 0, ticks: 0 };
+    let sides = d.sides.each_ref().map(|side| side.iter().map(|h| h.iter().map(|&(kind, amount, has)| {
+        Made { kind, amount, has, paid: [0; 3], open: 0 }
+    }).collect::<Vec<_>>()).collect::<Vec<_>>());
+    let [a, b] = sides.each_ref().map(|side| side.iter().collect::<Vec<_>>());
+    let won: f64 = (0..d.games).map(|i| {
+        let seed = d.seed + i as u64;
+        if i % 2 == 0 { arena.play(&a, &b, seed).unwrap_or(0.5) } else { 1.0 - arena.play(&b, &a, seed).unwrap_or(0.5) }
+    }).sum();
+    let n = d.games as f64;
+    (won / n, arena.draws as f64 / n, arena.ticks as f64 / n / 10.0)
 }
 
 #[cfg(test)]

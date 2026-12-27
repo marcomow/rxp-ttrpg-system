@@ -16,6 +16,11 @@ The default rules are `agreed` (`rxp/rules.py`), in line with the rules document
 
 `python -m rxp.leveling_experiments` (3 minutes) looks for fair prices: a step costs base x coefficient x the value the property reaches (the prices in `rxp/build.py` are older and no longer apply). Heroes are made in `fast/src/workshop.rs`.
 
+`python -m rxp.survey_experiments` (20 minutes) varies 16 numbers at once, every price and every kind of adventure, and shows
+which of them matter; `python -m rxp.duel_formula` checks a formula for duels against the engine. Because a step costs the value
+it reaches, heroes split their XP in nearly the same way whatever the prices are. A price only decides how high a value gets, and
+values grow with the square root of the XP, so the ratios between them stay the same at every size of hero.
+
 `rxp/heroes.py` holds heroes who know only what they saw. `python -m rxp.steal_experiments` (10 seconds) compares the gift and stealing rules, `python -m rxp.parry_experiments` (40 seconds) weakness-only trade, stealing at speed minus level and blows that parry each other. In a trade the payer pays in full and the seller keeps all of it; a parry is only between two who strike each other, and compares effects after types.
 
 Source: the rules document, "TTRPG system rules", as of 26 December 2026. The simulator covers the base game only (level 0). Opacity and degradation are expansions (level 1) and are not in it.

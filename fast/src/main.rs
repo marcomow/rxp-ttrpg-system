@@ -20,6 +20,8 @@ fn main() {
     let answer = match std::env::args().nth(1).as_deref() {
         Some("workshop") => workshop(&text, workshop::run),
         Some("worth") => workshop(&text, workshop::worth),
+        Some("live") => workshop(&text, workshop::live),
+        Some("duel") => workshop(&text, workshop::duel),
         _ => play(&text),
     };
     match answer {
