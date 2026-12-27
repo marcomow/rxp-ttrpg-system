@@ -64,6 +64,8 @@ pub struct Being {
     pub known: Vec<u8>,
     pub lost: i64,
     pub spent: i64,
+    /// Spent on actions that recover, so without gifts and trades.
+    pub used: i64,
     /// (from where, when, how many blows may still hit) while on the road.
     left: Option<(usize, i64, i64)>,
     order: Option<(Act, i64)>,
@@ -118,7 +120,7 @@ impl<'a> Game<'a> {
         let mut rng = Rng::new(seed);
         let who: Vec<Being> = spec.entities.iter().map(|e| Being {
             side: e.side, setting: e.setting, chars: e.chars.clone(), out: false,
-            known: vec![0; n * spec.names.len()], lost: 0, spent: 0, left: None, order: None,
+            known: vec![0; n * spec.names.len()], lost: 0, spent: 0, used: 0, left: None, order: None,
             did: [0; 7], tiebreak: rng.random(),
         }).collect();
         // A place of its own on the road for everybody.
@@ -427,6 +429,7 @@ impl<'a> Game<'a> {
         let back = back.min(spent);
         self.who[e].chars[c].amount += back;
         self.who[e].lost += spent - back;
+        self.who[e].used += spent;
         self.recovery += back;
     }
 

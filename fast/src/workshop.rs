@@ -747,7 +747,7 @@ pub fn live(life: &Life) -> Lived {
 
 /// Heroes who start small and grow scene by scene from the XP they earn: 1 for
 /// every Resource lost. Prices come from `case`; its `xp` is not used. Whoever
-/// is out is dead, and a new hero, as small as everybody was at first, joins.
+/// is out is dead for good; the rest of the party goes on without them.
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Career {
@@ -769,6 +769,9 @@ pub struct Career {
     /// but prices stay whole numbers.
     #[serde(default = "one")]
     earn: usize,
+    /// XP for every Resource used in an action, recovered or not, on top.
+    #[serde(default)]
+    uses: usize,
 }
 
 /// Sums over heroes and scenes.
@@ -804,7 +807,7 @@ impl Tally {
 pub struct Lives {
     /// By kind of scene, first for heroes who pay for acting, then for those who act for free.
     kinds: Vec<[Tally; 2]>,
-    /// By how many scenes the hero has lived through before this one.
+    /// By scene, for whoever is still alive.
     ages: Vec<Tally>,
 }
 
@@ -838,7 +841,7 @@ struct Grown {
     made: Vec<Made>,
     now: Vec<i64>,
     xp: i64,
-    age: usize,
+    dead: bool,
 }
 
 impl Grown {
@@ -855,7 +858,7 @@ impl Grown {
             made[i].has[what] += 1;
         }
         let now = made.iter().map(|c| c.amount).collect();
-        Grown { genes, made, now, xp: 0, age: 0 }
+        Grown { genes, made, now, xp: 0, dead: false }
     }
     fn full(&self) -> i64 {
         self.made.iter().map(|c| c.amount).sum()
@@ -872,9 +875,13 @@ pub fn career(life: &Career) -> Lives {
     let n = case.heroes / case.team * case.team;
     let mut heroes: Vec<Grown> = (0..n).map(|_| Grown::born(life, &mut dice)).collect();
     let mut out = Lives { kinds: vec![Default::default(); life.mix.len()], ages: vec![Tally::default(); life.scenes] };
-    for _ in 0..life.scenes {
+    for now in 0..life.scenes {
         let before = heroes.clone();
-        for party in dice.shuffle(n).chunks_exact(case.team) {
+        for first in (0..n).step_by(case.team) {
+            let party: Vec<usize> = (first..first + case.team).filter(|&i| !before[i].dead).collect();
+            if party.is_empty() {
+                continue;
+            }
             let mut roll = dice.0.random() * life.mix.iter().sum::<f64>();
             let kind = (0..life.mix.len() - 1).find(|&k| { roll -= life.mix[k]; roll < 0.0 }).unwrap_or(life.mix.len() - 1);
             let (does, they) = (kind / 3, kind % 3);
@@ -883,7 +890,7 @@ pub fn career(life: &Career) -> Lives {
             let ours: i64 = party.iter().map(|&i| before[i].full()).sum();
             let size = ours as f64 * (life.size[0] + dice.0.random() * (life.size[1] - life.size[0]));
             // Of a few others, the one who has grown about as much as the party.
-            let level = party.iter().map(|&i| before[i].steps()).sum::<i64>() as f64 / case.team as f64;
+            let level = party.iter().map(|&i| before[i].steps()).sum::<i64>() as f64 / party.len() as f64;
             let foes: Vec<usize> = (0..life.foes).map(|_| {
                 (0..6).map(|_| dice.below(n)).min_by(|&a, &b| {
                     let off = |i: usize| (before[i].steps() as f64 - level).abs();
@@ -924,7 +931,7 @@ pub fn career(life: &Career) -> Lives {
             }
             if does == 2 {
                 // Somebody needs what one of the party has, up to as much as the others are worth.
-                let giver = &before[party[dice.below(case.team)]].made;
+                let giver = &before[party[dice.below(party.len())]].made;
                 let what = names.id("need");
                 let value = 1 + (size * dice.0.random()).round().max(1.0) as i64;
                 conditions.push(Condition { who: entities.len(), what, least: true, value });
@@ -950,13 +957,13 @@ pub fn career(life: &Career) -> Lives {
                 let main = hero.made.iter().max_by_key(|c| c.paid.iter().sum::<i64>()).unwrap();
                 let (is_free, being) = (free(main), &game.who[k]);
                 let mut one = Tally { n: 1.0, done: done as i64 as f64, free: is_free as i64 as f64, main: main.has.map(|x| x as f64), ..Default::default() };
-                let age = hero.age;
                 if being.out {
                     one.died = 1.0;
-                    *hero = Grown::born(life, &mut dice);
+                    hero.dead = true;
                 } else {
-                    one.xp = being.lost as f64;
-                    hero.xp += being.lost * life.earn as i64;
+                    let earned = being.lost * life.earn as i64 + being.used * life.uses as i64;
+                    one.xp = earned as f64;
+                    hero.xp += earned;
                     loop {
                         let (i, what) = case.wish(&hero.made, &hero.genes);
                         let cost = case.step(&hero.made[i], what);
@@ -974,10 +981,9 @@ pub fn career(life: &Career) -> Lives {
                         let left = being.chars[j].amount.min(c.amount);
                         hero.now[j] = (left + (life.refill * (c.amount - left) as f64).round() as i64).max(1);
                     }
-                    hero.age += 1;
                 }
                 out.kinds[kind][is_free as usize].add(&one);
-                out.ages[age].add(&one);
+                out.ages[now].add(&one);
             }
         }
     }

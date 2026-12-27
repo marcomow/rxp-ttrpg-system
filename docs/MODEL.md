@@ -22,7 +22,7 @@ it reaches, heroes split their XP in nearly the same way whatever the prices are
 values grow with the square root of the XP, so the ratios between them stay the same at every size of hero.
 
 `python -m rxp.growth_experiments` (a minute) lets heroes live through 30 scenes, in even mixes of all 15 kinds, and grow from the XP they earn, to find the
-prices that give about one improvement per scene.
+prices that give about one improvement per scene; `python -m rxp.used_experiments` does the same for other ways to earn XP.
 
 `rxp/heroes.py` holds heroes who know only what they saw. `python -m rxp.steal_experiments` (10 seconds) compares the gift and stealing rules, `python -m rxp.parry_experiments` (40 seconds) weakness-only trade, stealing at speed minus level and blows that parry each other. In a trade the payer pays in full and the seller keeps all of it; a parry is only between two who strike each other, and compares effects after types.
 
