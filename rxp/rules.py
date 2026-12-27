@@ -104,6 +104,12 @@ class Rules:
     # Resources of a type the receiver lacks open a characteristic with nothing
     # else on it. False: it copies level and speed from where they came from.
     opens_empty: bool = False
+    # AGREED 27 December 2026, 21:56 UTC. "effort": giving mirrors taking. You
+    # spend effort, and effort times type (against what is given) is how much
+    # goes over; the effort recovers and teaches like any other. A trade is two
+    # such gives, one for one here, that land together. "none": before that,
+    # what is given moves by itself and costs nothing.
+    giving: str = "none"
     # How long stealing takes. "double" (agreed): twice as long as harm. "level":
     # speed + the level of what is stolen from. "level_slows": as long as harm
     # plus one unit per level. "same": as long as harm. "minus": speed minus
@@ -184,7 +190,7 @@ PROPOSED = Rules(key_mode="key", gift_below_price=True, cap_full=True, spill=Tru
 # Agreed on 26 December 2026 and partly replaced a day later; the campaign
 # generator and the experiments of that day were made with it.
 FIRST_CLOCK = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
-# The rules document as of 27 December 2026. Scenarios go through rates() first.
+# The rules document on the afternoon of 27 December 2026. Scenarios go through rates() first.
 # What moves keeps its type; in a trade a wrong type buys half, everything else
 # 1:1. Stealing takes twice as long as harm.
 AGREED = AS_WRITTEN.with_(
@@ -192,8 +198,11 @@ AGREED = AS_WRITTEN.with_(
     initiative="total", finite_sources=True, must_perceive=True, leaving="one",
     exchange_table="weak", opens_empty=True, gift_types="keeps",
     table=type_table())
+# As of 27 December 2026, 21:56 UTC: take, give, destroy, reveal. In the code they
+# keep their older names steal, gift, harm and perceive.
+EFFORT = AGREED.with_(giving="effort")
 # Until the afternoon of that day a gift turned into the type it landed in and a
 # wrong type lost half. The trials of the rare type were made with it.
 GIFTS_CONVERT = AGREED.with_(gift_types="table")
-PRESETS = {"agreed": AGREED, "first_clock": FIRST_CLOCK, "as_written": AS_WRITTEN,
+PRESETS = {"effort": EFFORT, "agreed": AGREED, "first_clock": FIRST_CLOCK, "as_written": AS_WRITTEN,
            "proposed": PROPOSED}

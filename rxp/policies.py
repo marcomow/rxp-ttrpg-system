@@ -214,8 +214,38 @@ def rest(game, e):
     return {"do": "travel", "to": steps[0]} if steps else None
 
 
+def haul(game, e, x, n, to, into):
+    """The best way for `e` to give up to `n` of `x`, with "effort": one tick's
+    effort, or enough for one to arrive, and never everything it has."""
+    best = None
+    for c in usable(e):
+        m, one = game.rules.mult(c.type, x.type), game.effort(c, x.type, 1)
+        for put in range(min(game.effort(c, x.type, n), max(c.speed, one)), 0, -1):
+            moves = min(n, game.rules.round(put * m))
+            fits = put + moves <= x.amount if c is x else put <= c.amount and moves <= x.amount
+            if moves >= 1 and fits and e.total - put - moves >= 1:
+                if best is None or (m, c.amount) > best[0]:
+                    best = (m, c.amount), {"do": "gift", "with": c.name, "from": x.name, "to": to.name,
+                                           "into": into, "put": put, "much": moves}
+                break
+    return best and best[1]
+
+
 def source(game, e):
     """A bed, a spring: gives to whoever is there and needs its type most."""
+    if game.rules.giving == "effort":
+        best, choice = 0, WAIT
+        for o in game.here(e):
+            if o.side == "source" or o.side == e.side:
+                continue
+            for c in e.chars.values():
+                for x in o.chars.values():
+                    gap = x.full - x.amount
+                    if x.type == c.type and gap > 0 and gap / x.full > best:
+                        act = haul(game, e, c, gap, o, x.name)
+                        if act:
+                            best, choice = gap / x.full, act
+        return choice
     best, choice = 0, WAIT
     for o in game.here(e):
         if o.side == "source" or o.side == e.side:
@@ -454,6 +484,9 @@ def cures(goal, item, who, into):
     """Positive, once a goal is met: spends its own `item` on somebody."""
     def policy(game, e):
         c, g, t = e.chars[item], game.world.goals[goal], game.world.entities[who]
+        if game.rules.giving == "effort":
+            ready = g.met_at is not None and t.setting == e.setting
+            return ready and haul(game, e, c, c.amount, t, into) or WAIT
         put = min(c.amount, c.speed)
         if g.met_at is None or put < 1 or t.setting != e.setting:
             return WAIT

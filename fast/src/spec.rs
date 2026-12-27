@@ -46,6 +46,8 @@ pub struct Job {
     #[serde(default)]
     gifts_convert: bool,
     #[serde(default)]
+    effort: bool,
+    #[serde(default)]
     pub seed: u64,
     pub games: u64,
 }
@@ -200,6 +202,8 @@ pub struct Brain {
     pub greed: f64,
     /// How often it takes any of its options instead of the best (Rust only).
     pub slips: f64,
+    /// How much a Resource counts that a friend gets in a fight (Rust only).
+    pub helps: f64,
 }
 
 #[derive(Clone)]
@@ -229,6 +233,10 @@ pub struct Spec {
     pub kinds: Vec<String>,
     pub table: Vec<f64>,
     pub gifts_convert: bool,
+    /// Since 27 December 2026, 21:56 UTC: giving and trading take effort too.
+    pub effort: bool,
+    /// How many times as long taking lasts.
+    pub take_time: f64,
     pub settings: Vec<Setting>,
     pub entities: Vec<Entity>,
     pub goals: Vec<Goal>,
@@ -246,7 +254,7 @@ fn find<'a>(what: &str, name: &str, mut all: impl Iterator<Item = &'a str>) -> R
 pub fn brain(name: &str) -> Result<Brain, String> {
     let (kind, rest) = name.split_once(':').unwrap_or((name, ""));
     let mut b = Brain { steals: true, leaves: kind == "hero", follows: kind == "hunter", trades: true,
-                        rests: true, harms: true, sees_all: false, greed: 1.0, slips: 0.0 };
+                        rests: true, harms: true, sees_all: false, greed: 1.0, slips: 0.0, helps: 0.0 };
     for item in rest.split(',').filter(|s| !s.is_empty()) {
         let (k, v) = item.split_once('=').unwrap_or((item, ""));
         let v: f64 = if v.is_empty() { 0.0 } else { v.parse().map_err(|_| format!("bad switch {item:?}"))? };
@@ -261,6 +269,7 @@ pub fn brain(name: &str) -> Result<Brain, String> {
             "sees_all" => b.sees_all = on,
             "greed" => b.greed = v,
             "slips" => b.slips = v,
+            "helps" => b.helps = v,
             _ => return Err(format!("unknown switch {k:?}")),
         }
     }
@@ -361,6 +370,6 @@ impl Job {
             goals.push(Goal { name: g.name.clone(), conditions, any_of: g.any_of.unwrap_or(needs.len()), needs });
         }
         let end = s.end.as_ref().map(|n| goal(n)).transpose()?;
-        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
+        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, effort: self.effort, take_time: 2.0, settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
     }
 }

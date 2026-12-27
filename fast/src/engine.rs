@@ -44,9 +44,13 @@ pub struct Act {
     pub aim: Name,
     pub put: i64,
     pub whole: bool,
+    /// Giving and trading by effort: `with` makes the effort, this is what goes
+    /// over, and in a trade how much of it is offered.
+    pub from: Name,
+    pub much: i64,
 }
 
-pub const WAIT: Act = Act { what: Do::Wait, with: 0, to: 0, aim: 0, put: 0, whole: false };
+pub const WAIT: Act = Act { what: Do::Wait, with: 0, to: 0, aim: 0, put: 0, whole: false, from: 0, much: 0 };
 
 #[derive(Clone, Copy)]
 pub struct Pending {
@@ -68,6 +72,8 @@ pub struct Being {
     pub used: i64,
     /// The part of `used`, and of `lost`, that went into perceiving.
     pub looked: [i64; 2],
+    /// The part of `lost` that others destroyed.
+    pub hit: i64,
     looking: bool,
     /// (from where, when, how many blows may still hit) while on the road.
     left: Option<(usize, i64, i64)>,
@@ -104,6 +110,8 @@ pub struct Game<'a> {
     recovery: i64,
     interaction: i64,
     burned: i64,
+    /// The other side of a trade recovers too: (who, characteristic, effort).
+    partners: Vec<(usize, usize, i64)>,
 }
 
 pub fn round(x: f64) -> i64 {
@@ -123,7 +131,7 @@ impl<'a> Game<'a> {
         let mut rng = Rng::new(seed);
         let who: Vec<Being> = spec.entities.iter().map(|e| Being {
             side: e.side, setting: e.setting, chars: e.chars.clone(), out: false,
-            known: vec![0; n * spec.names.len()], lost: 0, spent: 0, used: 0, looked: [0; 2], looking: false, left: None, order: None,
+            known: vec![0; n * spec.names.len()], lost: 0, spent: 0, used: 0, looked: [0; 2], hit: 0, looking: false, left: None, order: None,
             did: [0; 7], tiebreak: rng.random(),
         }).collect();
         // A place of its own on the road for everybody.
@@ -134,7 +142,7 @@ impl<'a> Game<'a> {
         let mut g = Game {
             spec, names: spec.names.clone(), settings, who, pending: vec![None; n],
             minds: (0..n).map(|_| Mind::default()).collect(),
-            met: vec![None; spec.goals.len()], tick: 0, rng, recovery: 0, interaction: 0, burned: 0,
+            met: vec![None; spec.goals.len()], tick: 0, rng, recovery: 0, interaction: 0, burned: 0, partners: vec![],
         };
         for i in 0..n {
             if g.acts(i) {
@@ -203,7 +211,27 @@ impl<'a> Game<'a> {
     }
     /// Micro ticks until `put` lands. Stealing takes twice as long.
     pub fn duration(&self, c: &Char, put: i64, steals: bool) -> i64 {
-        ceil_div(put, c.speed) * if steals { 2 } else { 1 } * c.per
+        let units = ceil_div(put, c.speed);
+        if steals { (units as f64 * self.spec.take_time - 1e-9).ceil() as i64 * c.per } else { units * c.per }
+    }
+    /// The effort it takes to move `n` of `kind`.
+    pub fn effort(&self, c: &Char, kind: usize, n: i64) -> i64 {
+        (n as f64 / self.mult(c.kind, kind) - 1e-9).ceil() as i64
+    }
+    /// Which characteristic of `e` moves `n` out of `from` best, and with what effort.
+    pub fn carrier(&self, e: usize, from: usize, n: i64) -> Option<(usize, i64)> {
+        let me = &self.who[e];
+        let it = &me.chars[from];
+        let mut best: Option<(f64, i64, usize, i64)> = None;
+        for (i, c) in me.chars.iter().enumerate().filter(|(_, c)| c.speed > 0) {
+            let put = self.effort(c, it.kind, n);
+            let left = if i == from { c.amount - n } else { c.amount };
+            let m = self.mult(c.kind, it.kind);
+            if it.amount >= n && put <= left && best.is_none_or(|b| (m, c.amount) > (b.0, b.1)) {
+                best = Some((m, c.amount, i, put));
+            }
+        }
+        best.map(|b| (b.2, b.3))
     }
 
     /// Free perception on entering a place, both ways.
@@ -243,7 +271,13 @@ impl<'a> Game<'a> {
                 assert!(act.what == Do::Gift || t.at(act.aim).is_some(), "{}: nothing like that there", name(self, e));
                 assert!(act.what != Do::Exchange || self.spec.entities[act.to].accepts.contains(&act.aim), "not for trade");
                 assert!(!act.whole || act.what == Do::Gift && act.put == c.amount, "only a whole gift");
-                self.duration(c, if act.whole { 1 } else { act.put }, act.what == Do::Steal)
+                let mut far = self.duration(c, if act.whole { 1 } else { act.put }, act.what == Do::Steal);
+                if self.spec.effort && act.what == Do::Exchange {
+                    // Two gives that land together, once the slower one is ready.
+                    let (i, put) = self.carrier(act.to, t.at(act.aim).unwrap(), act.much).expect("they can't hand it over");
+                    far = far.max(self.duration(&t.chars[i], put, false));
+                }
+                far
             }
         };
         self.pending[e] = Some(Pending { act, due: self.tick + far, start: self.tick });
@@ -311,6 +345,8 @@ impl<'a> Game<'a> {
                 let x = self.who[t].at(act.aim)?;
                 self.perceive(e, c, t, x, put)
             }
+            Do::Gift if self.spec.effort && !act.whole => self.give(e, c, t, act, put),
+            Do::Exchange if self.spec.effort => self.trade_gives(e, c, t, act, put),
             Do::Gift => self.gift(e, c, t, act, put),
             Do::Exchange => self.exchange(e, c, t, act.aim, put),
             Do::Wait | Do::Travel => None,
@@ -346,6 +382,7 @@ impl<'a> Game<'a> {
         } else {
             self.learn(e, t, name, TYPE);
             self.who[t].lost += hit;
+            self.who[t].hit += hit;
             self.burned -= hit;
         }
         Some((c, put, Some(m)))
@@ -359,6 +396,56 @@ impl<'a> Game<'a> {
         let (name, level) = (self.who[t].chars[x].name, self.who[t].chars[x].level);
         self.learn(e, t, name, if put as f64 * m >= level as f64 { TYPE | ALL } else { TYPE });
         Some((c, put, Some(1.0)))
+    }
+
+    /// Giving mirrors taking: effort times type is how much goes over.
+    fn give(&mut self, e: usize, c: usize, t: usize, act: Act, put: i64) -> Landed {
+        let f = self.who[e].at(act.from)?;
+        if self.who[e].chars[f].amount <= 0 {
+            return None;
+        }
+        let kind = self.who[e].chars[f].kind;
+        let m = self.mult(self.who[e].chars[c].kind, kind);
+        self.spend(e, c, put);
+        self.burned -= put;
+        let n = self.who[e].chars[f].amount.min(round(put as f64 * m));
+        self.hand(e, f, t, act.aim, n);
+        Some((c, put, Some(m)))
+    }
+
+    /// `n` of a characteristic change hands and keep their type.
+    fn hand(&mut self, e: usize, f: usize, t: usize, into: Name, n: i64) {
+        let (name, kind) = (self.who[e].chars[f].name, self.who[e].chars[f].kind);
+        self.who[e].chars[f].amount -= n;
+        match self.who[t].at(into).filter(|&x| self.who[t].chars[x].kind == kind) {
+            Some(x) => self.who[t].chars[x].amount += n,
+            None => self.receive(t, name, kind, n),
+        }
+    }
+
+    /// A trade: both give, one for one, each with an effort of its own.
+    fn trade_gives(&mut self, e: usize, c: usize, t: usize, act: Act, put: i64) -> Landed {
+        let (f, x) = (self.who[e].at(act.from)?, self.who[t].at(act.aim)?);
+        let (mine, theirs) = (&self.who[e].chars[f], &self.who[t].chars[x]);
+        let m = self.mult(self.who[e].chars[c].kind, mine.kind);
+        let have = mine.amount - if f == c { put } else { 0 };
+        let mut n = act.much.min(have).min(round(put as f64 * m)).min(theirs.amount);
+        let (i, back) = loop {
+            if n < 1 {
+                return None;
+            }
+            match self.carrier(t, x, n) {
+                Some(found) => break found,
+                None => n -= 1,
+            }
+        };
+        self.spend(e, c, put);
+        self.spend(t, i, back);
+        self.burned -= put + back;
+        self.hand(e, f, t, act.from, n);
+        self.hand(t, x, e, act.aim, n);
+        self.partners.push((t, i, back));
+        Some((c, put, Some(m)))
     }
 
     fn gift(&mut self, e: usize, c: usize, t: usize, act: Act, put: i64) -> Landed {
@@ -518,6 +605,16 @@ impl<'a> Game<'a> {
         }
     }
 
+    /// One action on its own, landing and recovery included.
+    #[cfg(test)]
+    pub fn once(&mut self, e: usize, act: Act) {
+        self.declare(e, act);
+        let p = self.pending[e].take().unwrap();
+        if let Some((c, spent, Some(_))) = self.land(e, p) {
+            self.recover(e, c, spent);
+        }
+    }
+
     pub fn run(&mut self) -> Outcome {
         self.goals();
         let mut end = self.over();
@@ -542,6 +639,7 @@ impl<'a> Game<'a> {
                 let p = self.pending[e].unwrap();
                 if let Some((c, spent, Some(_))) = self.land(e, p) {
                     landed.push((e, c, spent));
+                    landed.append(&mut self.partners);
                 }
             }
             for e in due {

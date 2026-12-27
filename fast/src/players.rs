@@ -77,10 +77,15 @@ impl Game<'_> {
             Policy::Source => self.source(e),
             Policy::Brain(b) => self.think(e, b),
             &Policy::HandsOver { goal, item } => self.hands_over(e, goal, item),
+            &Policy::Cures { goal, item, who, into } if self.spec.effort => {
+                let ready = self.met[goal].is_some() && self.who[who].setting == self.who[e].setting;
+                let f = self.who[e].at(item).filter(|_| ready);
+                f.and_then(|f| self.haul(e, f, self.who[e].chars[f].amount, who, into)).unwrap_or(WAIT)
+            }
             &Policy::Cures { goal, item, who, into } => match self.who[e].get(item) {
                 Some(c) if self.met[goal].is_some() && c.amount.min(c.speed) > 0
                     && self.who[who].setting == self.who[e].setting =>
-                    Act { what: Do::Gift, with: item, to: who, aim: into, put: c.amount.min(c.speed), whole: false },
+                    Act { what: Do::Gift, with: item, to: who, aim: into, put: c.amount.min(c.speed), whole: false, ..WAIT },
                 _ => WAIT,
             },
         }
@@ -90,6 +95,25 @@ impl Game<'_> {
     fn source(&self, e: usize) -> Act {
         let (mut best, mut choice) = (0.0, WAIT);
         let me = &self.who[e];
+        if self.spec.effort {
+            for o in self.here(e) {
+                if self.who[o].side == self.spec.source || self.who[o].side == me.side {
+                    continue;
+                }
+                for f in 0..me.chars.len() {
+                    for x in self.who[o].chars.iter().filter(|x| x.kind == me.chars[f].kind && x.amount < x.full) {
+                        let gap = x.full - x.amount;
+                        if gap as f64 / x.full as f64 > best {
+                            if let Some(act) = self.haul(e, f, gap, o, x.name) {
+                                best = gap as f64 / x.full as f64;
+                                choice = act;
+                            }
+                        }
+                    }
+                }
+            }
+            return choice;
+        }
         for o in self.here(e) {
             if self.who[o].side == self.spec.source || self.who[o].side == me.side {
                 continue;
@@ -103,12 +127,36 @@ impl Game<'_> {
                     let gap = x.full - x.amount;
                     if gap > 0 && self.gift_mult(c.kind, x.kind) >= 1.0 && gap as f64 / x.full as f64 > best {
                         best = gap as f64 / x.full as f64;
-                        choice = Act { what: Do::Gift, with: c.name, to: o, aim: x.name, put: spare.min(gap), whole: false };
+                        choice = Act { what: Do::Gift, with: c.name, to: o, aim: x.name, put: spare.min(gap), whole: false, ..WAIT };
                     }
                 }
             }
         }
         choice
+    }
+
+    /// The best way for `e` to give up to `n` of characteristic `f`: one tick's
+    /// effort, or enough for one to arrive, and never everything it has.
+    fn haul(&self, e: usize, f: usize, n: i64, to: usize, aim: Name) -> Option<Act> {
+        let me = &self.who[e];
+        let from = &me.chars[f];
+        let mut best: Option<(f64, i64, Act)> = None;
+        for (i, c) in me.chars.iter().enumerate().filter(|(_, c)| c.amount > 0 && c.speed > 0) {
+            let m = self.mult(c.kind, from.kind);
+            let mut put = self.effort(c, from.kind, n).min(c.speed.max(self.effort(c, from.kind, 1)));
+            while put > 0 {
+                let moves = round(put as f64 * m).min(n);
+                let fits = if i == f { put + moves <= from.amount } else { put <= c.amount && moves <= from.amount };
+                if moves >= 1 && fits && me.total() - put - moves >= 1 {
+                    if best.as_ref().is_none_or(|b| (m, c.amount) > (b.0, b.1)) {
+                        best = Some((m, c.amount, Act { what: Do::Gift, with: c.name, to, aim, put, whole: false, from: from.name, much: moves }));
+                    }
+                    break;
+                }
+                put -= 1;
+            }
+        }
+        best.map(|b| b.2)
     }
 
     fn hands_over(&self, e: usize, goal: usize, item: Name) -> Act {
@@ -117,7 +165,7 @@ impl Game<'_> {
             .min_by_key(|&o| (self.who[o].total(), &self.spec.entities[o].name));
         match weakest {
             Some(to) if self.met[goal].is_some() =>
-                Act { what: Do::Gift, with: item, to, aim: item, put: c.amount, whole: true },
+                Act { what: Do::Gift, with: item, to, aim: item, put: c.amount, whole: true, ..WAIT },
             _ => WAIT,
         }
     }
@@ -176,7 +224,7 @@ impl Game<'_> {
                 let top = self.safe(e, c);
                 for x in self.who[t].chars.iter().filter(|x| x.amount > 0 && only.is_none_or(|n| x.name == n)) {
                     let amount = them.iter().find(|g| g.name == x.name).unwrap().amount;
-                    let act = |what, put| Act { what, with: c.name, to: t, aim: x.name, put, whole: false };
+                    let act = |what, put| Act { what, with: c.name, to: t, aim: x.name, put, whole: false, ..WAIT };
                     if !self.knows(e, t, x.name, TYPE) {
                         // Three of five types are weak to any given one: 1.4 on average.
                         let put = top.min(c.speed);
@@ -221,6 +269,26 @@ impl Game<'_> {
             }
         }
         best
+    }
+
+    /// Giving to a friend in a fight, on the same yardstick.
+    fn help(&self, e: usize, counts: f64, found: &mut Option<Choice>) {
+        let me = &self.who[e];
+        let mine = me.total().max(1) as f64;
+        for o in self.here(e).filter(|&o| self.who[o].side == me.side) {
+            let theirs = self.who[o].total().max(1) as f64;
+            for f in (0..me.chars.len()).filter(|&f| me.chars[f].amount > 0) {
+                for n in [me.chars[f].amount / 4, me.chars[f].amount / 2].into_iter().filter(|&n| n > 0) {
+                    let Some(act) = self.haul(e, f, n, o, me.chars[f].name) else { continue };
+                    let c = me.get(act.with).unwrap();
+                    let d = self.duration(c, act.put, false) as f64 / TICK as f64;
+                    let value = act.much as f64 * (counts / theirs - 1.0 / mine) - (act.put as f64 - back(c, act.put)) / mine;
+                    if found.as_ref().is_none_or(|b| value / d > b.score) {
+                        *found = Some(Choice { score: value / d, act, rate: found.as_ref().map_or(0.0, |b| b.rate) });
+                    }
+                }
+            }
+        }
     }
 
     /// Any of the options, for whoever isn't thinking it through.
@@ -292,7 +360,10 @@ impl Game<'_> {
             return act.unwrap_or(WAIT);
         }
         if !near.is_empty() {
-            let found = self.best(e, &near, b, None, None);
+            let mut found = self.best(e, &near, b, None, None);
+            if b.helps > 0.0 {
+                self.help(e, b.helps, &mut found);
+            }
             if let Some(o) = &found {
                 if b.leaves && !self.settings[place].links.is_empty() && !self.minds[e].left && self.losing(e, &near, o.rate) {
                     self.minds[e].left = true;
@@ -386,6 +457,15 @@ impl Game<'_> {
                 }
                 continue;
             }
+            if self.spec.effort {
+                let mut mine: Vec<usize> = (0..self.who[e].chars.len())
+                    .filter(|&i| self.who[e].chars[i].kind == x.kind && self.who[e].chars[i].amount > 0).collect();
+                mine.sort_by_key(|&i| -self.who[e].chars[i].amount);
+                if let Some(act) = mine.iter().find_map(|&f| self.haul(e, f, c.value - x.amount, t, c.what)) {
+                    return act;
+                }
+                continue;
+            }
             // Enough at once for at least one to arrive.
             let worth = |c: &Char| self.gift_mult(c.kind, x.kind);
             let Some(mine) = first_max(self.usable(e).filter(|c| worth(c) > 0.0 && self.safe(e, c) >= unit(worth(c))),
@@ -401,9 +481,9 @@ impl Game<'_> {
                 // Enough to make a difference, but any amount: the rest is wasted.
                 let (what, top) = (mine.name, self.safe(e, mine).min(least.max(3 * mine.speed)));
                 let put = least + self.rng.die(top - least + 1) - 1;
-                return Act { what: Do::Gift, with: what, to: t, aim: c.what, put, whole: false };
+                return Act { what: Do::Gift, with: what, to: t, aim: c.what, put, whole: false, ..WAIT };
             }
-            return Act { what: Do::Gift, with: mine.name, to: t, aim: c.what, put: least.max(put - put % least), whole: false };
+            return Act { what: Do::Gift, with: mine.name, to: t, aim: c.what, put: least.max(put - put % least), whole: false, ..WAIT };
         }
         WAIT
     }
@@ -417,6 +497,19 @@ impl Game<'_> {
                 if x.amount < 1 || !self.who[e].chars.iter().any(|c| c.kind == x.kind && c.speed > 0) {
                     continue;
                 }
+                if self.spec.effort {
+                    for (f, c) in self.who[e].chars.iter().enumerate().filter(|(_, c)| c.kind != x.kind && c.amount > 0) {
+                        let worth = self.mult(x.kind, against) / self.mult(c.kind, against);
+                        if worth > 1.0 && out.as_ref().is_none_or(|o| worth > o.0) {
+                            if let Some(act) = self.haul(e, f, x.amount, w, want) {
+                                if self.carrier(w, self.who[w].at(want).unwrap(), act.much).is_some() {
+                                    out = Some((worth, Act { what: Do::Exchange, ..act }));
+                                }
+                            }
+                        }
+                    }
+                    continue;
+                }
                 for c in self.usable(e) {
                     let put = c.speed.min(self.safe(e, c));
                     let price = self.price(c.kind, x.kind);
@@ -425,7 +518,7 @@ impl Game<'_> {
                     }
                     let worth = price * self.mult(x.kind, against) / self.mult(c.kind, against);
                     if worth > 1.0 && out.as_ref().is_none_or(|o| worth > o.0) {
-                        out = Some((worth, Act { what: Do::Exchange, with: c.name, to: w, aim: want, put, whole: false }));
+                        out = Some((worth, Act { what: Do::Exchange, with: c.name, to: w, aim: want, put, whole: false, ..WAIT }));
                     }
                 }
             }

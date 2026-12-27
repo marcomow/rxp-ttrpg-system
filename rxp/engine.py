@@ -39,6 +39,7 @@ class Game:
         self.rate = rules.clock == "rate"
         self.orders = {}  # what everybody last decided, for fast forward
         self.log = [] if log else None
+        self._partners = []  # the other side of a trade recovers too
         self.created = {"recovery": 0, "refill": 0, "interaction": 0, "burned": 0}
         self.policies = {}
         for e in self.world.entities.values():
@@ -156,7 +157,28 @@ class Game:
         lasts = self.duration(e, c, put, stolen)
         if lasts is None:
             raise IllegalAction(f"{c.name} is too slow to steal {act['pool']}")
+        if do == "exchange" and self.rules.giving == "effort":
+            # Two gives that land together, once the slower one is ready.
+            found = self.carrier(t, t.chars[act["want"]], act["much"])
+            if found is None:
+                raise IllegalAction(f"{t.name} can't hand that over")
+            lasts = max(lasts, self.duration(t, *found))
         self.pending[e.name] = Pending(e, act, self.tick + lasts, self.tick)
+
+    def effort(self, c, kind, n):
+        """What it takes `c` to move `n` of `kind`."""
+        return math.ceil(n / self.rules.mult(c.type, kind) - 1e-9)
+
+    def carrier(self, e, x, n):
+        """(characteristic, effort) with which `e` moves `n` out of `x` best."""
+        best = None
+        for c in e.chars.values():
+            if c.speed < 1:
+                continue
+            put, m = self.effort(c, x.type, n), self.rules.mult(c.type, x.type)
+            if x.amount >= n and put <= c.amount - (n if c is x else 0) and (best is None or (m, c.amount) > best[0]):
+                best = (m, c.amount), c, put
+        return best and best[1:]
 
     def _set_off(self, e):
         """On the road nobody new can reach `e`: a place of its own."""
@@ -209,6 +231,8 @@ class Game:
             act = {**act, "pool": x.name}
             if (t.name, x.name, "type") not in e.known:
                 return self._perceive(e, c, t, put, act)
+        if self.rules.giving == "effort" and act["do"] in ("gift", "exchange") and not act.get("whole"):
+            return self._give(e, c, t, put, act) if act["do"] == "gift" else self._two_gives(e, c, t, put, act)
         return getattr(self, "_" + act["do"])(e, c, t, put, act)
 
     def _spend(self, e, c, n):
@@ -298,6 +322,52 @@ class Game:
         t.hit_by = e.name
         self.created["burned"] -= put
         self.note(f"{e.name} spends {put} {c.name} and steals {hit} {x.name} from {t.name}")
+        return c, put, m
+
+    def _give(self, e, c, t, put, act):
+        """Giving mirrors taking: effort times type is how much goes over."""
+        x = e.chars.get(act["from"])
+        if x is None or x.amount <= 0:
+            return None
+        m = self.rules.mult(c.type, x.type)
+        self._spend(e, c, put)
+        self.created["burned"] -= put
+        n = min(x.amount, self.rules.round(put * m))
+        self._hand(e, x, t, act.get("into"), n)
+        self.note(f"{e.name} spends {put} {c.name} to give {t.name} {n} {x.name}")
+        return c, put, m
+
+    def _hand(self, e, x, t, into, n):
+        """`n` of a characteristic change hands and keep their type."""
+        x.amount -= n
+        to = t.chars.get(into)
+        if to is not None and to.type == x.type:
+            to.amount += n
+            t.gained += n
+        else:
+            self._receive(t, x, n)
+
+    def _two_gives(self, e, c, t, put, act):
+        """A trade: both give, one for one, each with an effort of its own."""
+        mine, theirs = e.chars.get(act["from"]), t.chars[act["want"]]
+        if mine is None:
+            return None
+        m = self.rules.mult(c.type, mine.type)
+        n = min(act["much"], mine.amount - (put if mine is c else 0), self.rules.round(put * m), theirs.amount)
+        found = None
+        while n > 0 and found is None:
+            found = self.carrier(t, theirs, n)
+            n -= found is None
+        if found is None:
+            return None
+        o, back = found
+        self._spend(e, c, put)
+        self._spend(t, o, back)
+        self.created["burned"] -= put + back
+        self._hand(e, mine, t, mine.name, n)
+        self._hand(t, theirs, e, theirs.name, n)
+        self._partners.append((t, o, back, 1.0, False))
+        self.note(f"{e.name} and {t.name} trade {n} {mine.name} for {n} {theirs.name}, with {put} and {back} effort")
         return c, put, m
 
     def _gift(self, e, c, t, put, act):
@@ -628,12 +698,14 @@ class Game:
                 res = self._land(p)
                 if res:
                     # Trades, and gifts inside the party, earn no XP.
-                    inside = p.act["do"] == "exchange" or (
+                    inside = self.rules.giving == "none" and (p.act["do"] == "exchange" or (
                         p.act["do"] == "gift" and
-                        (self.rules.gift_rule in ("net", "moved") or self.world.entities[p.act["to"]].side == p.actor.side))
+                        (self.rules.gift_rule in ("net", "moved") or self.world.entities[p.act["to"]].side == p.actor.side)))
                     if by_clock and res[2] is not None:
                         self._owe(res[0], res[1], p.start)
                     landed.append((p.actor, *res, inside))
+                    landed += self._partners
+                    self._partners = []
             for k in [k for k, p in self.pending.items() if p.due == self.tick]:
                 del self.pending[k]
             if self.rules.out_check == "before":

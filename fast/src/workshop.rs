@@ -249,7 +249,7 @@ impl Arena<'_> {
             let other = Entity { name: "other".into(), side: negative, setting: 0, chars: theirs, accepts: vec![], scale: None, on: None,
                                  policy: if locks { Policy::Passive } else { brain() } };
             let end = locks.then_some(0);
-            let spec = Spec { names: names.clone(), kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false,
+            let spec = Spec { names: names.clone(), kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false, effort: true, take_time: 2.0,
                               settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }],
                               entities: vec![hero, other], goals, end, max_ticks: self.case.max_ticks, party, source, negative };
             let mut game = Game::new(&spec, seed + n as u64);
@@ -280,7 +280,7 @@ impl Arena<'_> {
                                        chars, accepts: vec![], scale: None, on: None });
             }
         }
-        let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false,
+        let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false, effort: true, take_time: 2.0,
                           settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }],
                           entities, goals: vec![], end: None, max_ticks: self.case.max_ticks, party, source, negative };
         let out = Game::new(&spec, seed).run();
@@ -663,7 +663,7 @@ impl Arena<'_> {
                 entities.push(Entity { name: String::new(), side: them, setting: 0, chars, accepts: vec![], scale: None, on: None,
                                        policy: if still { Policy::Passive } else { fights.clone() } });
             }
-            let spec = Spec { names: names.clone(), kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false,
+            let spec = Spec { names: names.clone(), kinds: KINDS.map(String::from).to_vec(), table: self.table.clone(), gifts_convert: false, effort: true, take_time: 2.0,
                               settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }], entities,
                               goals: if still { vec![Goal { name: "open".into(), needs: vec![], any_of: 0, conditions }] } else { vec![] },
                               end: still.then_some(0), max_ticks: self.case.max_ticks, party: us, source, negative: them };
@@ -778,7 +778,15 @@ pub struct Career {
     /// Perceiving gives no XP at all.
     #[serde(default)]
     blind: bool,
+    /// Share of what is left after a scene that heroes waste on purpose, in safety,
+    /// only to learn from it.
+    #[serde(default)]
+    practice: f64,
+    /// How many times as long taking lasts.
+    #[serde(default = "twice")]
+    take_time: f64,
 }
+fn twice() -> f64 { 2.0 }
 
 /// Sums over heroes and scenes.
 #[derive(Serialize, Default, Clone)]
@@ -794,6 +802,9 @@ pub struct Tally {
     /// Heroes whose recovery covers a full action.
     free: f64,
     main: [f64; 3],
+    /// The part of `xp` from what others destroyed, and from practising.
+    hit: f64,
+    drill: f64,
 }
 
 impl Tally {
@@ -805,6 +816,8 @@ impl Tally {
         self.done += o.done;
         self.died += o.died;
         self.free += o.free;
+        self.hit += o.hit;
+        self.drill += o.drill;
         (0..3).for_each(|i| self.main[i] += o.main[i]);
     }
 }
@@ -952,7 +965,7 @@ pub fn career(life: &Career) -> Lives {
             let end = (!goals.is_empty()).then_some(0);
             // There is a way out, for whoever sees that a fight is lost, but not back in.
             let settings = vec![Setting { name: "here".into(), links: vec![(1, 10)], scale: 10 }, Setting { name: "away".into(), links: vec![], scale: 10 }];
-            let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table.clone(), gifts_convert: false, settings, entities, goals, end,
+            let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table.clone(), gifts_convert: false, effort: true, take_time: life.take_time, settings, entities, goals, end,
                               max_ticks: case.max_ticks, party: us, source, negative: them };
             let mut game = Game::new(&spec, dice.below(1 << 30) as u64);
             let won = game.run().winner.as_deref() == Some("party");
@@ -970,6 +983,18 @@ pub fn career(life: &Career) -> Lives {
                     let [looked, faded] = if life.blind { being.looked } else { [0; 2] };
                     let earned = (being.lost - faded) * life.earn as i64 + (being.used - looked) * life.uses as i64
                         + (being.spent - being.used) * life.gifts as i64;
+                    let mut left: Vec<i64> = (0..hero.made.len()).map(|j| being.chars[j].amount.min(hero.made[j].amount)).collect();
+                    let mut drill = 0;
+                    for (c, n) in hero.made.iter().zip(&mut left).filter(|(c, _)| c.has[SPEED] > 0) {
+                        // What recovery gives back in full can't be lost.
+                        let back = c.has[FIXED] + (c.has[VARIABLE] > 0) as i64;
+                        let waste = ((*n as f64 * life.practice) as i64).min(*n - 1 - back).max(0);
+                        *n -= waste;
+                        drill += waste * life.earn as i64;
+                    }
+                    let earned = earned + drill;
+                    one.hit = (being.hit * life.earn as i64) as f64;
+                    one.drill = drill as f64;
                     one.xp = earned as f64;
                     hero.xp += earned;
                     loop {
@@ -986,7 +1011,7 @@ pub fn career(life: &Career) -> Lives {
                     one.grew = (one.steps > 0.0) as i64 as f64;
                     // Loot isn't kept; part of what is missing comes back.
                     for (j, c) in hero.made.iter().enumerate() {
-                        let left = being.chars[j].amount.min(c.amount);
+                        let left = left[j];
                         hero.now[j] = (left + (life.refill * (c.amount - left) as f64).round() as i64).max(1);
                     }
                 }
@@ -996,6 +1021,55 @@ pub fn career(life: &Career) -> Lives {
         }
     }
     out
+}
+
+/// Ways to play against each other, with the same heroes on both sides: every
+/// team plays as each of the two ways once, so only the way makes a difference.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Styles {
+    case: Case,
+    steps: usize,
+    ways: [String; 2],
+    games: usize,
+    #[serde(default = "twice")]
+    take_time: f64,
+}
+
+/// (share won by the first way, share without a winner, ticks)
+pub fn styles(s: &Styles) -> (f64, f64, f64) {
+    let life = Career { case: s.case.clone(), steps: s.steps, scenes: 0, foes: 0, mix: vec![], size: [0.0; 2], refill: 0.0,
+                        earn: 1, uses: 0, gifts: 0, blind: false, practice: 0.0, take_time: s.take_time };
+    let mut dice = Dice(Rng::new(s.case.seed));
+    let (table, ways) = (table(), s.ways.each_ref().map(|w| Policy::Brain(brain(w).unwrap())));
+    let (mut won, mut none, mut ticks) = (0.0, 0.0, 0);
+    for _ in 0..s.games {
+        let heroes: Vec<Vec<Made>> = (0..2 * s.case.team).map(|_| Grown::born(&life, &mut dice).made).collect();
+        let seed = dice.below(1 << 30) as u64;
+        for swap in 0..2 {
+            let mut names = Names::default();
+            let (party, source, negative) = (names.id("party"), names.id("source"), names.id("negative"));
+            let entities = heroes.iter().enumerate().map(|(who, h)| {
+                let side = who / s.case.team;
+                let chars = h.iter().enumerate().map(|(i, c)| Char {
+                    name: names.id(&format!("{who}.{i}")), kind: c.kind, amount: c.amount, level: c.has.iter().sum(), fixed: c.has[FIXED],
+                    variable: c.has[VARIABLE], speed: c.has[SPEED], full: c.amount, per: 10, hurt: 0 }).collect();
+                Entity { name: who.to_string(), side: [party, negative][side], setting: 0, policy: ways[(side + swap) % 2].clone(), chars,
+                         accepts: vec![], scale: None, on: None }
+            }).collect();
+            let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table.clone(), gifts_convert: false, effort: true,
+                              take_time: s.take_time, settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }], entities,
+                              goals: vec![], end: None, max_ticks: s.case.max_ticks, party, source, negative };
+            let out = Game::new(&spec, seed).run();
+            ticks += out.ticks;
+            match out.winner.as_deref() {
+                Some(w) => won += ((w == "party") == (swap == 0)) as i64 as f64,
+                None => { won += 0.5; none += 1.0; }
+            }
+        }
+    }
+    let n = 2.0 * s.games as f64;
+    (won / n, none / n, ticks as f64 / n / 10.0)
 }
 
 /// Two given sides against each other, to hold a formula against the engine.
@@ -1045,6 +1119,30 @@ mod tests {
         let c = Made { kind: 0, amount: 0, has: [1, 4, 0], paid: [0; 3], open: 0 };
         assert_eq!([0, 1, 2].map(|w| case(0).step(&c, w)), [20 * 3 * 2, 20 * 2 * 5, 20 * 3]);
         assert_eq!(case(0).step(&Made { kind: 5, ..c }, FIXED), 10 * 3 * 2);
+    }
+
+    /// Giving with one characteristic out of another: (left, left, arrived, lost).
+    fn give(kind: usize, moved: usize, put: i64, fixed: i64) -> [i64; 4] {
+        use crate::engine::{Act, Do, WAIT};
+        let mut names = Names::default();
+        let ids = ["party", "source", "negative", "arm", "purse", "need"].map(|n| names.id(n));
+        let char = |i: usize, kind, amount, speed| Char { name: ids[i], kind, amount, level: 0, fixed, variable: 0, speed, full: amount, per: 10, hurt: 0 };
+        let one = |chars| Entity { name: String::new(), side: ids[0], setting: 0, chars, accepts: vec![], scale: None, on: None, policy: Policy::Passive };
+        let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table(), gifts_convert: false, effort: true, take_time: 2.0,
+                          settings: vec![Setting { name: "here".into(), links: vec![], scale: 10 }],
+                          entities: vec![one(vec![char(3, kind, 20, 3), char(4, moved, 10, 0)]), one(vec![char(5, moved, 1, 0)])],
+                          goals: vec![], end: None, max_ticks: 100, party: ids[0], source: ids[1], negative: ids[2] };
+        let mut g = Game::new(&spec, 1);
+        g.once(0, Act { what: Do::Gift, with: ids[3], to: 1, aim: ids[5], put, from: ids[4], ..WAIT });
+        [g.who[0].chars[0].amount, g.who[0].chars[1].amount, g.who[1].chars[0].amount, g.who[0].lost]
+    }
+
+    #[test]
+    fn giving_takes_effort_and_types_count() {
+        assert_eq!(give(0, 1, 4, 3), [19, 2, 9, 1]); // physical is strong against economic
+        assert_eq!(give(0, 3, 4, 3), [19, 8, 3, 1]); // and weak against psychological
+        assert_eq!(give(5, 5, 4, 9), [20, 6, 5, 0]); // common on common; never more back than the effort
+        assert_eq!(give(0, 1, 8, 0), [12, 0, 11, 8]); // no more than there is
     }
 
     #[test]

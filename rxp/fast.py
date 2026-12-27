@@ -24,7 +24,8 @@ def available():
 def knows(rules):
     """Does the Rust engine have these rules?"""
     return (rules.table is not None and rules.gift_types in ("keeps", "table")
-            and rules.with_(table=AGREED.table, gift_types=AGREED.gift_types) == AGREED)
+            and rules.giving in ("none", "effort")
+            and rules.with_(table=AGREED.table, gift_types=AGREED.gift_types, giving=AGREED.giving) == AGREED)
 
 
 def run_many(cases, games, seed=0, workers=None):
@@ -33,7 +34,8 @@ def run_many(cases, games, seed=0, workers=None):
         if not knows(rules):
             raise ValueError(f"{key}: only the agreed rules are in the Rust engine")
     jobs = [{"spec": spec, "table": [[a, b, m] for (a, b), m in rules.table.items()],
-             "gifts_convert": rules.gift_types == "table", "seed": seed, "games": games}
+             "gifts_convert": rules.gift_types == "table",
+             "effort": rules.giving == "effort", "seed": seed, "games": games}
             for spec, rules in cases.values()]
     p = subprocess.run([BINARY], input=json.dumps({"workers": workers, "jobs": jobs}).encode(), stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE)

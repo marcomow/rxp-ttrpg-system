@@ -14,7 +14,7 @@ These are measuring tools, not rules.
 """
 from types import SimpleNamespace
 
-from .policies import WAIT, foes, safe_max, source, thankful, travel_step, usable
+from .policies import WAIT, foes, haul, safe_max, source, thankful, travel_step, usable
 
 TICK = 10
 
@@ -222,6 +222,12 @@ def errand(game, e, how, trades):
                 if o:
                     return o[1]
                 continue
+            if r.giving == "effort":
+                mine = sorted((c for c in e.chars.values() if c.type == x.type and c.amount > 0), key=lambda c: -c.amount)
+                act = next(filter(None, (haul(game, e, c, value - x.amount, t, char) for c in mine)), None)
+                if act:
+                    return act
+                continue
             # Enough at once for at least one to arrive.
             unit = lambda c: round(1 / min(1, r.gift_mult(c.type, x.type)))
             cs = [c for c in usable(e) if r.gift_mult(c.type, x.type) > 0 and safe_max(game, e, c) >= unit(c)]
@@ -244,6 +250,15 @@ def trade(game, e, against):
         for want in w.accepts:
             x = w.chars[want]
             if x.amount < 1 or not any(c.type == x.type and c.speed > 0 for c in e.chars.values()):
+                continue
+            if r.giving == "effort":
+                for c in e.chars.values():
+                    worth = r.mult(x.type, against) / r.mult(c.type, against)
+                    if c.type == x.type or c.amount < 1 or worth <= 1 or out and worth <= out[0]:
+                        continue
+                    act = haul(game, e, c, x.amount, w, want)
+                    if act and game.carrier(w, x, act["much"]):
+                        out = worth, {**act, "do": "exchange", "want": want}
                 continue
             for c in usable(e):
                 put = min(c.speed, safe_max(game, e, c))
