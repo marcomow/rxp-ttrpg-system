@@ -160,10 +160,12 @@ class Rules:
         return int(x + 0.5) if self.round_up else int(x + 1e-9)
 
 
-def type_table(rare=5, rare_on_others=1):
+def type_table(rare=5, rare_on_others=None):
     """The agreed table as plain numbers: the ring, common, and rare, which is a
-    key or a cure: `rare` on itself, everything else acts on it at 1 / `rare`.
-    The size of `rare` is still being tuned."""
+    key or a cure: `rare` on itself, 1 / `rare` between it and everything else,
+    both ways. The size of `rare` is still being tuned."""
+    if rare_on_others is None:
+        rare_on_others = 1 / rare
     ring = Rules()
     out = {(a, b): ring.mult(a, b) for a in TYPES for b in TYPES}
     for t in TYPES:

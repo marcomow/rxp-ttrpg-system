@@ -14,7 +14,7 @@ These are measuring tools, not rules.
 """
 from types import SimpleNamespace
 
-from .policies import WAIT, foes, safe_max, source, travel_step, usable
+from .policies import WAIT, foes, safe_max, source, thankful, travel_step, usable
 
 TICK = 10
 
@@ -178,6 +178,8 @@ def brain(steals=True, leaves=True, follows=False, trades=True, rests=True,
             if act:
                 return act
         mind["rested"], mind["rest"] = True, False
+        if thankful(game, e):
+            return WAIT  # somebody is about to hand something over
         return errand(game, e, how, trades)
     return policy
 
@@ -226,6 +228,8 @@ def errand(game, e, how, trades):
             if cs:
                 c = max(cs, key=lambda c: (r.gift_mult(c.type, x.type), c.amount))
                 m = r.gift_mult(c.type, x.type)
+                if any(r.gift_mult(o.type, x.type) > m for f in game.here(e) if f.side == e.side for o in usable(f)):
+                    continue  # leave it to the one who has the cure
                 need = max(1, -(-(value - x.amount) // m))
                 put = int(min(need, max(c.speed, 2), safe_max(game, e, c)))
                 return {"do": "gift", "with": c.name, "to": name, "into": char,

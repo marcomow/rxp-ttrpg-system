@@ -12,7 +12,7 @@ from .steal_experiments import PAIRS, char, errand, many, rate, sheet
 
 HARM = "hero:steals"
 SIZES = (5, 6, 7, 8, 10)
-TIMES = {m: AGREED.with_(table=type_table(m)) for m in SIZES}
+TIMES = {m: AGREED.with_(table=type_table(m, 1)) for m in SIZES}
 
 
 def armed(item, foe_item):
@@ -65,7 +65,7 @@ def main():
         cases["lock without", m] = ([lock(h) for h in heroes], r)
         cases["lock with", m] = ([lock(h, True) for h in heroes], r)
     # Why it wins: the same table, but rare can be hit like anything else.
-    soft = type_table(5)
+    soft = type_table(5, 1)
     soft |= {(t, KEY): 1 for t in TYPES}
     cases["weapon, recovers, no armour", 5] = (armed(rare(4, 2), plain(4, 2)), AGREED.with_(table=soft))
     res = many(cases, 3)
