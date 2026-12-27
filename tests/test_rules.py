@@ -564,9 +564,9 @@ def test_challenges_scale_with_the_party_and_the_elder_heals_only_after_the_foe(
     heroes, foe = [sheet(), sheet()], sheet()
     total = sum(c["amount"] for h in heroes for c in h)
     assert sum(c["amount"] for c in scaled(foe, 37)) == 37
-    spec = adventure(heroes, foe, 0.5, 0.10, True)
+    spec = adventure(heroes, [foe], 0.5, 0.10, True)
     size = {e["name"]: sum(c["amount"] for c in e["chars"]) for e in spec["entities"]}
-    assert (size["Foe"], size["Bed"]) == (round(0.5 * total), round(0.25 * total))
+    assert (size["Foe 0"], size["Bed"]) == (round(0.5 * total), round(0.25 * total))
     for seed in range(20):
         g = Game(spec, AGREED, seed)
         r = g.run()

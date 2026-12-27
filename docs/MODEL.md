@@ -10,7 +10,7 @@ The default rules are `agreed` (`rxp/rules.py`), in line with the rules document
 - Stealing removes what harm would, takes twice as long, and everything it removes goes to the thief.
 - The first strike at something whose type you don't know is a perception.
 - A type you lack opens a characteristic with everything else at 0.
-- The type table is an input (`table`, `type_table()`). Rare acts on rare at its own multiplier, and between rare and everything else it is one over that, both ways. On trial: the size of it (`python -m rxp.rare_567`, 20 seconds; with every challenge a share of the party, `python -m rxp.share_experiments`, a minute).
+- The type table is an input (`table`, `type_table()`). Rare acts on rare at its own multiplier, and between rare and everything else it is one over that, both ways. On trial: the size of it (`python -m rxp.rare_567`, 20 seconds; with every challenge a share of the party, three to five heroes, against one foe or one each, `python -m rxp.share_experiments`, two minutes).
 - Assumed: a whole characteristic (an item) can change hands with all its properties.
 - Assumed: an action aimed at a characteristic that is already empty fails and costs nothing.
 
