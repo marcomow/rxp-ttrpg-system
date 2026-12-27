@@ -480,10 +480,14 @@ def test_the_first_strike_at_something_unknown_only_perceives_it():
     assert g.world.entities["B"].total == 9 and g.world.entities["A"].total == 6
 
 
-def test_a_wrong_type_halves_what_moves_and_opens_an_empty_characteristic():
+def test_a_gift_keeps_its_type_and_opens_an_empty_characteristic():
     g, a, b = table([char("a", "physical", 10, 5, fixed=3)], [char("b", "supernatural", 4, 1)],
                     {"A": [{"do": "gift", "with": "a", "to": "B", "into": "b", "put": 5}]})
-    assert (a.total, b.total, a.xp) == (5, 6, 3)  # the lost half was used up
+    # Nothing is lost, nothing turns into magic, and nobody recovers or learns.
+    assert (a.total, b.chars["b"].amount, b.chars["a"].amount, a.xp) == (5, 4, 5, 0)
+    g, a, b = table([char("a", "physical", 10, 5)], [char("b", "supernatural", 4, 1), char("arm", "physical", 1, 1)],
+                    {"A": [{"do": "gift", "with": "a", "to": "B", "into": "b", "put": 5}]})
+    assert {n: c.amount for n, c in b.chars.items()} == {"b": 4, "arm": 6}
     g, a, b = table([char("a", "physical", 10, 5)], [char("b", "supernatural", 4, 1)],
                     {"A": [{"do": "gift", "with": "a", "to": "B", "put": 5}]})
     new = b.chars["a"]
@@ -553,7 +557,18 @@ def test_the_rare_type_can_have_a_multiplier_of_its_own():
     r = NOW.with_(table=type_table(5))
     assert (r.mult(KEY, "physical"), r.mult("physical", KEY), r.mult(KEY, KEY)) == (0.2, 0.2, 5)
     assert r.mult("physical", "social") == 2  # the ring is untouched
-    assert (r.gift_mult(KEY, "physical"), r.gift_mult("physical", KEY), r.gift_mult(KEY, KEY)) == (0.2, 0.2, 1)
+    assert (r.gift_mult(KEY, "physical"), r.gift_mult("physical", KEY), r.gift_mult(KEY, KEY)) == (0, 0, 1)
+
+
+def test_a_gift_can_no_longer_make_rare_out_of_something_else():
+    # 10 physical for a friend with a rare key used to open a rare lock of 10.
+    g, a, b = table([char("arm", "physical", 20, 10)], [char("key", KEY, 1, 1)],
+                    {"A": [{"do": "gift", "with": "arm", "to": "B", "into": "key", "put": 10}]})
+    assert (b.chars["key"].amount, b.chars["arm"].amount) == (1, 10)
+
+
+def test_trades_still_have_a_price():
+    r = NOW
     assert (r.price("economic", KEY), r.price(KEY, "economic")) == (0.2, 0.2)
 
 

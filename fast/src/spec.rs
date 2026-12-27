@@ -42,6 +42,9 @@ pub struct Job {
     spec: SpecIn,
     /// The type table: [acting type, target type, multiplier].
     table: Vec<(String, String, f64)>,
+    /// Before 27 December 2026, 15:36 UTC a gift turned into the type it landed in.
+    #[serde(default)]
+    gifts_convert: bool,
     #[serde(default)]
     pub seed: u64,
     pub games: u64,
@@ -225,6 +228,7 @@ pub struct Spec {
     pub names: Names,
     pub kinds: Vec<String>,
     pub table: Vec<f64>,
+    pub gifts_convert: bool,
     pub settings: Vec<Setting>,
     pub entities: Vec<Entity>,
     pub goals: Vec<Goal>,
@@ -357,6 +361,6 @@ impl Job {
             goals.push(Goal { name: g.name.clone(), conditions, any_of: g.any_of.unwrap_or(needs.len()), needs });
         }
         let end = s.end.as_ref().map(|n| goal(n)).transpose()?;
-        Ok(Spec { names, kinds, table, settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
+        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
     }
 }

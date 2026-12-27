@@ -7,7 +7,8 @@ import json
 from statistics import mean
 
 from .parry_experiments import fight
-from .rules import AGREED, KEY, TYPES, type_table
+from .rules import GIFTS_CONVERT as AGREED  # the rules this trial was made with
+from .rules import KEY, TYPES, type_table
 from .steal_experiments import PAIRS, char, errand, many, rate, sheet
 
 HARM = "hero:steals"

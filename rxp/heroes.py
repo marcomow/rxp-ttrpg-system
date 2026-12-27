@@ -224,7 +224,7 @@ def errand(game, e, how, trades):
                 continue
             # Enough at once for at least one to arrive.
             unit = lambda c: round(1 / min(1, r.gift_mult(c.type, x.type)))
-            cs = [c for c in usable(e) if safe_max(game, e, c) >= unit(c)]
+            cs = [c for c in usable(e) if r.gift_mult(c.type, x.type) > 0 and safe_max(game, e, c) >= unit(c)]
             if cs:
                 c = max(cs, key=lambda c: (r.gift_mult(c.type, x.type), c.amount))
                 m = r.gift_mult(c.type, x.type)

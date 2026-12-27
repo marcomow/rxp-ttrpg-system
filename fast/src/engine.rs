@@ -143,9 +143,13 @@ impl<'a> Game<'a> {
     pub fn mult(&self, a: usize, b: usize) -> f64 {
         self.spec.table[a * self.spec.kinds.len() + b]
     }
-    /// Gifts and trades: a wrong type costs, the right one gains nothing.
-    pub fn gift_mult(&self, a: usize, b: usize) -> f64 {
+    /// Trades: a wrong type buys less, the right one gains nothing.
+    pub fn price(&self, a: usize, b: usize) -> f64 {
         self.mult(a, b).min(1.0)
+    }
+    /// How much of a gift of `a` arrives as `b`: what moves keeps its type.
+    pub fn gift_mult(&self, a: usize, b: usize) -> f64 {
+        if self.spec.gifts_convert { self.price(a, b) } else if a == b { 1.0 } else { 0.0 }
     }
     pub fn policy(&self, i: usize) -> &'a Policy {
         &self.spec.entities[i].policy
@@ -366,14 +370,14 @@ impl<'a> Game<'a> {
         self.spend(e, c, put);
         let (name, kind) = (self.who[e].chars[c].name, self.who[e].chars[c].kind);
         match self.who[t].at(act.aim) {
-            None => self.receive(t, name, kind, put),
-            Some(x) => {
+            Some(x) if self.spec.gifts_convert || self.who[t].chars[x].kind == kind => {
                 let got = round(put as f64 * self.gift_mult(kind, self.who[t].chars[x].kind));
                 self.who[t].chars[x].amount += got;
                 self.interaction += got - put;
                 // What vanished on the way teaches the giver.
                 self.who[e].lost += (put - got).max(0);
             }
+            _ => self.receive(t, name, kind, put),
         }
         Some((c, put, None))
     }
@@ -382,7 +386,7 @@ impl<'a> Game<'a> {
         let x = self.who[t].at(want)?;
         let (name, kind) = (self.who[e].chars[c].name, self.who[e].chars[c].kind);
         let it = self.who[t].chars[x].clone();
-        let rate = self.gift_mult(kind, it.kind);
+        let rate = self.price(kind, it.kind);
         let got = it.amount.min(round(put as f64 * rate));
         if got <= 0 {
             return None;

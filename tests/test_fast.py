@@ -16,7 +16,7 @@ def cases():
     out = {}
     for i in range(24):
         g = [sheet() for _ in range(10)]
-        r = AGREED.with_(table=type_table((5, 7, 8, 10)[i % 4]))
+        r = AGREED.with_(table=type_table((5, 7, 8, 10)[i % 4]), gift_types=("keeps", "table")[i // 4 % 2])
         for n in range(1, 6):
             out["share", i, n] = adventure(g[:n], against(g, n, i % 2), 0.7 + 0.3 * (i % 3), 0.05 * (1 + i % 3), i % 5 == 0), r
         for way in ("strength", "strength later", "medicine"):
@@ -28,7 +28,8 @@ def cases():
         s = adventure(g[:3], [g[5]], 1.0, 0.10, False)
         s["entities"].append({"name": "Trader", "side": "trade", "setting": "village", "accepts": ["x", "y"],
                               "chars": [char("x", BASE[i % 5], 20, 0, 0, 2), char("y", (COMMON, KEY)[i % 2], 9, 0, 0, 2)]})
-        out["trader", i] = s, r
+        for gifts in ("keeps", "table"):
+            out["trader", i, gifts] = s, r.with_(gift_types=gifts)
     return out
 
 

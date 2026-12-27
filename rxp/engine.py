@@ -312,7 +312,7 @@ class Game:
             return None
         self._spend(e, c, put)
         x, rule = t.chars.get(act.get("into")), self.rules.gift_rule
-        if x is None:
+        if x is None or self.rules.gift_types == "keeps" and x.type != c.type:
             self._receive(t, c, put)
             self.note(f"{e.name} gives {put} {c.name} to {t.name}")
             return c, put, None

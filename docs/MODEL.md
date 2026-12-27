@@ -6,7 +6,7 @@ The default rules are `agreed` (`rxp/rules.py`), in line with the rules document
 - Within a tick: declared Resources land, zero is checked, recovery is applied.
 - A hit on the characteristic in use drains the committed Resources first; the action lands with the rest, or fails.
 - First goes who has more Resources in total, then more speed in total, then a coin.
-- Sources don't refill. In gifts and trades a wrong type halves and everything else moves 1:1.
+- Sources don't refill. What moves keeps its type. A gift arrives 1:1; in a trade a wrong type buys half and everything else buys 1:1.
 - Stealing removes what harm would, takes twice as long, and everything it removes goes to the thief.
 - The first strike at something whose type you don't know is a perception.
 - A type you lack opens a characteristic with everything else at 0.
@@ -64,7 +64,7 @@ Trades use their own prices: common 1, base types 2, key 4. So one coin buys two
 
 ## Gifts and trades (agreed 26 December 2026)
 
-What changes hands is moved, not used up. Only what is used up gives recovery and XP. A gift arrives 1:1 at best; a weak type loses half on the way, and that half counts as used up. It doesn't matter who is in which group.
+What changes hands is moved, not used up. Only what is used up gives recovery and XP. Since 27 December it also keeps its type: a gift arrives 1:1 in a characteristic of its own type, or opens one. (Before, a gift turned into the type it landed in, and a weak type lost half on the way; `GIFTS_CONVERT` repeats the trials made with that.) It doesn't matter who is in which group.
 
 ## Choices the document leaves open
 

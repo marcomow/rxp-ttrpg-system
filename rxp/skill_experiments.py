@@ -10,7 +10,8 @@ import json
 from statistics import mean
 
 from . import fast
-from .rules import AGREED, type_table
+from .rules import GIFTS_CONVERT as AGREED  # the rules this trial was made with
+from .rules import type_table
 from .share_experiments import AIM, USUAL, adventure, against
 from .steal_experiments import sheet
 

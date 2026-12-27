@@ -381,7 +381,7 @@ impl Game<'_> {
             }
             // Enough at once for at least one to arrive.
             let worth = |c: &Char| self.gift_mult(c.kind, x.kind);
-            let Some(mine) = first_max(self.usable(e).filter(|c| self.safe(e, c) >= unit(worth(c))),
+            let Some(mine) = first_max(self.usable(e).filter(|c| worth(c) > 0.0 && self.safe(e, c) >= unit(worth(c))),
                                        |a, b| (worth(a), a.amount) > (worth(b), b.amount)) else { continue };
             let m = worth(mine);
             if self.here(e).any(|f| self.who[f].side == self.who[e].side && self.usable(f).any(|o| worth(o) > m)) {
@@ -412,7 +412,7 @@ impl Game<'_> {
                 }
                 for c in self.usable(e) {
                     let put = c.speed.min(self.safe(e, c));
-                    let price = self.gift_mult(c.kind, x.kind);
+                    let price = self.price(c.kind, x.kind);
                     if c.kind == x.kind || put < 1 || round(put as f64 * price) < 1 {
                         continue;
                     }

@@ -10,7 +10,8 @@ themselves with Resources of other types.
 import json
 from statistics import mean
 
-from .rules import AGREED, KEY, type_table
+from .rules import GIFTS_CONVERT as AGREED  # the rules this trial was made with
+from .rules import KEY, type_table
 from .steal_experiments import char, many, sheet
 
 SIZES, ILLNESS, HEROES = (5, 7, 8, 10), (0.05, 0.10, 0.15), (1, 2, 3, 4, 5)

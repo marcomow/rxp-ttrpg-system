@@ -1,6 +1,7 @@
 """The Rust engine (fast/), behind the same call as `batch.run_many`.
 
-It knows the agreed rules only, with any type table. Older variants and
+It knows the agreed rules only, with any type table (and the gifts of
+GIFTS_CONVERT, so that finished trials can be repeated). Older variants and
 transcripts stay with the Python engine, which gives the same game for the
 same scenario and seed.
 
@@ -22,7 +23,8 @@ def available():
 
 def knows(rules):
     """Does the Rust engine have these rules?"""
-    return rules.table is not None and rules.with_(table=AGREED.table) == AGREED
+    return (rules.table is not None and rules.gift_types in ("keeps", "table")
+            and rules.with_(table=AGREED.table, gift_types=AGREED.gift_types) == AGREED)
 
 
 def run_many(cases, games, seed=0, workers=None):
@@ -30,7 +32,8 @@ def run_many(cases, games, seed=0, workers=None):
     for key, (_, rules) in cases.items():
         if not knows(rules):
             raise ValueError(f"{key}: only the agreed rules are in the Rust engine")
-    jobs = [{"spec": spec, "table": [[a, b, m] for (a, b), m in rules.table.items()], "seed": seed, "games": games}
+    jobs = [{"spec": spec, "table": [[a, b, m] for (a, b), m in rules.table.items()],
+             "gifts_convert": rules.gift_types == "table", "seed": seed, "games": games}
             for spec, rules in cases.values()]
     p = subprocess.run([BINARY], input=json.dumps({"workers": workers, "jobs": jobs}).encode(), stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE)

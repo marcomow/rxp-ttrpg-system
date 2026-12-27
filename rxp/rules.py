@@ -97,8 +97,9 @@ class Rules:
     finite_sources: bool = False
     # Acting on something whose type you don't know is a perception first.
     must_perceive: bool = False
-    # What a gift does with types: "table" (see gift_max_one) or "flat" (what
-    # moves arrives as it is, 1:1).
+    # What a gift does with types. "keeps" (agreed): it stays what it is, 1:1,
+    # and lands in a characteristic of its own type. The others turn it into the
+    # type it lands in: "table" (see gift_max_one) or "flat" (always 1:1).
     gift_types: str = "table"
     # Resources of a type the receiver lacks open a characteristic with nothing
     # else on it. False: it copies level and speed from where they came from.
@@ -135,6 +136,8 @@ class Rules:
         return self.strong if b in STRONG[a] else self.weak
 
     def gift_mult(self, a, b):
+        if self.gift_types == "keeps":
+            return float(a == b)  # nothing turns into another type
         if self.gift_types == "flat":
             return 1.0
         m = self.mult(a, b)
@@ -182,12 +185,15 @@ PROPOSED = Rules(key_mode="key", gift_below_price=True, cap_full=True, spill=Tru
 # generator and the experiments of that day were made with it.
 FIRST_CLOCK = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
 # The rules document as of 27 December 2026. Scenarios go through rates() first.
-# Gifts and trades: a wrong type halves, everything else moves 1:1. Stealing
-# takes twice as long as harm.
+# What moves keeps its type; in a trade a wrong type buys half, everything else
+# 1:1. Stealing takes twice as long as harm.
 AGREED = AS_WRITTEN.with_(
     clock="rate", whole_units=True, recovery="landing", committed_first=True,
     initiative="total", finite_sources=True, must_perceive=True, leaving="one",
-    exchange_table="weak", opens_empty=True,
+    exchange_table="weak", opens_empty=True, gift_types="keeps",
     table=type_table())
+# Until the afternoon of that day a gift turned into the type it landed in and a
+# wrong type lost half. The trials of the rare type were made with it.
+GIFTS_CONVERT = AGREED.with_(gift_types="table")
 PRESETS = {"agreed": AGREED, "first_clock": FIRST_CLOCK, "as_written": AS_WRITTEN,
            "proposed": PROPOSED}

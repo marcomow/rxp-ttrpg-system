@@ -7,7 +7,8 @@ from statistics import mean
 
 from .parry_experiments import fight
 from .rare_experiments import plain, rare
-from .rules import AGREED, KEY, type_table
+from .rules import GIFTS_CONVERT as AGREED  # the rules this trial was made with
+from .rules import KEY, type_table
 from .steal_experiments import PAIRS, char, errand, many, rate, sheet
 
 SIZES = (5, 6, 7)
