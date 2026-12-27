@@ -48,3 +48,15 @@ Gifts that ignore types, stealing, and heroes who know only what they saw: `pyth
 [Ticks as a resolution, and three stances](docs/PROPOSAL_TICKS.md): speed and recovery as rates with a unit; goal-less entities are negative, positive or neutral. `python -m rxp.rate_experiments` (about 40 seconds).
 
 [A campaign from one dial and a theme](docs/PROPOSAL_CAMPAIGNS.md): `python -m rxp campaign --difficulty 5 --theme dragon`. [Packs, and everything at once](docs/PROPOSAL_PACKS.md): `python -m rxp.together_experiments` (about 3 minutes).
+
+## The fast engine
+
+`fast/` holds the simulator in Rust: the agreed rules, any type table, and the
+scripted heroes, foes and beds. Build it once with
+
+    cargo build --release --manifest-path fast/Cargo.toml
+
+From then on every batch uses it wherever it can play the case, and Python for
+the rest (older rule variants, older policies, transcripts). For the same
+scenario and seed both engines play exactly the same game; `tests/test_fast.py`
+checks that. A new way for heroes to play may exist in Rust only.
