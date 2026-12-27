@@ -1,0 +1,618 @@
+{
+ "base: common 0.5, special 1.0, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 1.69,
+  "steps per scene, 6-10": 1.12,
+  "steps per scene, 11-20": 0.83,
+  "steps per scene, 21-30": 0.66,
+  "grew": 0.55,
+  "xp": 15.06,
+  "drained": 0.34,
+  "won": 0.6,
+  "free": 0.79,
+  "steps_free": 0.95,
+  "steps_other": 1.03,
+  "fixed, variable, speed at the end": [
+   8.2,
+   10.2,
+   8.3
+  ]
+ },
+ "base: common 1, special 2, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.97,
+  "steps per scene, 6-10": 0.72,
+  "steps per scene, 11-20": 0.56,
+  "steps per scene, 21-30": 0.45,
+  "grew": 0.45,
+  "xp": 15.18,
+  "drained": 0.34,
+  "won": 0.6,
+  "free": 0.81,
+  "steps_free": 0.6,
+  "steps_other": 0.68,
+  "fixed, variable, speed at the end": [
+   6.0,
+   7.3,
+   6.0
+  ]
+ },
+ "base: common 1.5, special 3.0, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.68,
+  "steps per scene, 6-10": 0.55,
+  "steps per scene, 11-20": 0.43,
+  "steps per scene, 21-30": 0.36,
+  "grew": 0.38,
+  "xp": 15.21,
+  "drained": 0.34,
+  "won": 0.59,
+  "free": 0.83,
+  "steps_free": 0.46,
+  "steps_other": 0.52,
+  "fixed, variable, speed at the end": [
+   5.0,
+   6.1,
+   5.0
+  ]
+ },
+ "base: common 2, special 4, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.52,
+  "steps per scene, 6-10": 0.45,
+  "steps per scene, 11-20": 0.36,
+  "steps per scene, 21-30": 0.3,
+  "grew": 0.33,
+  "xp": 15.19,
+  "drained": 0.34,
+  "won": 0.59,
+  "free": 0.84,
+  "steps_free": 0.37,
+  "steps_other": 0.43,
+  "fixed, variable, speed at the end": [
+   4.4,
+   5.4,
+   4.4
+  ]
+ },
+ "base: common 3, special 6, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.35,
+  "steps per scene, 6-10": 0.33,
+  "steps per scene, 11-20": 0.27,
+  "steps per scene, 21-30": 0.23,
+  "grew": 0.26,
+  "xp": 15.17,
+  "drained": 0.34,
+  "won": 0.59,
+  "free": 0.85,
+  "steps_free": 0.27,
+  "steps_other": 0.32,
+  "fixed, variable, speed at the end": [
+   3.7,
+   4.6,
+   3.8
+  ]
+ },
+ "base: common 5, special 10, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.2,
+  "steps per scene, 6-10": 0.22,
+  "steps per scene, 11-20": 0.19,
+  "steps per scene, 21-30": 0.16,
+  "grew": 0.18,
+  "xp": 15.16,
+  "drained": 0.34,
+  "won": 0.59,
+  "free": 0.86,
+  "steps_free": 0.18,
+  "steps_other": 0.21,
+  "fixed, variable, speed at the end": [
+   3.1,
+   3.8,
+   3.1
+  ]
+ },
+ "base: common 10, special 20, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.08,
+  "steps per scene, 6-10": 0.11,
+  "steps per scene, 11-20": 0.11,
+  "steps per scene, 21-30": 0.1,
+  "grew": 0.1,
+  "xp": 15.15,
+  "drained": 0.34,
+  "won": 0.59,
+  "free": 0.88,
+  "steps_free": 0.1,
+  "steps_other": 0.12,
+  "fixed, variable, speed at the end": [
+   2.6,
+   3.1,
+   2.6
+  ]
+ },
+ "coefficients: common 1, special 2, coefficients (3, 1, 3)": {
+  "steps per scene, scenes 1-5": 1.22,
+  "steps per scene, 6-10": 0.86,
+  "steps per scene, 11-20": 0.66,
+  "steps per scene, 21-30": 0.53,
+  "grew": 0.48,
+  "xp": 15.01,
+  "drained": 0.34,
+  "won": 0.6,
+  "free": 0.85,
+  "steps_free": 0.73,
+  "steps_other": 0.79,
+  "fixed, variable, speed at the end": [
+   5.9,
+   10.2,
+   5.9
+  ]
+ },
+ "coefficients: common 1, special 2, coefficients (3, 2, 1)": {
+  "steps per scene, scenes 1-5": 1.41,
+  "steps per scene, 6-10": 0.98,
+  "steps per scene, 11-20": 0.74,
+  "steps per scene, 21-30": 0.59,
+  "grew": 0.53,
+  "xp": 15.98,
+  "drained": 0.36,
+  "won": 0.6,
+  "free": 0.48,
+  "steps_free": 0.77,
+  "steps_other": 0.91,
+  "fixed, variable, speed at the end": [
+   6.0,
+   7.4,
+   10.7
+  ]
+ },
+ "coefficients: common 1, special 2, coefficients (3, 2, 2)": {
+  "steps per scene, scenes 1-5": 1.1,
+  "steps per scene, 6-10": 0.8,
+  "steps per scene, 11-20": 0.61,
+  "steps per scene, 21-30": 0.49,
+  "grew": 0.48,
+  "xp": 15.43,
+  "drained": 0.35,
+  "won": 0.6,
+  "free": 0.7,
+  "steps_free": 0.66,
+  "steps_other": 0.75,
+  "fixed, variable, speed at the end": [
+   6.0,
+   7.4,
+   7.4
+  ]
+ },
+ "coefficients: common 1, special 2, coefficients (3, 2, 3)": {
+  "steps per scene, scenes 1-5": 0.97,
+  "steps per scene, 6-10": 0.72,
+  "steps per scene, 11-20": 0.56,
+  "steps per scene, 21-30": 0.45,
+  "grew": 0.45,
+  "xp": 15.18,
+  "drained": 0.34,
+  "won": 0.6,
+  "free": 0.81,
+  "steps_free": 0.6,
+  "steps_other": 0.68,
+  "fixed, variable, speed at the end": [
+   6.0,
+   7.3,
+   6.0
+  ]
+ },
+ "coefficients: common 1, special 2, coefficients (3, 2, 4)": {
+  "steps per scene, scenes 1-5": 0.89,
+  "steps per scene, 6-10": 0.67,
+  "steps per scene, 11-20": 0.53,
+  "steps per scene, 21-30": 0.43,
+  "grew": 0.43,
+  "xp": 14.98,
+  "drained": 0.34,
+  "won": 0.6,
+  "free": 0.88,
+  "steps_free": 0.57,
+  "steps_other": 0.63,
+  "fixed, variable, speed at the end": [
+   5.9,
+   7.3,
+   5.2
+  ]
+ },
+ "resources below 25": {
+  "steps per scene, scenes 1-5": 0.46,
+  "steps per scene, 6-10": 0.42,
+  "steps per scene, 11-20": 0.34,
+  "steps per scene, 21-30": 0.28,
+  "grew": 0.31,
+  "xp": 6.66,
+  "drained": 0.34,
+  "won": 0.65,
+  "free": 0.83,
+  "steps_free": 0.35,
+  "steps_other": 0.38,
+  "fixed, variable, speed at the end": [
+   4.3,
+   5.3,
+   4.3
+  ]
+ },
+ "resources from 25": {
+  "steps per scene, scenes 1-5": 0.82,
+  "steps per scene, 6-10": 0.64,
+  "steps per scene, 11-20": 0.5,
+  "steps per scene, 21-30": 0.4,
+  "grew": 0.43,
+  "xp": 11.82,
+  "drained": 0.35,
+  "won": 0.55,
+  "free": 0.82,
+  "steps_free": 0.53,
+  "steps_other": 0.6,
+  "fixed, variable, speed at the end": [
+   5.4,
+   6.7,
+   5.5
+  ]
+ },
+ "resources from 45": {
+  "steps per scene, scenes 1-5": 1.13,
+  "steps per scene, 6-10": 0.84,
+  "steps per scene, 11-20": 0.65,
+  "steps per scene, 21-30": 0.53,
+  "grew": 0.49,
+  "xp": 18.59,
+  "drained": 0.33,
+  "won": 0.65,
+  "free": 0.8,
+  "steps_free": 0.7,
+  "steps_other": 0.82,
+  "fixed, variable, speed at the end": [
+   6.7,
+   8.3,
+   6.8
+  ]
+ },
+ "resources from 70": {
+  "steps per scene, scenes 1-5": 1.75,
+  "steps per scene, 6-10": 1.13,
+  "steps per scene, 11-20": 0.87,
+  "steps per scene, 21-30": 0.68,
+  "grew": 0.61,
+  "xp": 28.63,
+  "drained": 0.34,
+  "won": 0.52,
+  "free": 0.79,
+  "steps_free": 0.97,
+  "steps_other": 1.06,
+  "fixed, variable, speed at the end": [
+   8.3,
+   10.3,
+   8.4
+  ]
+ },
+ "team below 2": {
+  "steps per scene, scenes 1-5": 0.94,
+  "steps per scene, 6-10": 0.68,
+  "steps per scene, 11-20": 0.53,
+  "steps per scene, 21-30": 0.42,
+  "grew": 0.47,
+  "xp": 13.59,
+  "drained": 0.3,
+  "won": 0.25,
+  "free": 0.81,
+  "steps_free": 0.58,
+  "steps_other": 0.58,
+  "fixed, variable, speed at the end": [
+   5.7,
+   7.0,
+   5.7
+  ]
+ },
+ "team from 2": {
+  "steps per scene, scenes 1-5": 1.12,
+  "steps per scene, 6-10": 0.79,
+  "steps per scene, 11-20": 0.6,
+  "steps per scene, 21-30": 0.47,
+  "grew": 0.5,
+  "xp": 16.82,
+  "drained": 0.37,
+  "won": 0.43,
+  "free": 0.8,
+  "steps_free": 0.66,
+  "steps_other": 0.71,
+  "fixed, variable, speed at the end": [
+   6.3,
+   7.9,
+   6.3
+  ]
+ },
+ "team from 3": {
+  "steps per scene, scenes 1-5": 1.03,
+  "steps per scene, 6-10": 0.77,
+  "steps per scene, 11-20": 0.6,
+  "steps per scene, 21-30": 0.49,
+  "grew": 0.46,
+  "xp": 16.81,
+  "drained": 0.37,
+  "won": 0.66,
+  "free": 0.81,
+  "steps_free": 0.65,
+  "steps_other": 0.72,
+  "fixed, variable, speed at the end": [
+   6.3,
+   7.7,
+   6.4
+  ]
+ },
+ "team from 4": {
+  "steps per scene, scenes 1-5": 0.94,
+  "steps per scene, 6-10": 0.71,
+  "steps per scene, 11-20": 0.55,
+  "steps per scene, 21-30": 0.45,
+  "grew": 0.43,
+  "xp": 15.23,
+  "drained": 0.35,
+  "won": 0.74,
+  "free": 0.82,
+  "steps_free": 0.59,
+  "steps_other": 0.7,
+  "fixed, variable, speed at the end": [
+   5.9,
+   7.2,
+   6.1
+  ]
+ },
+ "team from 5": {
+  "steps per scene, scenes 1-5": 0.81,
+  "steps per scene, 6-10": 0.65,
+  "steps per scene, 11-20": 0.52,
+  "steps per scene, 21-30": 0.42,
+  "grew": 0.38,
+  "xp": 13.36,
+  "drained": 0.31,
+  "won": 0.9,
+  "free": 0.83,
+  "steps_free": 0.54,
+  "steps_other": 0.67,
+  "fixed, variable, speed at the end": [
+   5.6,
+   6.9,
+   5.6
+  ]
+ },
+ "refill below 0.6": {
+  "steps per scene, scenes 1-5": 0.99,
+  "steps per scene, 6-10": 0.72,
+  "steps per scene, 11-20": 0.55,
+  "steps per scene, 21-30": 0.44,
+  "grew": 0.46,
+  "xp": 14.89,
+  "drained": 0.32,
+  "won": 0.5,
+  "free": 0.81,
+  "steps_free": 0.6,
+  "steps_other": 0.66,
+  "fixed, variable, speed at the end": [
+   6.0,
+   7.3,
+   6.0
+  ]
+ },
+ "refill from 0.6": {
+  "steps per scene, scenes 1-5": 0.95,
+  "steps per scene, 6-10": 0.72,
+  "steps per scene, 11-20": 0.56,
+  "steps per scene, 21-30": 0.45,
+  "grew": 0.43,
+  "xp": 15.28,
+  "drained": 0.34,
+  "won": 0.61,
+  "free": 0.82,
+  "steps_free": 0.6,
+  "steps_other": 0.68,
+  "fixed, variable, speed at the end": [
+   6.0,
+   7.5,
+   6.1
+  ]
+ },
+ "refill from 0.9": {
+  "steps per scene, scenes 1-5": 0.97,
+  "steps per scene, 6-10": 0.72,
+  "steps per scene, 11-20": 0.57,
+  "steps per scene, 21-30": 0.46,
+  "grew": 0.44,
+  "xp": 15.35,
+  "drained": 0.36,
+  "won": 0.67,
+  "free": 0.81,
+  "steps_free": 0.61,
+  "steps_other": 0.69,
+  "fixed, variable, speed at the end": [
+   5.9,
+   7.3,
+   6.0
+  ]
+ },
+ "middle below 0.5": {
+  "steps per scene, scenes 1-5": 0.66,
+  "steps per scene, 6-10": 0.53,
+  "steps per scene, 11-20": 0.43,
+  "steps per scene, 21-30": 0.35,
+  "grew": 0.35,
+  "xp": 10.23,
+  "drained": 0.22,
+  "won": 0.72,
+  "free": 0.83,
+  "steps_free": 0.44,
+  "steps_other": 0.54,
+  "fixed, variable, speed at the end": [
+   5.0,
+   6.2,
+   5.1
+  ]
+ },
+ "middle from 0.5": {
+  "steps per scene, scenes 1-5": 0.88,
+  "steps per scene, 6-10": 0.68,
+  "steps per scene, 11-20": 0.53,
+  "steps per scene, 21-30": 0.44,
+  "grew": 0.43,
+  "xp": 13.58,
+  "drained": 0.33,
+  "won": 0.61,
+  "free": 0.81,
+  "steps_free": 0.57,
+  "steps_other": 0.65,
+  "fixed, variable, speed at the end": [
+   5.7,
+   7.0,
+   5.8
+  ]
+ },
+ "middle from 0.75": {
+  "steps per scene, scenes 1-5": 1.3,
+  "steps per scene, 6-10": 0.9,
+  "steps per scene, 11-20": 0.69,
+  "steps per scene, 21-30": 0.54,
+  "grew": 0.54,
+  "xp": 20.56,
+  "drained": 0.45,
+  "won": 0.49,
+  "free": 0.8,
+  "steps_free": 0.76,
+  "steps_other": 0.81,
+  "fixed, variable, speed at the end": [
+   7.0,
+   8.6,
+   7.0
+  ]
+ },
+ "most below 2": {
+  "steps per scene, scenes 1-5": 0.71,
+  "steps per scene, 6-10": 0.55,
+  "steps per scene, 11-20": 0.44,
+  "steps per scene, 21-30": 0.35,
+  "grew": 0.39,
+  "xp": 15.06,
+  "drained": 0.35,
+  "won": 0.55,
+  "free": 0.8,
+  "steps_free": 0.46,
+  "steps_other": 0.51,
+  "fixed, variable, speed at the end": [
+   6.7,
+   8.2,
+   6.8
+  ]
+ },
+ "most from 2": {
+  "steps per scene, scenes 1-5": 0.92,
+  "steps per scene, 6-10": 0.7,
+  "steps per scene, 11-20": 0.55,
+  "steps per scene, 21-30": 0.43,
+  "grew": 0.45,
+  "xp": 15.52,
+  "drained": 0.34,
+  "won": 0.61,
+  "free": 0.82,
+  "steps_free": 0.58,
+  "steps_other": 0.66,
+  "fixed, variable, speed at the end": [
+   6.2,
+   7.6,
+   6.2
+  ]
+ },
+ "most from 3": {
+  "steps per scene, scenes 1-5": 1.07,
+  "steps per scene, 6-10": 0.77,
+  "steps per scene, 11-20": 0.6,
+  "steps per scene, 21-30": 0.48,
+  "grew": 0.46,
+  "xp": 15.42,
+  "drained": 0.35,
+  "won": 0.61,
+  "free": 0.81,
+  "steps_free": 0.65,
+  "steps_other": 0.72,
+  "fixed, variable, speed at the end": [
+   5.7,
+   7.0,
+   5.8
+  ]
+ },
+ "most from 4": {
+  "steps per scene, scenes 1-5": 1.17,
+  "steps per scene, 6-10": 0.85,
+  "steps per scene, 11-20": 0.65,
+  "steps per scene, 21-30": 0.53,
+  "grew": 0.48,
+  "xp": 14.7,
+  "drained": 0.32,
+  "won": 0.61,
+  "free": 0.82,
+  "steps_free": 0.71,
+  "steps_other": 0.81,
+  "fixed, variable, speed at the end": [
+   5.3,
+   6.6,
+   5.3
+  ]
+ },
+ "slips below 0.01": {
+  "steps per scene, scenes 1-5": 0.89,
+  "steps per scene, 6-10": 0.68,
+  "steps per scene, 11-20": 0.53,
+  "steps per scene, 21-30": 0.44,
+  "grew": 0.42,
+  "xp": 14.16,
+  "drained": 0.32,
+  "won": 0.63,
+  "free": 0.81,
+  "steps_free": 0.57,
+  "steps_other": 0.64,
+  "fixed, variable, speed at the end": [
+   5.7,
+   7.1,
+   5.8
+  ]
+ },
+ "slips from 0.01": {
+  "steps per scene, scenes 1-5": 0.98,
+  "steps per scene, 6-10": 0.71,
+  "steps per scene, 11-20": 0.56,
+  "steps per scene, 21-30": 0.44,
+  "grew": 0.45,
+  "xp": 14.82,
+  "drained": 0.34,
+  "won": 0.59,
+  "free": 0.81,
+  "steps_free": 0.6,
+  "steps_other": 0.68,
+  "fixed, variable, speed at the end": [
+   5.8,
+   7.2,
+   5.9
+  ]
+ },
+ "slips from 0.2": {
+  "steps per scene, scenes 1-5": 1.07,
+  "steps per scene, 6-10": 0.78,
+  "steps per scene, 11-20": 0.6,
+  "steps per scene, 21-30": 0.47,
+  "grew": 0.49,
+  "xp": 16.9,
+  "drained": 0.37,
+  "won": 0.55,
+  "free": 0.81,
+  "steps_free": 0.65,
+  "steps_other": 0.72,
+  "fixed, variable, speed at the end": [
+   6.4,
+   7.8,
+   6.4
+  ]
+ },
+ "run": {
+  "games": 2360160,
+  "seconds": 53
+ }
+}

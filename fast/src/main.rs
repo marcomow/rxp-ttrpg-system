@@ -21,6 +21,7 @@ fn main() {
         Some("workshop") => workshop(&text, workshop::run),
         Some("worth") => workshop(&text, workshop::worth),
         Some("live") => workshop(&text, workshop::live),
+        Some("career") => workshop(&text, workshop::career),
         Some("duel") => workshop(&text, workshop::duel),
         _ => play(&text),
     };
