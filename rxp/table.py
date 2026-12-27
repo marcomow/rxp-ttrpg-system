@@ -26,7 +26,7 @@ from .build import price
 from .play import NeedDecision
 from .policies import WAIT
 from .rates import TICK
-from .rules import AGREED, PRESETS
+from .rules import FIRST_CLOCK as AGREED, PRESETS
 
 EXTRA = ("hero", "say", "why", "times", "ticks")
 

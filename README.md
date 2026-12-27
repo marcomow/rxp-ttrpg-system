@@ -37,6 +37,10 @@ It prints what that character may know and which actions exist. Add the choice t
 
 `python -m rxp.table DIR` runs a whole session for a group, with talk, reasons and a full transcript. [The first three](sessions/first-table/README.md) were played by AI agents at difficulty 2, 5 and 9.
 
+## Trials of 27 December 2026
+
+Gifts that ignore types, stealing, and heroes who know only what they saw: `python -m rxp.steal_experiments` (10 seconds). [What changed in the model](docs/MODEL.md).
+
 ## Agreed on 26 December 2026, with their tests
 
 [Goals for special entities](docs/PROPOSAL_GOALS.md): villains play themselves toward a goal, everybody else follows a fixed nature. `python -m rxp.goal_experiments` (about 15 seconds).

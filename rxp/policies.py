@@ -567,6 +567,9 @@ def afflict(victim):
 
 
 def make(name):
+    if name.split(":")[0] in ("hero", "hunter"):
+        from .heroes import named
+        return named(name)
     if name.startswith("afflict:"):
         return afflict(name.split(":", 1)[1])
     kind, _, arg = name.partition(":")

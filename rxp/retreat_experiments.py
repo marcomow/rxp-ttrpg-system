@@ -7,7 +7,7 @@ from statistics import mean
 
 from .engine import play
 from .policies import WAIT, band
-from .rules import AGREED
+from .rules import FIRST_CLOCK as AGREED
 
 LEAVING = ("stay", "one", "in_flight", "gone")
 

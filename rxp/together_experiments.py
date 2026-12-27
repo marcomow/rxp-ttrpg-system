@@ -14,7 +14,7 @@ from .experiments import one
 from .goal_experiments import army
 from .pack_experiments import GOBLIN, HERO, pack
 from .rates import rates
-from .rules import AGREED as ALL, AS_WRITTEN
+from .rules import FIRST_CLOCK as ALL, AS_WRITTEN
 
 
 def farmers(n):

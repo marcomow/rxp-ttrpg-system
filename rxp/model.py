@@ -5,7 +5,7 @@ import json
 class Characteristic:
     __slots__ = ("name", "type", "amount", "level", "fixed", "variable",
                  "speed", "full", "refill", "refill_every", "flavor",
-                 "per", "recover_per", "owed", "window", "closed", "paid")
+                 "per", "recover_per", "owed", "window", "closed", "paid", "hurt")
 
     def __init__(self, name, type, amount, level=1, fixed=0, variable=0,
                  speed=1, full=None, refill=0, refill_every=0, flavor="",
@@ -23,6 +23,7 @@ class Characteristic:
         self.paid = dict(paid or {})
         # Spent since the last recovery, and when that stretch began.
         self.owed, self.window, self.closed = 0, None, 0
+        self.hurt = 0  # taken by others so far; everybody can see that
 
 
 class Entity:

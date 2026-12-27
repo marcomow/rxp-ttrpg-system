@@ -1,6 +1,17 @@
 # The rules as the simulator understands them
 
-The default rules are `agreed` (`rxp/rules.py`): `as_written` plus one clock of micro ticks, with speed and recovery as rates. `docs/FINDINGS.md` was made with `as_written`, before that was agreed on 26 December 2026.
+The default rules are `agreed` (`rxp/rules.py`), in line with the rules document as of 27 December 2026. `first_clock` is what the campaign generator, the table and the experiments of 26 December were made with; they still use it and need retuning. `as_written` is older still (`docs/FINDINGS.md`). Where the sections below differ from this list, the list counts:
+
+- An action takes whole units of its speed. Recovery comes once, when it lands, with no time unit of its own.
+- Within a tick: declared Resources land, zero is checked, recovery is applied.
+- A hit on the characteristic in use drains the committed Resources first; the action lands with the rest, or fails.
+- First goes who has more Resources in total, then more speed in total, then a coin.
+- Sources don't refill. Trades follow the ring of types.
+- The first strike at something whose type you don't know is a perception.
+- On trial: gifts arrive 1:1 whatever the types, a type you lack opens a characteristic with everything else at 0, and stealing (`steal_time`).
+- Assumed: an action aimed at a characteristic that is already empty fails and costs nothing.
+
+`rxp/heroes.py` holds heroes who know only what they saw. `python -m rxp.steal_experiments` (10 seconds) compares the gift and stealing rules.
 
 Source: the rules document, "TTRPG system rules", as of 26 December 2026. The simulator covers the base game only (level 0). Opacity and degradation are additional modules (level 1) and are not in it.
 

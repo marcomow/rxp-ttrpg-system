@@ -51,7 +51,8 @@ class Rules:
     exchange_recovers: bool = False
     # Whether recovery and gifts stop at a characteristic's full value.
     cap_full: bool = False
-    # Exchange prices: "ladder" (common < base < key) or "ring" (the type ring).
+    # Exchange prices: "ladder" (common < base < key), "ring" (the type ring)
+    # or "flat" (1:1).
     exchange_table: str = "ladder"
     # Who picks the pool that harm comes out of: attacker, defender, in_flight.
     harm_pool: str = "attacker"
@@ -73,6 +74,35 @@ class Rules:
     # often people decide; in between they repeat their last order. "lump": one
     # action is one local tick or more, and lands in one piece.
     zoom_out: str = "forward"
+    # AGREED 27 December 2026 (all of it in AGREED below).
+    # An action lands on whole units of its speed: 1 at speed 3 per tick takes
+    # a tick, not a third of one.
+    whole_units: bool = False
+    # Recovery: "landing" once, when the action lands; "clock" the old trial
+    # with a time unit of its own.
+    recovery: str = "clock"
+    # A hit on the characteristic in use drains the committed Resources first.
+    committed_first: bool = False
+    # Who goes first: "value" (a number of its own) or "total" (Resources, then
+    # speed, then a coin).
+    initiative: str = "value"
+    # TRIAL: two blows on the same tick: "order" (the first one drains the other)
+    # or "together" (both land as they were).
+    same_tick: str = "order"
+    # Sources never refill.
+    finite_sources: bool = False
+    # Acting on something whose type you don't know is a perception first.
+    must_perceive: bool = False
+    # What a gift does with types: "table" (see gift_max_one) or "flat" (what
+    # moves arrives as it is, 1:1).
+    gift_types: str = "table"
+    # Resources of a type the receiver lacks open a characteristic with nothing
+    # else on it. False: it copies level and speed from where they came from.
+    opens_empty: bool = False
+    # TRIAL: how long stealing takes. "double": twice as long as harm. "level":
+    # speed + the level of what is stolen from. "level_slows": as long as harm
+    # plus one unit per level. "same": as long as harm.
+    steal_time: str = "double"
     xp_per_loss: float = 1.0
     level_cost: int = 10
     fixed_cost: int = 3
@@ -97,6 +127,8 @@ class Rules:
         return self.strong if b in STRONG[a] else self.weak
 
     def gift_mult(self, a, b):
+        if self.gift_types == "flat":
+            return 1.0
         m = self.mult(a, b)
         if self.gift_max_one:
             m = min(1.0, m)
@@ -104,6 +136,8 @@ class Rules:
 
     def price(self, a, b):
         """How many `b` one `a` buys."""
+        if self.exchange_table == "flat":
+            return 1.0
         if self.exchange_table == "ladder":
             worth = {COMMON: 1.0, KEY: self.strong ** 2}
             return worth.get(a, self.strong) / worth.get(b, self.strong)
@@ -120,8 +154,14 @@ AS_WRITTEN = Rules()
 OLD_GIFTS = Rules(gift_rule="plain", gift_max_one=False, gift_recovers=True,
                   exchange_recovers=True)
 PROPOSED = Rules(key_mode="key", gift_below_price=True, cap_full=True, spill=True)
-# AGREED 26 December 2026: one clock, speed and recovery as rates with a unit.
-# Scenarios have to go through rates() first. AS_WRITTEN is the same without it,
-# kept because the first findings were made with it.
-AGREED = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
-PRESETS = {"agreed": AGREED, "as_written": AS_WRITTEN, "proposed": PROPOSED}
+# Agreed on 26 December 2026 and partly replaced a day later; the campaign
+# generator and the experiments of that day were made with it.
+FIRST_CLOCK = AS_WRITTEN.with_(clock="rate", recover_per_tick=True)
+# The rules document as of 27 December 2026. Scenarios go through rates() first.
+# On trial in it: flat gifts, stealing.
+AGREED = AS_WRITTEN.with_(
+    clock="rate", whole_units=True, recovery="landing", committed_first=True,
+    initiative="total", finite_sources=True, must_perceive=True, leaving="one",
+    exchange_table="ring", gift_types="flat", opens_empty=True)
+PRESETS = {"agreed": AGREED, "first_clock": FIRST_CLOCK, "as_written": AS_WRITTEN,
+           "proposed": PROPOSED}

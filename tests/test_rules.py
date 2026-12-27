@@ -411,7 +411,7 @@ def test_no_easing_changes_nothing():
 
 def test_ambushers_do_not_cure_the_dragon_of_its_hunger():
     from rxp.campaign import Desk, build
-    from rxp.rules import AGREED
+    from rxp.rules import FIRST_CLOCK as AGREED
     log = play(build(Desk(threat=1.2), seed=3, together=True), AGREED, 1, log=True)["log"]
     assert any("arrives at mountain pass" in line and "Dragon" in line for _, line in log)
     assert not any("Ambushers" in line and "on Hunger" in line for _, line in log)
@@ -432,3 +432,90 @@ def test_running_away_costs_one_last_blow():
     left = {rule: 18 - tries(place(1, bed=False), leaves_after(1), rule, 1)[0]["lost"]["Knight"]
             for rule in ("stay", "one", "gone")}
     assert left == {"stay": 0, "one": 6, "gone": 12}
+
+
+# ---- 27 December 2026: the simulator in line with the rules document -------
+from rxp.rules import AGREED as NOW
+
+
+def char(name, typ, amount, speed, fixed=0, variable=0, level=1):
+    return dict(name=name, type=typ, amount=amount, speed=speed, fixed=fixed, variable=variable, level=level)
+
+
+def table(a, b, acts, rules=NOW, policy_b="passive", **kw):
+    """A acts by script on B; both know each other's types."""
+    spec = {"clock": "rate", "settings": [{"name": "here", "scale": 1}], "max_ticks": 500,
+            "entities": [{"name": "A", "chars": a}, {"name": "B", "chars": b}]}
+    g = Game(spec, rules, 0, {n: script(*x) for n, x in acts.items()} | {n: script() for n in "AB" if n not in acts}, log=True)
+    for x, y in ("AB", "BA"):
+        e = g.world.entities[x]
+        e.known |= {(y, c.name, "type") for c in g.world.entities[y].chars.values()}
+    g.result_ = g.run()
+    return g, g.world.entities["A"], g.world.entities["B"]
+
+
+def test_recovery_comes_once_when_the_action_lands():
+    g, a, b = table([char("a", "physical", 10, 1, fixed=2)], [char("b", "physical", 99, 1)], {"A": [harm(6, pool="b")]})
+    assert (a.total, a.xp, b.total) == (6, 4, 87)  # six ticks of work, one recovery
+
+
+def test_a_hit_drains_the_committed_resources_first():
+    # B swings 6 of 12 for 6 ticks; A takes 4 off it first, so 2 of the 6 land.
+    g, a, b = table([char("a", "physical", 30, 2)], [char("b", "physical", 12, 1)],
+                    {"A": [harm(2, pool="b")], "B": [harm(6, to="A", with_="b", pool="a")]})
+    assert a.total == 30 - 2 - 4 and b.total == 12 - 4 - 2
+
+
+def test_a_drained_action_fails_and_costs_nothing_more():
+    g, a, b = table([char("a", "physical", 30, 3)], [char("b", "physical", 12, 1)],
+                    {"A": [harm(3, pool="b")], "B": [harm(6, to="A", with_="b", pool="a")]})
+    assert a.total == 27 and b.total == 6
+
+
+def test_the_first_strike_at_something_unknown_only_perceives_it():
+    spec = {"clock": "rate", "entities": [{"name": "A", "chars": [char("a", "physical", 10, 2)]},
+                                          {"name": "B", "chars": [char("ward", "supernatural", 10, 1, level=9)]}]}
+    g = Game(spec, NOW, 0, {"A": script(harm(2, pool="ward"), harm(2, pool="ward")), "B": script()})
+    g.run()
+    assert g.world.entities["B"].total == 9 and g.world.entities["A"].total == 6
+
+
+def test_what_moves_ignores_types_and_opens_an_empty_characteristic():
+    g, a, b = table([char("a", "physical", 10, 5, fixed=3)], [char("b", "supernatural", 4, 1)],
+                    {"A": [{"do": "gift", "with": "a", "to": "B", "into": "b", "put": 5}]})
+    assert (a.total, b.total, a.xp) == (5, 9, 0)
+    g, a, b = table([char("a", "physical", 10, 5)], [char("b", "supernatural", 4, 1)],
+                    {"A": [{"do": "gift", "with": "a", "to": "B", "put": 5}]})
+    new = b.chars["a"]
+    assert (new.amount, new.speed, new.level, new.fixed) == (5, 0, 0, 0)
+
+
+@pytest.mark.parametrize("how,tick", [("double", 4), ("level", 1), ("level_slows", 5), ("same", 2)])
+def test_stealing(how, tick):
+    steal = {"do": "steal", "with": "a", "to": "B", "pool": "coins", "put": 4}
+    g, a, b = table([char("a", "physical", 10, 2, fixed=1)], [char("coins", "economic", 20, 1, level=3)],
+                    {"A": [steal]}, NOW.with_(steal_time=how))
+    # Spends 4, recovers 1, takes 8 in a type it didn't have; only the 3 it lost teach.
+    assert g.log[0][0] == tick * 10
+    assert (a.chars["a"].amount, a.chars["coins"].amount, a.chars["coins"].speed) == (7, 8, 0)
+    assert (a.xp, b.xp, b.total) == (3, 0, 12)
+
+
+def test_heroes_know_only_what_they_saw():
+    from rxp.heroes import guess
+    spec = {"clock": "rate", "entities": [{"name": "A", "chars": [char("a", "physical", 10, 2)]},
+                                          {"name": "B", "chars": [char("b", "supernatural", 77, 1)]}]}
+    g = Game(spec, NOW, 0, {"A": script(), "B": script()})
+    a, b = g.world.entities["A"], g.world.entities["B"]
+    assert guess(a, b, b.chars["b"]).amount == 10
+    a.known.add(("B", "b", "all"))
+    assert guess(a, b, b.chars["b"]).amount == 77
+
+
+def test_a_whole_errand_runs_without_an_illegal_action():
+    from rxp.steal_experiments import errand as trip
+    hero = [char("a", "physical", 14, 2, 1, 1, 4)]
+    foe = [char("c", "psychological", 24, 3, 2, 1, 6)]
+    for seed in range(20):
+        log = play(trip(hero, hero, foe), NOW, seed, log=True)["log"]
+        assert log

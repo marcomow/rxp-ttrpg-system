@@ -20,7 +20,7 @@ from . import sheets
 from .batch import run_many, summary
 from .build import build as build_sheet
 from .rates import TICK, rates
-from .rules import AGREED, AS_WRITTEN
+from .rules import FIRST_CLOCK as AGREED, AS_WRITTEN
 
 THEMES = {
     "dragon": {

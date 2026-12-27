@@ -12,7 +12,7 @@ from .build import OPEN_COST, OPEN_WITH, choose, price
 from .model import Characteristic, World
 
 TICK = 10
-INTERACTIONS = ("harm", "gift", "exchange", "perceive")
+INTERACTIONS = ("harm", "gift", "exchange", "perceive", "steal")
 
 
 class IllegalAction(ValueError):
@@ -30,6 +30,7 @@ class Game:
     def __init__(self, spec, rules, seed=0, policies=None, log=False):
         from .policies import make
         self.world, self.rules = World(spec), rules
+        self.did = {}  # (who, what): how often it was declared
         self.rng = random.Random(seed)
         self.tick = 0
         self.pending = {}
@@ -45,7 +46,7 @@ class Game:
         self._movers = [n for n, p in self.policies.items() if p is not None]
         self._undecided = [e for e in self.world.entities.values() if e.joins]
         self._sources = [(e, c) for e in self.world.entities.values()
-                         for c in e.chars.values() if c.refill_every]
+                         for c in e.chars.values() if c.refill_every and not rules.finite_sources]
         for n in self._movers:
             self._see(self.world.entities[n])
 
@@ -59,6 +60,8 @@ class Game:
                 if o is not e and o.setting == e.setting and o.out_at is None]
 
     def order(self, e):
+        if self.rules.initiative == "total":
+            return (-e.total, -sum(c.speed for c in e.chars.values()), self._tiebreak[e.name])
         return (-e.initiative, -e.total, self._tiebreak[e.name])
 
     def open_goals(self):
@@ -69,21 +72,34 @@ class Game:
     def _see(self, e):
         """Free perception on entering a setting: same type, level >= target."""
         for o in self.here(e):
-            for c in o.chars.values():
-                same = [m.level for m in e.chars.values() if m.type == c.type]
-                if same:
-                    e.known.add((o.name, c.name, "type"))
-                    if max(same) >= c.level:
-                        e.known.add((o.name, c.name, "all"))
+            self._glance(e, o)
+            if self.rules.must_perceive:
+                self._glance(o, e)
+
+    @staticmethod
+    def _glance(e, o):
+        for c in o.chars.values():
+            same = [m.level for m in e.chars.values() if m.type == c.type]
+            if same:
+                e.known.add((o.name, c.name, "type"))
+                if max(same) >= c.level:
+                    e.known.add((o.name, c.name, "all"))
 
     def local(self, e):
         """World ticks in one local tick of `e`."""
         return e.scale or self.world.settings[e.setting].scale
 
-    def duration(self, e, c, put):
-        """World ticks until `put` lands."""
+    def duration(self, e, c, put, stolen=None):
+        """World ticks until `put` lands. `stolen`: the characteristic to steal from."""
+        units = math.ceil(put / c.speed)
+        if stolen is not None:
+            how = self.rules.steal_time
+            units = {"double": 2 * units, "level_slows": units + stolen.level, "same": units,
+                     "level": math.ceil(put / (c.speed + stolen.level))}[how]
         if not self.rate:
-            return math.ceil(put / c.speed) * self.local(e)
+            return units * self.local(e)
+        if self.rules.whole_units or stolen is not None:
+            return units * c.per
         n = max(1, math.ceil(put * c.per / c.speed))
         if self.rules.zoom_out == "lump":
             size = self.local(e)
@@ -120,14 +136,17 @@ class Game:
                 raise IllegalAction("only a gift can hand over a whole characteristic, with all it holds")
             self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, 1), self.tick)
             return
-        need = {"gift": "into", "exchange": "want", "perceive": "pool"}.get(do)
+        need = {"gift": "into", "exchange": "want", "perceive": "pool", "steal": "pool"}.get(do)
+        if do == "gift" and self.rules.opens_empty:
+            need = None
         if need and act.get(need) not in t.chars:
             raise IllegalAction(f"{do} needs {need!r}: one of {list(t.chars)}")
         if do == "harm" and act.get("pool") is not None and act["pool"] not in t.chars:
             raise IllegalAction(f"{t.name} has no {act['pool']!r}")
         if do == "exchange" and act["want"] not in t.accepts:
             raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
-        self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, put), self.tick)
+        stolen = t.chars[act["pool"]] if do == "steal" else None
+        self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, put, stolen), self.tick)
 
     def _set_off(self, e):
         """On the road nobody new can reach `e`: a place of its own."""
@@ -141,7 +160,7 @@ class Game:
 
     def _parting(self, p, t):
         """Was this blow already on its way when `t` left?"""
-        if t.left is None or p.act["do"] != "harm":
+        if t.left is None or p.act["do"] not in ("harm", "steal"):
             return False
         start, when, blows = t.left
         if p.actor.setting != start or p.start > when or blows < 1:
@@ -164,17 +183,35 @@ class Game:
         c = e.chars[act["with"]]
         t = self.world.entities[act["to"]]
         put = min(act["put"], c.amount)
+        if self.rules.same_tick == "together" and act["do"] == "harm":
+            put = self._ready.get(e.name, put)
         if put <= 0 or t.out_at is not None or t.setting != e.setting and not self._parting(p, t):
             self.note(f"{e.name}'s action fails")
             return None
         if act["do"] == "harm" and t.side == e.side:
             # Won over while the blow was on its way: nobody finishes it.
             return None
+        if self.rules.must_perceive and act["do"] in ("harm", "steal"):
+            x = t.chars[act["pool"]] if act.get("pool") else self._pool(t, c, act, set())
+            if x is None or x.amount <= 0:
+                self.note(f"{e.name}'s action finds nothing left")
+                return None
+            act = {**act, "pool": x.name}
+            if (t.name, x.name, "type") not in e.known:
+                return self._perceive(e, c, t, put, act)
         return getattr(self, "_" + act["do"])(e, c, t, put, act)
 
     def _spend(self, e, c, n):
         c.amount -= n
         e.spent += n
+
+    def _drain(self, t, x, hit):
+        """Take `hit` out of a characteristic, committed Resources first."""
+        x.amount -= hit
+        x.hurt += hit
+        p = self.pending.get(t.name)
+        if self.rules.committed_first and p and p.act.get("with") == x.name:
+            p.act = {**p.act, "put": max(0, p.act["put"] - hit)}
 
     def _pool(self, t, c, act, tried):
         left = [x for x in t.chars.values() if x.amount > 0 and x.name not in tried]
@@ -194,8 +231,9 @@ class Game:
         return max(left, key=lambda x: (self.rules.mult(c.type, x.type), x.amount))
 
     def _harm(self, e, c, t, put, act):
-        self._spend(e, c, put)
         r, tried, power, dealt, first = self.rules, set(), float(put), 0, None
+        put = min(put, c.amount)
+        self._spend(e, c, put)
         while power > 0:
             x = self._pool(t, c, act, tried)
             if x is None:
@@ -206,7 +244,7 @@ class Game:
             eff = m if r.efficiency_on == "effect" else 1.0
             guard = x.level if r.level_guards else 0
             hit = min(x.amount, max(0, r.round(power * eff) - guard))
-            x.amount -= hit
+            self._drain(t, x, hit)
             dealt += hit
             tried.add(x.name)
             e.known.add((t.name, x.name, "type"))
@@ -219,6 +257,20 @@ class Game:
         self.note(f"{e.name} puts {put} {c.name} on {t.name}: -{dealt} (left {t.total})")
         return c, put, first if first is not None else 1.0
 
+    def _steal(self, e, c, t, put, act):
+        """TRIAL: what harm would remove goes to the thief. Spending teaches,
+        what moves doesn't."""
+        self._spend(e, c, put)
+        x = t.chars[act["pool"]]
+        m = self.rules.mult(c.type, x.type)
+        hit = min(x.amount, self.rules.round(put * m))
+        self._drain(t, x, hit)
+        self._receive(e, x, hit)
+        t.hit_by = e.name
+        self.created["burned"] -= put
+        self.note(f"{e.name} spends {put} {c.name} and steals {hit} {x.name} from {t.name}")
+        return c, put, m
+
     def _gift(self, e, c, t, put, act):
         if act.get("whole"):
             # An item changes hands: the characteristic itself moves.
@@ -230,7 +282,11 @@ class Game:
             self.note(f"{e.name} gives {t.name} the {name} ({c.type}, {c.amount} Resources)")
             return None
         self._spend(e, c, put)
-        x, rule = t.chars[act["into"]], self.rules.gift_rule
+        x, rule = t.chars.get(act.get("into")), self.rules.gift_rule
+        if x is None:
+            self._receive(t, c, put)
+            self.note(f"{e.name} gives {put} {c.name} to {t.name}")
+            return c, put, None
         m = self.rules.gift_mult(c.type, x.type)
         inside = rule == "group" and t.side == e.side
         if inside:
@@ -281,7 +337,8 @@ class Game:
             # Never overwrite something else that has the same name.
             name = like.name if like.name not in e.chars else f"{like.name} ({like.type})"
             mine = e.chars[name] = Characteristic(name, like.type, 0,
-                                                       like.level, speed=like.speed)
+                                                       0 if self.rules.opens_empty else like.level,
+                                                       speed=0 if self.rules.opens_empty else like.speed)
         mine.amount += n
         e.gained += n
 
@@ -465,6 +522,8 @@ class Game:
                 act = self.policies[e.name](self, e)
                 self.orders[e.name] = (act, self.tick + self.local(e) - self.tick % self.local(e))
             self.declare(e, act)
+            key = (e.name, act["do"])
+            self.did[key] = self.did.get(key, 0) + 1
 
     def _leaving(self, e):
         return any(p.actor is e and p.act["do"] == "travel" for p in self.pending.values())
@@ -529,6 +588,10 @@ class Game:
             due = sorted((p for p in self.pending.values() if p.due == self.tick),
                          key=lambda p: self.order(p.actor))
             landed = []
+            # What each action holds as the tick begins ("together" only).
+            self._ready = {p.actor.name: min(p.act["put"], p.actor.chars[p.act["with"]].amount)
+                           for p in due if "with" in p.act}
+            by_clock = self.rate and self.rules.recovery == "clock"
             for p in due:
                 res = self._land(p)
                 if res:
@@ -536,17 +599,17 @@ class Game:
                     inside = p.act["do"] == "exchange" or (
                         p.act["do"] == "gift" and
                         (self.rules.gift_rule in ("net", "moved") or self.world.entities[p.act["to"]].side == p.actor.side))
-                    if self.rate and res[2] is not None:
+                    if by_clock and res[2] is not None:
                         self._owe(res[0], res[1], p.start)
                     landed.append((p.actor, *res, inside))
             for k in [k for k, p in self.pending.items() if p.due == self.tick]:
                 del self.pending[k]
             if self.rules.out_check == "before":
                 self._out()
-            if self.rate:
+            if by_clock:
                 self._recover_by_clock()
             for e, c, spent, m, inside in landed:
-                if e.out_at is None and not (self.rate and m is not None):
+                if e.out_at is None and not (by_clock and m is not None):
                     self._recover(e, c, spent, m, inside)
             self._out()
             for e, *_ in landed:
@@ -577,7 +640,7 @@ class Game:
                 "spent": {n: w.entities[n].spent for n in self._movers},
                 "xp": {n: w.entities[n].xp_total for n in self._movers},
                 "goals": {g.name: g.met_at for g in w.goals.values()},
-                "created": dict(self.created)}
+                "created": dict(self.created), "did": dict(self.did)}
 
 
 def play(spec, rules, seed=0, policies=None, log=False):

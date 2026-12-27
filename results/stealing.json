@@ -1,0 +1,305 @@
+{
+ "handing": {
+  "flat": {
+   "same": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "wrong": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ]
+  },
+  "halved": {
+   "same": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "wrong": [
+    20,
+    19,
+    19,
+    18,
+    18,
+    17,
+    17,
+    16,
+    16,
+    15,
+    15
+   ]
+  },
+  "doubled": {
+   "same": [
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40
+   ],
+   "wrong": [
+    20,
+    19,
+    21,
+    20,
+    22,
+    21,
+    23,
+    22,
+    24,
+    23,
+    25
+   ]
+  }
+ },
+ "circle": [
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  512,
+  1024,
+  2048,
+  4096
+ ],
+ "errand": {
+  "flat": {
+   "won": 0.898,
+   "gifts": 3.83
+  },
+  "halved": {
+   "won": 0.878,
+   "gifts": 3.89
+  },
+  "doubled": {
+   "won": 0.876,
+   "gifts": 2.47
+  }
+ },
+ "duels": {
+  "double 0": {
+   "score": 0.498,
+   "steals": 0.009,
+   "ticks": 7,
+   "left": 15.7
+  },
+  "double 0.25": {
+   "score": 0.499,
+   "steals": 0.045,
+   "ticks": 7,
+   "left": 15.7
+  },
+  "double 0.5": {
+   "score": 0.497,
+   "steals": 0.118,
+   "ticks": 8,
+   "left": 15.7
+  },
+  "double 1": {
+   "score": 0.394,
+   "steals": 0.415,
+   "ticks": 9,
+   "left": 16.5
+  },
+  "level 0": {
+   "score": 0.771,
+   "steals": 0.429,
+   "ticks": 5,
+   "left": 31.5
+  },
+  "level 0.25": {
+   "score": 0.815,
+   "steals": 0.801,
+   "ticks": 6,
+   "left": 34.5
+  },
+  "level 0.5": {
+   "score": 0.812,
+   "steals": 0.803,
+   "ticks": 5,
+   "left": 34.7
+  },
+  "level 1": {
+   "score": 0.822,
+   "steals": 0.807,
+   "ticks": 5,
+   "left": 34.7
+  },
+  "level_slows 0": {
+   "score": 0.498,
+   "steals": 0.008,
+   "ticks": 7,
+   "left": 15.7
+  },
+  "level_slows 0.25": {
+   "score": 0.498,
+   "steals": 0.013,
+   "ticks": 7,
+   "left": 15.7
+  },
+  "level_slows 0.5": {
+   "score": 0.498,
+   "steals": 0.029,
+   "ticks": 7,
+   "left": 15.7
+  },
+  "level_slows 1": {
+   "score": 0.47,
+   "steals": 0.089,
+   "ticks": 7,
+   "left": 16
+  },
+  "double only": {
+   "score": 0.192,
+   "steals": 0.849,
+   "ticks": 10,
+   "left": 24.1
+  },
+  "level only": {
+   "score": 0.822,
+   "steals": 0.807,
+   "ticks": 5,
+   "left": 34.7
+  },
+  "level_slows only": {
+   "score": 0.032,
+   "steals": 0.741,
+   "ticks": 9,
+   "left": 15.5
+  },
+  "none 0": {
+   "score": 0.499,
+   "steals": 0.0,
+   "ticks": 7,
+   "left": 15.7
+  }
+ },
+ "robbery": {
+  "harm": {
+   "gain": -6.5,
+   "ticks": 14.6,
+   "done": 0.99
+  },
+  "double": {
+   "gain": 17.5,
+   "ticks": 26.6,
+   "done": 0.99
+  },
+  "level": {
+   "gain": 16.0,
+   "ticks": 11.2,
+   "done": 0.99
+  },
+  "level_slows": {
+   "gain": 17.1,
+   "ticks": 28.1,
+   "done": 0.99
+  }
+ },
+ "first": {
+  "one more, goes first": 0.854,
+  "one more, goes second": 0.116,
+  "one more, both land": 0.568
+ },
+ "heroes": {
+  "old against new": {
+   "score": 0.488,
+   "perceives": 0.172,
+   "trades": 0,
+   "ticks": 8.1,
+   "left": 0,
+   "left the place": 0
+  },
+  "sees everything against new": {
+   "score": 0.612,
+   "perceives": 0.197,
+   "trades": 0,
+   "ticks": 7.4,
+   "left": 0,
+   "left the place": 0
+  },
+  "stays, foe follows": {
+   "score": 0.603,
+   "perceives": 0.136,
+   "trades": 0,
+   "ticks": 9.0,
+   "left": 2.8,
+   "left the place": 0
+  },
+  "leaves, foe follows": {
+   "score": 0.637,
+   "perceives": 0.134,
+   "trades": 0,
+   "ticks": 12.4,
+   "left": 3.6,
+   "left the place": 0.73
+  },
+  "leaves, foe stays": {
+   "score": 0.68,
+   "perceives": 0.125,
+   "trades": 0,
+   "ticks": 14.5,
+   "left": 5.0,
+   "left the place": 0.73
+  },
+  "lock, no trade": {
+   "score": 1,
+   "perceives": 0.043,
+   "trades": 0,
+   "ticks": 17.1,
+   "left": 20,
+   "left the place": 0
+  },
+  "lock, trade by type": {
+   "score": 1,
+   "perceives": 0.048,
+   "trades": 6.08,
+   "ticks": 21.7,
+   "left": 18.3,
+   "left the place": 0
+  },
+  "lock, trade 1:1": {
+   "score": 1,
+   "perceives": 0.043,
+   "trades": 6,
+   "ticks": 23.1,
+   "left": 20,
+   "left the place": 0
+  }
+ }
+}
