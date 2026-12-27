@@ -5,7 +5,7 @@ Run with: python -m rxp.share_experiments   (writes results/share.json)
 One adventure for three to five heroes, with one and two as edge cases: a foe who hunts them, a bed that runs out
 and a child who is ill with something rare. The heroes always beat the foe
 first. Then the elder heals the child with medicine, or the heroes do it
-themselves with ordinary Resources.
+themselves with Resources of other types.
 """
 import json
 from statistics import mean
