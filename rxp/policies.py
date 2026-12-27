@@ -450,6 +450,18 @@ def hands_over(goal, item):
     return policy
 
 
+def cures(goal, item, who, into):
+    """Positive, once a goal is met: spends its own `item` on somebody."""
+    def policy(game, e):
+        c, g, t = e.chars[item], game.world.goals[goal], game.world.entities[who]
+        put = min(c.amount, c.speed)
+        if g.met_at is None or put < 1 or t.setting != e.setting:
+            return WAIT
+        return {"do": "gift", "with": item, "to": who, "into": into, "put": put}
+    policy.peaceful = True
+    return policy
+
+
 def thanks(trouble):
     """Positive, once its trouble is over: gives all it has to a hero there."""
     def policy(game, e):
@@ -574,7 +586,7 @@ def make(name):
         return afflict(name.split(":", 1)[1])
     kind, _, arg = name.partition(":")
     if arg:
-        return {"nature": nature, "thanks": thanks, "hands_over": lambda a: hands_over(*a.split("/", 1)), "defend": lambda x: neutral(float(x)), "weather": lambda who: nature(who, foe=False), "feed": feed,
+        return {"nature": nature, "thanks": thanks, "hands_over": lambda a: hands_over(*a.split("/", 1)), "cures": lambda a: cures(*a.split("/")), "defend": lambda x: neutral(float(x)), "weather": lambda who: nature(who, foe=False), "feed": feed,
                 "won_over": lambda n: won_over(int(n)),
                 "shy": lambda n: won_over(int(n), shy=True),
                 "recruit": lambda n: recruit(int(n))}[kind](arg)

@@ -10,7 +10,7 @@ from rxp.engine import Game, IllegalAction, play
 from rxp.model import World, load
 from rxp.play import step
 from rxp.experiments import one
-from rxp.rules import AS_WRITTEN, BASE, COMMON, KEY, OLD_GIFTS, PROPOSED, TYPES
+from rxp.rules import AGREED, AS_WRITTEN, BASE, COMMON, KEY, OLD_GIFTS, PROPOSED, TYPES
 from rxp.zoom import zoom
 
 
@@ -555,3 +555,22 @@ def test_the_rare_type_can_have_a_multiplier_of_its_own():
     assert r.mult("physical", "social") == 2  # the ring is untouched
     assert (r.gift_mult(KEY, "physical"), r.gift_mult("physical", KEY), r.gift_mult(KEY, KEY)) == (0.2, 0.2, 1)
     assert (r.price("economic", KEY), r.price(KEY, "economic")) == (0.2, 0.2)
+
+
+def test_challenges_scale_with_the_party_and_the_elder_heals_only_after_the_foe():
+    from rxp.engine import Game
+    from rxp.share_experiments import adventure, scaled
+    from rxp.steal_experiments import sheet
+    heroes, foe = [sheet(), sheet()], sheet()
+    total = sum(c["amount"] for h in heroes for c in h)
+    assert sum(c["amount"] for c in scaled(foe, 37)) == 37
+    spec = adventure(heroes, foe, 0.5, 0.10, True)
+    size = {e["name"]: sum(c["amount"] for c in e["chars"]) for e in spec["entities"]}
+    assert (size["Foe"], size["Bed"]) == (round(0.5 * total), round(0.25 * total))
+    for seed in range(20):
+        g = Game(spec, AGREED, seed)
+        r = g.run()
+        if r["end"] == "goal":
+            assert g.world.goals["foe"].met_at < g.world.goals["child"].met_at
+        else:
+            assert g.world.goals["foe"].met_at is None
