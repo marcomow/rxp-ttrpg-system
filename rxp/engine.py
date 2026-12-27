@@ -30,6 +30,8 @@ class Game:
     def __init__(self, spec, rules, seed=0, policies=None, log=False):
         from .policies import make
         self.world, self.rules = World(spec), rules
+        self._met, self._ready = {}, {}
+        self.last = {}  # everybody's last blow, seen by all
         self.did = {}  # (who, what): how often it was declared
         self.rng = random.Random(seed)
         self.tick = 0
@@ -94,6 +96,11 @@ class Game:
         units = math.ceil(put / c.speed)
         if stolen is not None:
             how = self.rules.steal_time
+            slow = c.speed - stolen.level
+            if how == "minus_1":
+                slow = max(1, slow)
+            if how in ("minus", "minus_1"):
+                return math.ceil(put / slow) * c.per if slow > 0 else None
             units = {"double": 2 * units, "level_slows": units + stolen.level, "same": units,
                      "level": math.ceil(put / (c.speed + stolen.level))}[how]
         if not self.rate:
@@ -146,7 +153,10 @@ class Game:
         if do == "exchange" and act["want"] not in t.accepts:
             raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
         stolen = t.chars[act["pool"]] if do == "steal" else None
-        self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, put, stolen), self.tick)
+        lasts = self.duration(e, c, put, stolen)
+        if lasts is None:
+            raise IllegalAction(f"{c.name} is too slow to steal {act['pool']}")
+        self.pending[e.name] = Pending(e, act, self.tick + lasts, self.tick)
 
     def _set_off(self, e):
         """On the road nobody new can reach `e`: a place of its own."""
@@ -183,7 +193,7 @@ class Game:
         c = e.chars[act["with"]]
         t = self.world.entities[act["to"]]
         put = min(act["put"], c.amount)
-        if self.rules.same_tick == "together" and act["do"] == "harm":
+        if self.rules.same_tick != "order" and act["do"] in ("harm", "steal"):
             put = self._ready.get(e.name, put)
         if put <= 0 or t.out_at is not None or t.setting != e.setting and not self._parting(p, t):
             self.note(f"{e.name}'s action fails")
@@ -204,6 +214,24 @@ class Game:
     def _spend(self, e, c, n):
         c.amount -= n
         e.spent += n
+
+    def effect(self, e, act, put):
+        """What a blow would remove, before anything meets it. 0: it only perceives."""
+        t, c = self.world.entities[act["to"]], e.chars[act["with"]]
+        x = t.chars.get(act.get("pool"))
+        if x is None or (t.name, x.name, "type") not in e.known:
+            return 0
+        return self.rules.round(put * self.rules.mult(c.type, x.type))
+
+    def _parry(self, due):
+        """Two who strike each other on the same tick: {who: what meets their blow}."""
+        blows = {p.actor.name: p for p in due if p.act["do"] in ("harm", "steal") and p.actor.out_at is None}
+        out = {}
+        for n, p in blows.items():
+            o = blows.get(p.act["to"])
+            if o and o.act["to"] == n:
+                out[n] = self.effect(o.actor, o.act, self._ready[o.actor.name])
+        return out
 
     def _drain(self, t, x, hit):
         """Take `hit` out of a characteristic, committed Resources first."""
@@ -243,7 +271,7 @@ class Game:
                 first = m
             eff = m if r.efficiency_on == "effect" else 1.0
             guard = x.level if r.level_guards else 0
-            hit = min(x.amount, max(0, r.round(power * eff) - guard))
+            hit = min(x.amount, max(0, r.round(power * eff) - guard - self._met.get(e.name, 0)))
             self._drain(t, x, hit)
             dealt += hit
             tried.add(x.name)
@@ -260,10 +288,11 @@ class Game:
     def _steal(self, e, c, t, put, act):
         """TRIAL: what harm would remove goes to the thief. Spending teaches,
         what moves doesn't."""
-        self._spend(e, c, put)
         x = t.chars[act["pool"]]
         m = self.rules.mult(c.type, x.type)
-        hit = min(x.amount, self.rules.round(put * m))
+        hit = min(x.amount, max(0, self.rules.round(put * m) - self._met.get(e.name, 0)))
+        put = min(put, c.amount)
+        self._spend(e, c, put)
         self._drain(t, x, hit)
         self._receive(e, x, hit)
         t.hit_by = e.name
@@ -522,6 +551,8 @@ class Game:
                 act = self.policies[e.name](self, e)
                 self.orders[e.name] = (act, self.tick + self.local(e) - self.tick % self.local(e))
             self.declare(e, act)
+            if act["do"] in ("harm", "steal"):
+                self.last[e.name] = act
             key = (e.name, act["do"])
             self.did[key] = self.did.get(key, 0) + 1
 
@@ -591,6 +622,7 @@ class Game:
             # What each action holds as the tick begins ("together" only).
             self._ready = {p.actor.name: min(p.act["put"], p.actor.chars[p.act["with"]].amount)
                            for p in due if "with" in p.act}
+            self._met = self._parry(due) if self.rules.same_tick == "parry" else {}
             by_clock = self.rate and self.rules.recovery == "clock"
             for p in due:
                 res = self._land(p)

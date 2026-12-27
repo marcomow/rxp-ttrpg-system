@@ -51,6 +51,20 @@ def sizes(c, top, extra=0):
     return sorted(p for p in out if 1 <= p <= top)
 
 
+def expected(game, e, t):
+    """(blow, when it lands) that `t` has on its way to `e`, or else the last one
+    seen, taken to come again."""
+    p = game.pending.get(t.name)
+    if p:
+        act, due = p.act, p.due
+    else:
+        act = game.last.get(t.name)
+        if act is None or t.chars[act["with"]].amount < act["put"]:
+            return None
+        due = game.tick + game.duration(t, t.chars[act["with"]], act["put"])
+    return (act, due) if act["do"] in ("harm", "steal") and act["to"] == e.name else None
+
+
 def options(game, e, targets, steals=True, only=None, greed=1.0, harms=True):
     """(score, action, hit per tick) for everything `e` could do to `targets`."""
     r, me = game.rules, max(1, e.total)
@@ -79,14 +93,23 @@ def options(game, e, targets, steals=True, only=None, greed=1.0, harms=True):
                         hit = min(g.amount, r.round(put * m))
                         if hit < 1:
                             continue
-                        d = game.duration(e, c, put, g if do == "steal" else None)
-                        value = hit / total - (put - back(c, put)) / me
+                        # With "minus" whoever tries sees at once that it is too slow.
+                        real = x if r.steal_time.startswith("minus") else g
+                        d = game.duration(e, c, put, real if do == "steal" else None)
+                        if d is None:
+                            continue
+                        met = 0
+                        blow = expected(game, e, t) if r.same_tick == "parry" else None
+                        if blow and blow[1] == game.tick + d:
+                            full, theirs = hit, game.effect(t, blow[0], blow[0]["put"])
+                            hit, met = max(0, hit - theirs), min(full, theirs)
+                        value = (hit / total) + (met - put + back(c, put)) / me
                         if do == "steal":
                             value += greed * hit / me
                         if hit >= total:
                             value += 1
                         if (flying and flying.act.get("with") == x.name and flying.act["do"] in ("harm", "steal")
-                                and knows(e, t, x) and game.tick + d < flying.due + (game.order(e) < game.order(t))):
+                                and knows(e, t, x) and game.tick + d < flying.due + (r.same_tick == "order" and game.order(e) < game.order(t))):
                             aim = e.chars.get(flying.act.get("pool")) if flying.act["to"] == e.name else None
                             if aim:
                                 value += min(hit, flying.act["put"]) * r.mult(x.type, aim.type) / me

@@ -52,7 +52,7 @@ class Rules:
     # Whether recovery and gifts stop at a characteristic's full value.
     cap_full: bool = False
     # Exchange prices: "ladder" (common < base < key), "ring" (the type ring)
-    # or "flat" (1:1).
+    # "flat" (1:1) or "weak" (1:1, half into a type yours is weak against).
     exchange_table: str = "ladder"
     # Who picks the pool that harm comes out of: attacker, defender, in_flight.
     harm_pool: str = "attacker"
@@ -87,7 +87,8 @@ class Rules:
     # speed, then a coin).
     initiative: str = "value"
     # TRIAL: two blows on the same tick: "order" (the first one drains the other)
-    # or "together" (both land as they were).
+    # "together" (both land as they were) or "parry" (two who strike each other
+    # cancel out: only the difference between the two effects lands).
     same_tick: str = "order"
     # Sources never refill.
     finite_sources: bool = False
@@ -101,7 +102,9 @@ class Rules:
     opens_empty: bool = False
     # TRIAL: how long stealing takes. "double": twice as long as harm. "level":
     # speed + the level of what is stolen from. "level_slows": as long as harm
-    # plus one unit per level. "same": as long as harm.
+    # plus one unit per level. "same": as long as harm. "minus": speed minus
+    # the level of what is stolen from; at 0 or less it can't be stolen.
+    # "minus_1": the same, but never slower than 1.
     steal_time: str = "double"
     xp_per_loss: float = 1.0
     level_cost: int = 10
@@ -138,6 +141,8 @@ class Rules:
         """How many `b` one `a` buys."""
         if self.exchange_table == "flat":
             return 1.0
+        if self.exchange_table == "weak":
+            return min(1.0, self.mult(a, b))
         if self.exchange_table == "ladder":
             worth = {COMMON: 1.0, KEY: self.strong ** 2}
             return worth.get(a, self.strong) / worth.get(b, self.strong)

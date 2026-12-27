@@ -519,3 +519,30 @@ def test_a_whole_errand_runs_without_an_illegal_action():
     for seed in range(20):
         log = play(trip(hero, hero, foe), NOW, seed, log=True)["log"]
         assert log
+
+
+def test_two_who_strike_each_other_cancel_out():
+    def met(x, y):
+        return table([char("a", "physical", 10, 5)], [char("b", "physical", 10, 5)],
+                     {"A": [harm(x, pool="b")], "B": [harm(y, to="A", with_="b", pool="a")]},
+                     NOW.with_(same_tick="parry"))[1:]
+    a, b = met(5, 3)  # 10 against 6: 4 of it lands
+    assert (a.total, b.total) == (10 - 5, 10 - 3 - 4)
+    a, b = met(3, 3)
+    assert (a.total, b.total) == (7, 7)
+
+
+def test_speed_minus_level_makes_stealing_slow_or_impossible():
+    steal = {"do": "steal", "with": "a", "to": "B", "pool": "b", "put": 4}
+    for level, how, tick in ((1, "minus", 2), (2, "minus", 4), (5, "minus_1", 4)):
+        g, *_ = table([char("a", "physical", 10, 3)], [char("b", "physical", 30, 1, level=level)], {"A": [steal]},
+                      NOW.with_(steal_time=how))
+        assert g.log[0][0] == tick * 10
+    with pytest.raises(IllegalAction):
+        table([char("a", "physical", 10, 3)], [char("b", "physical", 30, 1, level=3)], {"A": [steal]},
+              NOW.with_(steal_time="minus"))
+
+
+def test_weakness_only_never_makes_anything_out_of_a_round_trip():
+    from rxp.parry_experiments import circles
+    assert circles(NOW.with_(exchange_table="weak")) == 8 < circles(NOW)
