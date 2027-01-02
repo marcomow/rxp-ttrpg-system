@@ -216,6 +216,7 @@ impl<'a> Game<'a> {
             Do::Steal => t.take,
             Do::Gift | Do::Exchange => t.give,
             Do::Perceive => t.reveal,
+            Do::Harm => t.destroy,
             _ => return units * c.per,
         };
         if t.micro { (units as f64 * times * c.per as f64 - 1e-9).ceil() as i64 }

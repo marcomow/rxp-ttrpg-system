@@ -1,0 +1,3450 @@
+{
+ "as agreed, 1 XP": {
+  "scenes 1-5": {
+   "steps": 0.133,
+   "grew": 0.098,
+   "xp": 2.081,
+   "done": 0.819,
+   "died": 0.025,
+   "free": 0.871,
+   "ticks": 11.867,
+   "fixed, variable, speed": [
+    1.9,
+    2.2,
+    1.9
+   ]
+  },
+  "6-10": {
+   "steps": 0.12,
+   "grew": 0.099,
+   "xp": 1.872,
+   "done": 0.838,
+   "died": 0.018,
+   "free": 0.898,
+   "ticks": 11.21,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "11-20": {
+   "steps": 0.105,
+   "grew": 0.089,
+   "xp": 1.785,
+   "done": 0.854,
+   "died": 0.013,
+   "free": 0.897,
+   "ticks": 10.573,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "21-30": {
+   "steps": 0.093,
+   "grew": 0.081,
+   "xp": 1.762,
+   "done": 0.866,
+   "died": 0.01,
+   "free": 0.892,
+   "ticks": 10.036,
+   "fixed, variable, speed": [
+    2.3,
+    2.8,
+    2.4
+   ]
+  },
+  "all": {
+   "steps": 0.11,
+   "grew": 0.09,
+   "xp": 1.854,
+   "done": 0.848,
+   "died": 0.015,
+   "free": 0.89,
+   "ticks": 10.797,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.8,
+   0.71,
+   0.64
+  ],
+  "wear down, others hit": {
+   "steps": 0.281,
+   "grew": 0.225,
+   "xp": 4.829,
+   "done": 0.521,
+   "died": 0.046,
+   "free": 0.896,
+   "ticks": 10.062,
+   "fixed, variable, speed": [
+    2.2,
+    2.7,
+    2.2
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.116,
+   "grew": 0.101,
+   "xp": 1.996,
+   "done": 0.993,
+   "died": 0.0,
+   "free": 0.891,
+   "ticks": 16.516,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.13,
+   "grew": 0.111,
+   "xp": 2.174,
+   "done": 0.991,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 17.345,
+   "fixed, variable, speed": [
+    2.2,
+    2.7,
+    2.3
+   ]
+  },
+  "take, others hit": {
+   "steps": 0.368,
+   "grew": 0.281,
+   "xp": 6.334,
+   "done": 0.31,
+   "died": 0.125,
+   "free": 0.886,
+   "ticks": 16.747,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.144,
+   "grew": 0.12,
+   "xp": 2.237,
+   "done": 0.983,
+   "died": 0.0,
+   "free": 0.894,
+   "ticks": 29.501,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.1
+   ]
+  },
+  "take, others give": {
+   "steps": 0.143,
+   "grew": 0.121,
+   "xp": 2.198,
+   "done": 0.982,
+   "died": 0.0,
+   "free": 0.892,
+   "ticks": 29.945,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 0.342,
+   "grew": 0.271,
+   "xp": 6.036,
+   "done": 0.293,
+   "died": 0.07,
+   "free": 0.875,
+   "ticks": 16.619,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.016,
+   "grew": 0.013,
+   "xp": 0.166,
+   "done": 0.697,
+   "died": 0.002,
+   "free": 0.888,
+   "ticks": 7.335,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others give": {
+   "steps": 0.021,
+   "grew": 0.015,
+   "xp": 0.188,
+   "done": 0.641,
+   "died": 0.0,
+   "free": 0.908,
+   "ticks": 7.512,
+   "fixed, variable, speed": [
+    2.0,
+    2.3,
+    2.0
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.118,
+   "grew": 0.101,
+   "xp": 2.179,
+   "done": 1.0,
+   "died": 0.021,
+   "free": 0.888,
+   "ticks": 3.382,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.008,
+   "grew": 0.008,
+   "xp": 0.158,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.887,
+   "ticks": 1.749,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.1
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.011,
+   "grew": 0.01,
+   "xp": 0.186,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 2.614,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.114,
+   "grew": 0.101,
+   "xp": 1.977,
+   "done": 1.0,
+   "died": 0.025,
+   "free": 0.897,
+   "ticks": 3.456,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.885,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 0.753,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "pays for acting": {
+   "steps": 0.26,
+   "grew": 0.204,
+   "xp": 4.985,
+   "done": 0.848,
+   "died": 0.024,
+   "free": 0.0,
+   "ticks": 9.559,
+   "fixed, variable, speed": [
+    1.9,
+    3.1,
+    4.3
+   ]
+  },
+  "acts for free": {
+   "steps": 0.091,
+   "grew": 0.076,
+   "xp": 1.469,
+   "done": 0.848,
+   "died": 0.014,
+   "free": 1.0,
+   "ticks": 10.949,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    1.9
+   ]
+  },
+  "steps in a whole life": 2.56,
+  "share of XP from being hit, from practice": [
+   0.554,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.01,
+   0.05,
+   0.1,
+   0.15,
+   0.37
+  ]
+ },
+ "give half, exact, 1 XP": {
+  "scenes 1-5": {
+   "steps": 0.134,
+   "grew": 0.098,
+   "xp": 2.085,
+   "done": 0.819,
+   "died": 0.025,
+   "free": 0.87,
+   "ticks": 11.205,
+   "fixed, variable, speed": [
+    1.9,
+    2.2,
+    1.9
+   ]
+  },
+  "6-10": {
+   "steps": 0.12,
+   "grew": 0.099,
+   "xp": 1.864,
+   "done": 0.839,
+   "died": 0.018,
+   "free": 0.898,
+   "ticks": 10.574,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "11-20": {
+   "steps": 0.105,
+   "grew": 0.089,
+   "xp": 1.784,
+   "done": 0.854,
+   "died": 0.013,
+   "free": 0.898,
+   "ticks": 9.918,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "21-30": {
+   "steps": 0.093,
+   "grew": 0.081,
+   "xp": 1.77,
+   "done": 0.867,
+   "died": 0.01,
+   "free": 0.89,
+   "ticks": 9.343,
+   "fixed, variable, speed": [
+    2.3,
+    2.8,
+    2.4
+   ]
+  },
+  "all": {
+   "steps": 0.11,
+   "grew": 0.09,
+   "xp": 1.856,
+   "done": 0.848,
+   "died": 0.015,
+   "free": 0.89,
+   "ticks": 10.133,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.8,
+   0.71,
+   0.64
+  ],
+  "wear down, others hit": {
+   "steps": 0.283,
+   "grew": 0.227,
+   "xp": 4.87,
+   "done": 0.521,
+   "died": 0.045,
+   "free": 0.895,
+   "ticks": 10.095,
+   "fixed, variable, speed": [
+    2.2,
+    2.7,
+    2.2
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.115,
+   "grew": 0.1,
+   "xp": 1.984,
+   "done": 0.993,
+   "died": 0.0,
+   "free": 0.891,
+   "ticks": 16.511,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.13,
+   "grew": 0.111,
+   "xp": 2.179,
+   "done": 0.992,
+   "died": 0.0,
+   "free": 0.885,
+   "ticks": 17.211,
+   "fixed, variable, speed": [
+    2.2,
+    2.7,
+    2.3
+   ]
+  },
+  "take, others hit": {
+   "steps": 0.37,
+   "grew": 0.282,
+   "xp": 6.41,
+   "done": 0.313,
+   "died": 0.124,
+   "free": 0.885,
+   "ticks": 16.788,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.144,
+   "grew": 0.121,
+   "xp": 2.239,
+   "done": 0.982,
+   "died": 0.0,
+   "free": 0.894,
+   "ticks": 29.568,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.1
+   ]
+  },
+  "take, others give": {
+   "steps": 0.143,
+   "grew": 0.121,
+   "xp": 2.189,
+   "done": 0.981,
+   "died": 0.0,
+   "free": 0.894,
+   "ticks": 29.809,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 0.342,
+   "grew": 0.271,
+   "xp": 6.024,
+   "done": 0.295,
+   "died": 0.07,
+   "free": 0.874,
+   "ticks": 15.35,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.016,
+   "grew": 0.013,
+   "xp": 0.167,
+   "done": 0.699,
+   "died": 0.002,
+   "free": 0.889,
+   "ticks": 3.677,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others give": {
+   "steps": 0.02,
+   "grew": 0.015,
+   "xp": 0.188,
+   "done": 0.641,
+   "died": 0.0,
+   "free": 0.908,
+   "ticks": 3.802,
+   "fixed, variable, speed": [
+    2.0,
+    2.3,
+    2.0
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.116,
+   "grew": 0.1,
+   "xp": 2.149,
+   "done": 1.0,
+   "died": 0.021,
+   "free": 0.888,
+   "ticks": 3.386,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.008,
+   "grew": 0.008,
+   "xp": 0.159,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.887,
+   "ticks": 1.751,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.1
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.01,
+   "grew": 0.01,
+   "xp": 0.186,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 2.391,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.115,
+   "grew": 0.102,
+   "xp": 1.966,
+   "done": 1.0,
+   "died": 0.026,
+   "free": 0.898,
+   "ticks": 3.46,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.886,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.887,
+   "ticks": 0.38,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "pays for acting": {
+   "steps": 0.261,
+   "grew": 0.205,
+   "xp": 5.012,
+   "done": 0.848,
+   "died": 0.023,
+   "free": 0.0,
+   "ticks": 8.955,
+   "fixed, variable, speed": [
+    1.9,
+    3.1,
+    4.3
+   ]
+  },
+  "acts for free": {
+   "steps": 0.091,
+   "grew": 0.076,
+   "xp": 1.466,
+   "done": 0.848,
+   "died": 0.014,
+   "free": 1.0,
+   "ticks": 10.279,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    1.9
+   ]
+  },
+  "steps in a whole life": 2.56,
+  "share of XP from being hit, from practice": [
+   0.554,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.01,
+   0.05,
+   0.1,
+   0.15,
+   0.36
+  ]
+ },
+ "give 1, destroy 2, reveal 2, take 4, 1 XP": {
+  "scenes 1-5": {
+   "steps": 0.124,
+   "grew": 0.091,
+   "xp": 1.953,
+   "done": 0.815,
+   "died": 0.018,
+   "free": 0.871,
+   "ticks": 22.196,
+   "fixed, variable, speed": [
+    2.0,
+    2.2,
+    1.9
+   ]
+  },
+  "6-10": {
+   "steps": 0.113,
+   "grew": 0.094,
+   "xp": 1.769,
+   "done": 0.829,
+   "died": 0.014,
+   "free": 0.897,
+   "ticks": 20.952,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "11-20": {
+   "steps": 0.101,
+   "grew": 0.087,
+   "xp": 1.744,
+   "done": 0.846,
+   "died": 0.01,
+   "free": 0.895,
+   "ticks": 19.645,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "21-30": {
+   "steps": 0.091,
+   "grew": 0.08,
+   "xp": 1.741,
+   "done": 0.857,
+   "died": 0.008,
+   "free": 0.888,
+   "ticks": 18.58,
+   "fixed, variable, speed": [
+    2.3,
+    2.8,
+    2.4
+   ]
+  },
+  "all": {
+   "steps": 0.104,
+   "grew": 0.087,
+   "xp": 1.788,
+   "done": 0.84,
+   "died": 0.012,
+   "free": 0.889,
+   "ticks": 20.056,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.2
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.85,
+   0.77,
+   0.71
+  ],
+  "wear down, others hit": {
+   "steps": 0.254,
+   "grew": 0.212,
+   "xp": 4.577,
+   "done": 0.481,
+   "died": 0.03,
+   "free": 0.89,
+   "ticks": 19.536,
+   "fixed, variable, speed": [
+    2.3,
+    2.8,
+    2.3
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.115,
+   "grew": 0.101,
+   "xp": 2.028,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.89,
+   "ticks": 33.282,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.13,
+   "grew": 0.111,
+   "xp": 2.169,
+   "done": 0.992,
+   "died": 0.0,
+   "free": 0.885,
+   "ticks": 34.435,
+   "fixed, variable, speed": [
+    2.3,
+    2.7,
+    2.3
+   ]
+  },
+  "take, others hit": {
+   "steps": 0.376,
+   "grew": 0.285,
+   "xp": 6.652,
+   "done": 0.288,
+   "died": 0.105,
+   "free": 0.879,
+   "ticks": 32.328,
+   "fixed, variable, speed": [
+    2.2,
+    2.7,
+    2.3
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.145,
+   "grew": 0.12,
+   "xp": 2.294,
+   "done": 0.982,
+   "died": 0.0,
+   "free": 0.892,
+   "ticks": 59.19,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.1
+   ]
+  },
+  "take, others give": {
+   "steps": 0.142,
+   "grew": 0.121,
+   "xp": 2.205,
+   "done": 0.98,
+   "died": 0.0,
+   "free": 0.892,
+   "ticks": 59.56,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 0.321,
+   "grew": 0.259,
+   "xp": 5.615,
+   "done": 0.277,
+   "died": 0.053,
+   "free": 0.875,
+   "ticks": 29.807,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.016,
+   "grew": 0.013,
+   "xp": 0.166,
+   "done": 0.7,
+   "died": 0.002,
+   "free": 0.886,
+   "ticks": 7.241,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others give": {
+   "steps": 0.02,
+   "grew": 0.015,
+   "xp": 0.18,
+   "done": 0.64,
+   "died": 0.0,
+   "free": 0.907,
+   "ticks": 7.484,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.076,
+   "grew": 0.07,
+   "xp": 1.439,
+   "done": 1.0,
+   "died": 0.011,
+   "free": 0.891,
+   "ticks": 5.99,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    2.1
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.008,
+   "grew": 0.008,
+   "xp": 0.163,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.886,
+   "ticks": 3.519,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.1
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.011,
+   "grew": 0.01,
+   "xp": 0.196,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.886,
+   "ticks": 4.841,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.083,
+   "grew": 0.076,
+   "xp": 1.492,
+   "done": 1.0,
+   "died": 0.013,
+   "free": 0.898,
+   "ticks": 6.196,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.882,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.886,
+   "ticks": 0.755,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "pays for acting": {
+   "steps": 0.254,
+   "grew": 0.203,
+   "xp": 4.996,
+   "done": 0.838,
+   "died": 0.018,
+   "free": 0.0,
+   "ticks": 17.767,
+   "fixed, variable, speed": [
+    2.0,
+    3.1,
+    4.3
+   ]
+  },
+  "acts for free": {
+   "steps": 0.086,
+   "grew": 0.072,
+   "xp": 1.386,
+   "done": 0.841,
+   "died": 0.011,
+   "free": 1.0,
+   "ticks": 20.343,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    1.9
+   ]
+  },
+  "steps in a whole life": 2.59,
+  "share of XP from being hit, from practice": [
+   0.536,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.01,
+   0.05,
+   0.09,
+   0.14,
+   0.33
+  ]
+ },
+ "give 1, destroy 2, reveal 1, take 4, 1 XP": {
+  "scenes 1-5": {
+   "steps": 0.123,
+   "grew": 0.09,
+   "xp": 1.941,
+   "done": 0.815,
+   "died": 0.017,
+   "free": 0.871,
+   "ticks": 21.193,
+   "fixed, variable, speed": [
+    2.0,
+    2.2,
+    1.9
+   ]
+  },
+  "6-10": {
+   "steps": 0.111,
+   "grew": 0.092,
+   "xp": 1.748,
+   "done": 0.831,
+   "died": 0.014,
+   "free": 0.897,
+   "ticks": 19.886,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "11-20": {
+   "steps": 0.097,
+   "grew": 0.084,
+   "xp": 1.7,
+   "done": 0.847,
+   "died": 0.01,
+   "free": 0.895,
+   "ticks": 18.592,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "21-30": {
+   "steps": 0.088,
+   "grew": 0.077,
+   "xp": 1.715,
+   "done": 0.858,
+   "died": 0.008,
+   "free": 0.888,
+   "ticks": 17.469,
+   "fixed, variable, speed": [
+    2.3,
+    2.8,
+    2.4
+   ]
+  },
+  "all": {
+   "steps": 0.102,
+   "grew": 0.084,
+   "xp": 1.76,
+   "done": 0.841,
+   "died": 0.011,
+   "free": 0.888,
+   "ticks": 18.988,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    2.2
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.86,
+   0.78,
+   0.72
+  ],
+  "wear down, others hit": {
+   "steps": 0.263,
+   "grew": 0.216,
+   "xp": 4.733,
+   "done": 0.485,
+   "died": 0.033,
+   "free": 0.892,
+   "ticks": 19.505,
+   "fixed, variable, speed": [
+    2.3,
+    2.8,
+    2.3
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.114,
+   "grew": 0.099,
+   "xp": 2.035,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 31.089,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.129,
+   "grew": 0.111,
+   "xp": 2.206,
+   "done": 0.991,
+   "died": 0.0,
+   "free": 0.881,
+   "ticks": 32.24,
+   "fixed, variable, speed": [
+    2.3,
+    2.7,
+    2.3
+   ]
+  },
+  "take, others hit": {
+   "steps": 0.38,
+   "grew": 0.289,
+   "xp": 6.775,
+   "done": 0.286,
+   "died": 0.111,
+   "free": 0.878,
+   "ticks": 31.921,
+   "fixed, variable, speed": [
+    2.3,
+    2.7,
+    2.3
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.144,
+   "grew": 0.12,
+   "xp": 2.293,
+   "done": 0.984,
+   "died": 0.0,
+   "free": 0.89,
+   "ticks": 57.47,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.1
+   ]
+  },
+  "take, others give": {
+   "steps": 0.142,
+   "grew": 0.12,
+   "xp": 2.223,
+   "done": 0.981,
+   "died": 0.0,
+   "free": 0.89,
+   "ticks": 57.548,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 0.331,
+   "grew": 0.266,
+   "xp": 5.873,
+   "done": 0.269,
+   "died": 0.057,
+   "free": 0.876,
+   "ticks": 30.048,
+   "fixed, variable, speed": [
+    2.4,
+    2.9,
+    2.4
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.015,
+   "grew": 0.013,
+   "xp": 0.166,
+   "done": 0.704,
+   "died": 0.003,
+   "free": 0.886,
+   "ticks": 7.242,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.2
+   ]
+  },
+  "give, others give": {
+   "steps": 0.02,
+   "grew": 0.015,
+   "xp": 0.182,
+   "done": 0.638,
+   "died": 0.0,
+   "free": 0.906,
+   "ticks": 7.55,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.051,
+   "grew": 0.048,
+   "xp": 0.971,
+   "done": 1.0,
+   "died": 0.003,
+   "free": 0.892,
+   "ticks": 4.601,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    2.1
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.008,
+   "grew": 0.008,
+   "xp": 0.161,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.886,
+   "ticks": 1.768,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.01,
+   "grew": 0.01,
+   "xp": 0.197,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 2.641,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.055,
+   "grew": 0.053,
+   "xp": 1.046,
+   "done": 1.0,
+   "died": 0.004,
+   "free": 0.898,
+   "ticks": 4.696,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.883,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 0.735,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "pays for acting": {
+   "steps": 0.253,
+   "grew": 0.202,
+   "xp": 5.045,
+   "done": 0.838,
+   "died": 0.018,
+   "free": 0.0,
+   "ticks": 16.948,
+   "fixed, variable, speed": [
+    2.0,
+    3.1,
+    4.4
+   ]
+  },
+  "acts for free": {
+   "steps": 0.083,
+   "grew": 0.07,
+   "xp": 1.347,
+   "done": 0.842,
+   "died": 0.01,
+   "free": 1.0,
+   "ticks": 19.245,
+   "fixed, variable, speed": [
+    2.2,
+    2.5,
+    1.9
+   ]
+  },
+  "steps in a whole life": 2.54,
+  "share of XP from being hit, from practice": [
+   0.523,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.01,
+   0.04,
+   0.09,
+   0.14,
+   0.34
+  ]
+ },
+ "give 1, destroy 2, reveal 2, take 3, 1 XP": {
+  "scenes 1-5": {
+   "steps": 0.096,
+   "grew": 0.072,
+   "xp": 1.547,
+   "done": 0.819,
+   "died": 0.015,
+   "free": 0.87,
+   "ticks": 20.571,
+   "fixed, variable, speed": [
+    1.9,
+    2.2,
+    1.9
+   ]
+  },
+  "6-10": {
+   "steps": 0.085,
+   "grew": 0.073,
+   "xp": 1.364,
+   "done": 0.828,
+   "died": 0.012,
+   "free": 0.899,
+   "ticks": 19.598,
+   "fixed, variable, speed": [
+    2.0,
+    2.3,
+    2.0
+   ]
+  },
+  "11-20": {
+   "steps": 0.075,
+   "grew": 0.067,
+   "xp": 1.31,
+   "done": 0.842,
+   "died": 0.009,
+   "free": 0.901,
+   "ticks": 18.506,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "21-30": {
+   "steps": 0.068,
+   "grew": 0.062,
+   "xp": 1.33,
+   "done": 0.852,
+   "died": 0.007,
+   "free": 0.895,
+   "ticks": 17.649,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.3
+   ]
+  },
+  "all": {
+   "steps": 0.079,
+   "grew": 0.067,
+   "xp": 1.37,
+   "done": 0.838,
+   "died": 0.01,
+   "free": 0.893,
+   "ticks": 18.833,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.87,
+   0.8,
+   0.74
+  ],
+  "wear down, others hit": {
+   "steps": 0.164,
+   "grew": 0.141,
+   "xp": 3.17,
+   "done": 0.472,
+   "died": 0.032,
+   "free": 0.899,
+   "ticks": 20.875,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.116,
+   "grew": 0.101,
+   "xp": 2.015,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.893,
+   "ticks": 33.83,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.127,
+   "grew": 0.109,
+   "xp": 2.141,
+   "done": 0.991,
+   "died": 0.0,
+   "free": 0.887,
+   "ticks": 35.02,
+   "fixed, variable, speed": [
+    2.2,
+    2.6,
+    2.2
+   ]
+  },
+  "take, others hit": {
+   "steps": 0.201,
+   "grew": 0.168,
+   "xp": 3.669,
+   "done": 0.332,
+   "died": 0.066,
+   "free": 0.884,
+   "ticks": 30.736,
+   "fixed, variable, speed": [
+    2.1,
+    2.6,
+    2.2
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.146,
+   "grew": 0.12,
+   "xp": 2.299,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.894,
+   "ticks": 46.689,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "take, others give": {
+   "steps": 0.143,
+   "grew": 0.12,
+   "xp": 2.235,
+   "done": 0.991,
+   "died": 0.0,
+   "free": 0.892,
+   "ticks": 47.032,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 0.193,
+   "grew": 0.165,
+   "xp": 3.535,
+   "done": 0.269,
+   "died": 0.047,
+   "free": 0.884,
+   "ticks": 33.999,
+   "fixed, variable, speed": [
+    2.3,
+    2.6,
+    2.2
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.017,
+   "grew": 0.014,
+   "xp": 0.173,
+   "done": 0.695,
+   "died": 0.002,
+   "free": 0.888,
+   "ticks": 7.375,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "give, others give": {
+   "steps": 0.02,
+   "grew": 0.015,
+   "xp": 0.183,
+   "done": 0.637,
+   "died": 0.0,
+   "free": 0.911,
+   "ticks": 7.686,
+   "fixed, variable, speed": [
+    2.0,
+    2.3,
+    2.0
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.039,
+   "grew": 0.037,
+   "xp": 0.8,
+   "done": 1.0,
+   "died": 0.013,
+   "free": 0.894,
+   "ticks": 6.291,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.0
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.008,
+   "grew": 0.007,
+   "xp": 0.153,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.891,
+   "ticks": 3.527,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.009,
+   "grew": 0.009,
+   "xp": 0.185,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.892,
+   "ticks": 4.861,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    2.1
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.042,
+   "grew": 0.039,
+   "xp": 0.842,
+   "done": 1.0,
+   "died": 0.013,
+   "free": 0.903,
+   "ticks": 6.524,
+   "fixed, variable, speed": [
+    1.9,
+    2.3,
+    1.9
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.888,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    2.1,
+    2.5,
+    2.1
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.891,
+   "ticks": 0.764,
+   "fixed, variable, speed": [
+    2.0,
+    2.4,
+    2.0
+   ]
+  },
+  "pays for acting": {
+   "steps": 0.236,
+   "grew": 0.188,
+   "xp": 4.618,
+   "done": 0.838,
+   "died": 0.017,
+   "free": 0.0,
+   "ticks": 16.853,
+   "fixed, variable, speed": [
+    1.9,
+    3.0,
+    4.3
+   ]
+  },
+  "acts for free": {
+   "steps": 0.06,
+   "grew": 0.053,
+   "xp": 0.981,
+   "done": 0.838,
+   "died": 0.009,
+   "free": 1.0,
+   "ticks": 19.07,
+   "fixed, variable, speed": [
+    2.1,
+    2.4,
+    1.8
+   ]
+  },
+  "steps in a whole life": 2.0,
+  "share of XP from being hit, from practice": [
+   0.387,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.01,
+   0.03,
+   0.07,
+   0.11,
+   0.21
+  ]
+ },
+ "as agreed, 10 XP": {
+  "scenes 1-5": {
+   "steps": 1.1,
+   "grew": 0.26,
+   "xp": 21.975,
+   "done": 0.827,
+   "died": 0.031,
+   "free": 0.861,
+   "ticks": 10.709,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "6-10": {
+   "steps": 0.743,
+   "grew": 0.218,
+   "xp": 21.222,
+   "done": 0.857,
+   "died": 0.028,
+   "free": 0.854,
+   "ticks": 8.906,
+   "fixed, variable, speed": [
+    3.2,
+    3.9,
+    3.4
+   ]
+  },
+  "11-20": {
+   "steps": 0.578,
+   "grew": 0.195,
+   "xp": 20.731,
+   "done": 0.877,
+   "died": 0.018,
+   "free": 0.841,
+   "ticks": 7.985,
+   "fixed, variable, speed": [
+    4.0,
+    4.9,
+    4.3
+   ]
+  },
+  "21-30": {
+   "steps": 0.457,
+   "grew": 0.175,
+   "xp": 19.673,
+   "done": 0.891,
+   "died": 0.014,
+   "free": 0.832,
+   "ticks": 7.337,
+   "fixed, variable, speed": [
+    4.8,
+    5.9,
+    5.3
+   ]
+  },
+  "all": {
+   "steps": 0.692,
+   "grew": 0.208,
+   "xp": 20.813,
+   "done": 0.866,
+   "died": 0.022,
+   "free": 0.846,
+   "ticks": 8.587,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.0
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.74,
+   0.62,
+   0.53
+  ],
+  "wear down, others hit": {
+   "steps": 1.737,
+   "grew": 0.436,
+   "xp": 49.333,
+   "done": 0.585,
+   "died": 0.073,
+   "free": 0.844,
+   "ticks": 7.957,
+   "fixed, variable, speed": [
+    4.1,
+    5.0,
+    4.3
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.711,
+   "grew": 0.268,
+   "xp": 23.325,
+   "done": 0.997,
+   "died": 0.0,
+   "free": 0.851,
+   "ticks": 12.677,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.85,
+   "grew": 0.315,
+   "xp": 30.083,
+   "done": 0.988,
+   "died": 0.0,
+   "free": 0.828,
+   "ticks": 12.949,
+   "fixed, variable, speed": [
+    4.2,
+    5.1,
+    4.8
+   ]
+  },
+  "take, others hit": {
+   "steps": 2.53,
+   "grew": 0.557,
+   "xp": 71.469,
+   "done": 0.376,
+   "died": 0.17,
+   "free": 0.833,
+   "ticks": 15.025,
+   "fixed, variable, speed": [
+    4.1,
+    5.0,
+    4.4
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.863,
+   "grew": 0.3,
+   "xp": 26.587,
+   "done": 0.993,
+   "died": 0.0,
+   "free": 0.837,
+   "ticks": 21.778,
+   "fixed, variable, speed": [
+    3.6,
+    4.5,
+    4.2
+   ]
+  },
+  "take, others give": {
+   "steps": 0.888,
+   "grew": 0.32,
+   "xp": 24.884,
+   "done": 0.99,
+   "died": 0.0,
+   "free": 0.842,
+   "ticks": 23.851,
+   "fixed, variable, speed": [
+    3.6,
+    4.4,
+    4.0
+   ]
+  },
+  "give, others hit": {
+   "steps": 2.172,
+   "grew": 0.526,
+   "xp": 63.721,
+   "done": 0.348,
+   "died": 0.103,
+   "free": 0.83,
+   "ticks": 12.961,
+   "fixed, variable, speed": [
+    4.6,
+    5.5,
+    4.8
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.067,
+   "grew": 0.026,
+   "xp": 1.137,
+   "done": 0.701,
+   "died": 0.003,
+   "free": 0.851,
+   "ticks": 6.063,
+   "fixed, variable, speed": [
+    3.3,
+    4.1,
+    3.6
+   ]
+  },
+  "give, others give": {
+   "steps": 0.073,
+   "grew": 0.022,
+   "xp": 1.093,
+   "done": 0.643,
+   "died": 0.0,
+   "free": 0.873,
+   "ticks": 6.413,
+   "fixed, variable, speed": [
+    3.1,
+    3.7,
+    3.3
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.905,
+   "grew": 0.268,
+   "xp": 28.647,
+   "done": 1.0,
+   "died": 0.039,
+   "free": 0.843,
+   "ticks": 3.314,
+   "fixed, variable, speed": [
+    4.1,
+    4.9,
+    4.3
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.111,
+   "grew": 0.069,
+   "xp": 4.714,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.844,
+   "ticks": 1.705,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.0
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.126,
+   "grew": 0.071,
+   "xp": 5.045,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.854,
+   "ticks": 2.562,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    3.8
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.871,
+   "grew": 0.26,
+   "xp": 24.509,
+   "done": 1.0,
+   "died": 0.048,
+   "free": 0.85,
+   "ticks": 3.326,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    3.7
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.846,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    3.3,
+    4.1,
+    3.5
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.848,
+   "ticks": 0.627,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.6
+   ]
+  },
+  "pays for acting": {
+   "steps": 1.376,
+   "grew": 0.442,
+   "xp": 53.949,
+   "done": 0.866,
+   "died": 0.031,
+   "free": 0.0,
+   "ticks": 7.743,
+   "fixed, variable, speed": [
+    4.2,
+    6.7,
+    9.3
+   ]
+  },
+  "acts for free": {
+   "steps": 0.567,
+   "grew": 0.165,
+   "xp": 14.765,
+   "done": 0.866,
+   "died": 0.02,
+   "free": 1.0,
+   "ticks": 8.741,
+   "fixed, variable, speed": [
+    3.6,
+    4.1,
+    3.0
+   ]
+  },
+  "steps in a whole life": 14.71,
+  "share of XP from being hit, from practice": [
+   0.487,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.13,
+   0.39,
+   0.71,
+   1.03,
+   2.14
+  ]
+ },
+ "give half, exact, 10 XP": {
+  "scenes 1-5": {
+   "steps": 1.105,
+   "grew": 0.26,
+   "xp": 22.119,
+   "done": 0.827,
+   "died": 0.031,
+   "free": 0.861,
+   "ticks": 10.078,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "6-10": {
+   "steps": 0.743,
+   "grew": 0.217,
+   "xp": 21.416,
+   "done": 0.857,
+   "died": 0.028,
+   "free": 0.854,
+   "ticks": 8.345,
+   "fixed, variable, speed": [
+    3.2,
+    3.9,
+    3.4
+   ]
+  },
+  "11-20": {
+   "steps": 0.573,
+   "grew": 0.194,
+   "xp": 20.534,
+   "done": 0.877,
+   "died": 0.018,
+   "free": 0.841,
+   "ticks": 7.417,
+   "fixed, variable, speed": [
+    4.0,
+    4.9,
+    4.3
+   ]
+  },
+  "21-30": {
+   "steps": 0.462,
+   "grew": 0.175,
+   "xp": 19.847,
+   "done": 0.891,
+   "died": 0.014,
+   "free": 0.832,
+   "ticks": 6.826,
+   "fixed, variable, speed": [
+    4.8,
+    5.9,
+    5.3
+   ]
+  },
+  "all": {
+   "steps": 0.693,
+   "grew": 0.208,
+   "xp": 20.865,
+   "done": 0.866,
+   "died": 0.022,
+   "free": 0.846,
+   "ticks": 8.021,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.0
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.74,
+   0.62,
+   0.54
+  ],
+  "wear down, others hit": {
+   "steps": 1.721,
+   "grew": 0.433,
+   "xp": 48.942,
+   "done": 0.587,
+   "died": 0.072,
+   "free": 0.845,
+   "ticks": 7.932,
+   "fixed, variable, speed": [
+    4.1,
+    5.0,
+    4.3
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.717,
+   "grew": 0.27,
+   "xp": 23.556,
+   "done": 0.997,
+   "died": 0.0,
+   "free": 0.85,
+   "ticks": 12.703,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.1
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.845,
+   "grew": 0.311,
+   "xp": 30.116,
+   "done": 0.989,
+   "died": 0.0,
+   "free": 0.831,
+   "ticks": 12.895,
+   "fixed, variable, speed": [
+    4.1,
+    5.1,
+    4.7
+   ]
+  },
+  "take, others hit": {
+   "steps": 2.525,
+   "grew": 0.554,
+   "xp": 71.24,
+   "done": 0.378,
+   "died": 0.172,
+   "free": 0.832,
+   "ticks": 15.032,
+   "fixed, variable, speed": [
+    4.1,
+    4.9,
+    4.4
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.869,
+   "grew": 0.299,
+   "xp": 26.643,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.836,
+   "ticks": 21.721,
+   "fixed, variable, speed": [
+    3.6,
+    4.5,
+    4.2
+   ]
+  },
+  "take, others give": {
+   "steps": 0.872,
+   "grew": 0.317,
+   "xp": 24.312,
+   "done": 0.991,
+   "died": 0.0,
+   "free": 0.844,
+   "ticks": 23.821,
+   "fixed, variable, speed": [
+    3.6,
+    4.4,
+    3.9
+   ]
+  },
+  "give, others hit": {
+   "steps": 2.197,
+   "grew": 0.529,
+   "xp": 64.963,
+   "done": 0.349,
+   "died": 0.1,
+   "free": 0.829,
+   "ticks": 11.88,
+   "fixed, variable, speed": [
+    4.6,
+    5.6,
+    4.8
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.067,
+   "grew": 0.026,
+   "xp": 1.132,
+   "done": 0.7,
+   "died": 0.002,
+   "free": 0.852,
+   "ticks": 3.055,
+   "fixed, variable, speed": [
+    3.3,
+    4.1,
+    3.6
+   ]
+  },
+  "give, others give": {
+   "steps": 0.073,
+   "grew": 0.022,
+   "xp": 1.11,
+   "done": 0.65,
+   "died": 0.0,
+   "free": 0.871,
+   "ticks": 3.226,
+   "fixed, variable, speed": [
+    3.1,
+    3.8,
+    3.3
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.914,
+   "grew": 0.27,
+   "xp": 28.974,
+   "done": 1.0,
+   "died": 0.039,
+   "free": 0.843,
+   "ticks": 3.317,
+   "fixed, variable, speed": [
+    4.1,
+    4.9,
+    4.3
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.106,
+   "grew": 0.065,
+   "xp": 4.58,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.846,
+   "ticks": 1.7,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.0
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.124,
+   "grew": 0.07,
+   "xp": 5.009,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.853,
+   "ticks": 2.373,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    3.8
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.877,
+   "grew": 0.26,
+   "xp": 24.55,
+   "done": 1.0,
+   "died": 0.049,
+   "free": 0.849,
+   "ticks": 3.319,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    3.7
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.844,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    3.3,
+    4.1,
+    3.5
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.85,
+   "ticks": 0.308,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.6
+   ]
+  },
+  "pays for acting": {
+   "steps": 1.377,
+   "grew": 0.441,
+   "xp": 54.289,
+   "done": 0.866,
+   "died": 0.031,
+   "free": 0.0,
+   "ticks": 7.29,
+   "fixed, variable, speed": [
+    4.2,
+    6.7,
+    9.3
+   ]
+  },
+  "acts for free": {
+   "steps": 0.568,
+   "grew": 0.165,
+   "xp": 14.759,
+   "done": 0.866,
+   "died": 0.02,
+   "free": 1.0,
+   "ticks": 8.155,
+   "fixed, variable, speed": [
+    3.6,
+    4.1,
+    3.0
+   ]
+  },
+  "steps in a whole life": 14.75,
+  "share of XP from being hit, from practice": [
+   0.489,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.13,
+   0.39,
+   0.72,
+   1.02,
+   2.2
+  ]
+ },
+ "give 1, destroy 2, reveal 2, take 4, 10 XP": {
+  "scenes 1-5": {
+   "steps": 1.053,
+   "grew": 0.261,
+   "xp": 21.122,
+   "done": 0.823,
+   "died": 0.022,
+   "free": 0.862,
+   "ticks": 19.999,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "6-10": {
+   "steps": 0.725,
+   "grew": 0.222,
+   "xp": 21.131,
+   "done": 0.845,
+   "died": 0.021,
+   "free": 0.855,
+   "ticks": 16.655,
+   "fixed, variable, speed": [
+    3.2,
+    3.9,
+    3.4
+   ]
+  },
+  "11-20": {
+   "steps": 0.561,
+   "grew": 0.199,
+   "xp": 20.616,
+   "done": 0.867,
+   "died": 0.016,
+   "free": 0.842,
+   "ticks": 14.776,
+   "fixed, variable, speed": [
+    4.0,
+    4.9,
+    4.4
+   ]
+  },
+  "21-30": {
+   "steps": 0.451,
+   "grew": 0.18,
+   "xp": 19.575,
+   "done": 0.882,
+   "died": 0.011,
+   "free": 0.832,
+   "ticks": 13.52,
+   "fixed, variable, speed": [
+    4.8,
+    5.9,
+    5.3
+   ]
+  },
+  "all": {
+   "steps": 0.663,
+   "grew": 0.211,
+   "xp": 20.523,
+   "done": 0.858,
+   "died": 0.017,
+   "free": 0.845,
+   "ticks": 15.858,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.0
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.8,
+   0.69,
+   0.61
+  ],
+  "wear down, others hit": {
+   "steps": 1.633,
+   "grew": 0.462,
+   "xp": 48.752,
+   "done": 0.541,
+   "died": 0.051,
+   "free": 0.841,
+   "ticks": 15.289,
+   "fixed, variable, speed": [
+    4.3,
+    5.2,
+    4.5
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.722,
+   "grew": 0.274,
+   "xp": 24.364,
+   "done": 0.997,
+   "died": 0.0,
+   "free": 0.848,
+   "ticks": 25.401,
+   "fixed, variable, speed": [
+    3.8,
+    4.6,
+    4.2
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.841,
+   "grew": 0.31,
+   "xp": 30.153,
+   "done": 0.988,
+   "died": 0.0,
+   "free": 0.832,
+   "ticks": 25.943,
+   "fixed, variable, speed": [
+    4.2,
+    5.2,
+    4.8
+   ]
+  },
+  "take, others hit": {
+   "steps": 2.52,
+   "grew": 0.58,
+   "xp": 74.27,
+   "done": 0.351,
+   "died": 0.142,
+   "free": 0.83,
+   "ticks": 29.234,
+   "fixed, variable, speed": [
+    4.3,
+    5.2,
+    4.6
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.868,
+   "grew": 0.302,
+   "xp": 27.053,
+   "done": 0.993,
+   "died": 0.0,
+   "free": 0.835,
+   "ticks": 44.044,
+   "fixed, variable, speed": [
+    3.7,
+    4.6,
+    4.3
+   ]
+  },
+  "take, others give": {
+   "steps": 0.881,
+   "grew": 0.318,
+   "xp": 25.442,
+   "done": 0.99,
+   "died": 0.0,
+   "free": 0.84,
+   "ticks": 47.601,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 2.064,
+   "grew": 0.542,
+   "xp": 62.361,
+   "done": 0.319,
+   "died": 0.079,
+   "free": 0.83,
+   "ticks": 23.101,
+   "fixed, variable, speed": [
+    4.8,
+    5.7,
+    4.9
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.064,
+   "grew": 0.025,
+   "xp": 1.092,
+   "done": 0.701,
+   "died": 0.003,
+   "free": 0.85,
+   "ticks": 6.061,
+   "fixed, variable, speed": [
+    3.3,
+    4.1,
+    3.6
+   ]
+  },
+  "give, others give": {
+   "steps": 0.069,
+   "grew": 0.021,
+   "xp": 1.049,
+   "done": 0.649,
+   "died": 0.0,
+   "free": 0.872,
+   "ticks": 6.335,
+   "fixed, variable, speed": [
+    3.2,
+    3.8,
+    3.3
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.651,
+   "grew": 0.228,
+   "xp": 20.631,
+   "done": 1.0,
+   "died": 0.023,
+   "free": 0.855,
+   "ticks": 5.825,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    3.9
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.108,
+   "grew": 0.067,
+   "xp": 4.663,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.846,
+   "ticks": 3.437,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.0
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.129,
+   "grew": 0.071,
+   "xp": 5.533,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.852,
+   "ticks": 4.765,
+   "fixed, variable, speed": [
+    3.6,
+    4.3,
+    3.9
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.662,
+   "grew": 0.242,
+   "xp": 19.38,
+   "done": 1.0,
+   "died": 0.029,
+   "free": 0.851,
+   "ticks": 6.007,
+   "fixed, variable, speed": [
+    3.6,
+    4.4,
+    3.7
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.844,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.6
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.847,
+   "ticks": 0.634,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.7
+   ]
+  },
+  "pays for acting": {
+   "steps": 1.345,
+   "grew": 0.446,
+   "xp": 54.309,
+   "done": 0.855,
+   "died": 0.025,
+   "free": 0.0,
+   "ticks": 14.418,
+   "fixed, variable, speed": [
+    4.3,
+    6.8,
+    9.5
+   ]
+  },
+  "acts for free": {
+   "steps": 0.538,
+   "grew": 0.167,
+   "xp": 14.344,
+   "done": 0.859,
+   "died": 0.015,
+   "free": 1.0,
+   "ticks": 16.121,
+   "fixed, variable, speed": [
+    3.6,
+    4.1,
+    3.0
+   ]
+  },
+  "steps in a whole life": 15.26,
+  "share of XP from being hit, from practice": [
+   0.475,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.12,
+   0.37,
+   0.66,
+   0.98,
+   1.93
+  ]
+ },
+ "give 1, destroy 2, reveal 1, take 4, 10 XP": {
+  "scenes 1-5": {
+   "steps": 1.037,
+   "grew": 0.255,
+   "xp": 20.882,
+   "done": 0.823,
+   "died": 0.021,
+   "free": 0.862,
+   "ticks": 18.86,
+   "fixed, variable, speed": [
+    2.4,
+    2.8,
+    2.4
+   ]
+  },
+  "6-10": {
+   "steps": 0.719,
+   "grew": 0.22,
+   "xp": 21.14,
+   "done": 0.849,
+   "died": 0.02,
+   "free": 0.854,
+   "ticks": 15.576,
+   "fixed, variable, speed": [
+    3.2,
+    3.9,
+    3.4
+   ]
+  },
+  "11-20": {
+   "steps": 0.555,
+   "grew": 0.196,
+   "xp": 20.467,
+   "done": 0.868,
+   "died": 0.015,
+   "free": 0.84,
+   "ticks": 13.616,
+   "fixed, variable, speed": [
+    4.0,
+    4.9,
+    4.4
+   ]
+  },
+  "21-30": {
+   "steps": 0.446,
+   "grew": 0.177,
+   "xp": 19.735,
+   "done": 0.883,
+   "died": 0.011,
+   "free": 0.832,
+   "ticks": 12.418,
+   "fixed, variable, speed": [
+    4.7,
+    5.9,
+    5.3
+   ]
+  },
+  "all": {
+   "steps": 0.653,
+   "grew": 0.207,
+   "xp": 20.468,
+   "done": 0.859,
+   "died": 0.016,
+   "free": 0.845,
+   "ticks": 14.715,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.1
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.81,
+   0.7,
+   0.63
+  ],
+  "wear down, others hit": {
+   "steps": 1.681,
+   "grew": 0.466,
+   "xp": 50.532,
+   "done": 0.545,
+   "died": 0.053,
+   "free": 0.838,
+   "ticks": 14.956,
+   "fixed, variable, speed": [
+    4.3,
+    5.3,
+    4.6
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.719,
+   "grew": 0.272,
+   "xp": 24.639,
+   "done": 0.997,
+   "died": 0.0,
+   "free": 0.846,
+   "ticks": 23.39,
+   "fixed, variable, speed": [
+    3.8,
+    4.6,
+    4.3
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.845,
+   "grew": 0.313,
+   "xp": 30.812,
+   "done": 0.988,
+   "died": 0.0,
+   "free": 0.823,
+   "ticks": 23.577,
+   "fixed, variable, speed": [
+    4.2,
+    5.2,
+    4.9
+   ]
+  },
+  "take, others hit": {
+   "steps": 2.592,
+   "grew": 0.582,
+   "xp": 77.115,
+   "done": 0.354,
+   "died": 0.153,
+   "free": 0.832,
+   "ticks": 27.977,
+   "fixed, variable, speed": [
+    4.3,
+    5.2,
+    4.6
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.867,
+   "grew": 0.303,
+   "xp": 27.212,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.835,
+   "ticks": 42.373,
+   "fixed, variable, speed": [
+    3.7,
+    4.6,
+    4.3
+   ]
+  },
+  "take, others give": {
+   "steps": 0.882,
+   "grew": 0.322,
+   "xp": 25.573,
+   "done": 0.99,
+   "died": 0.0,
+   "free": 0.837,
+   "ticks": 45.585,
+   "fixed, variable, speed": [
+    3.7,
+    4.5,
+    4.1
+   ]
+  },
+  "give, others hit": {
+   "steps": 2.157,
+   "grew": 0.552,
+   "xp": 66.339,
+   "done": 0.317,
+   "died": 0.085,
+   "free": 0.823,
+   "ticks": 22.718,
+   "fixed, variable, speed": [
+    4.8,
+    5.8,
+    5.1
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.063,
+   "grew": 0.025,
+   "xp": 1.087,
+   "done": 0.7,
+   "died": 0.002,
+   "free": 0.85,
+   "ticks": 6.067,
+   "fixed, variable, speed": [
+    3.3,
+    4.0,
+    3.6
+   ]
+  },
+  "give, others give": {
+   "steps": 0.068,
+   "grew": 0.02,
+   "xp": 1.041,
+   "done": 0.65,
+   "died": 0.0,
+   "free": 0.869,
+   "ticks": 6.345,
+   "fixed, variable, speed": [
+    3.2,
+    3.8,
+    3.4
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.487,
+   "grew": 0.186,
+   "xp": 15.53,
+   "done": 1.0,
+   "died": 0.011,
+   "free": 0.86,
+   "ticks": 4.47,
+   "fixed, variable, speed": [
+    3.6,
+    4.3,
+    3.8
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.106,
+   "grew": 0.065,
+   "xp": 4.574,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.85,
+   "ticks": 1.738,
+   "fixed, variable, speed": [
+    3.7,
+    4.4,
+    3.9
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.128,
+   "grew": 0.073,
+   "xp": 5.628,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.852,
+   "ticks": 2.562,
+   "fixed, variable, speed": [
+    3.5,
+    4.4,
+    3.9
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.499,
+   "grew": 0.2,
+   "xp": 15.05,
+   "done": 1.0,
+   "died": 0.013,
+   "free": 0.86,
+   "ticks": 4.547,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    3.6
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.844,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.6
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.847,
+   "ticks": 0.593,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.7
+   ]
+  },
+  "pays for acting": {
+   "steps": 1.351,
+   "grew": 0.45,
+   "xp": 55.386,
+   "done": 0.856,
+   "died": 0.023,
+   "free": 0.0,
+   "ticks": 13.364,
+   "fixed, variable, speed": [
+    4.3,
+    6.9,
+    9.6
+   ]
+  },
+  "acts for free": {
+   "steps": 0.525,
+   "grew": 0.162,
+   "xp": 14.06,
+   "done": 0.86,
+   "died": 0.015,
+   "free": 1.0,
+   "ticks": 14.963,
+   "fixed, variable, speed": [
+    3.6,
+    4.1,
+    3.0
+   ]
+  },
+  "steps in a whole life": 15.28,
+  "share of XP from being hit, from practice": [
+   0.466,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.12,
+   0.36,
+   0.66,
+   0.97,
+   1.92
+  ]
+ },
+ "give 1, destroy 2, reveal 2, take 3, 10 XP": {
+  "scenes 1-5": {
+   "steps": 0.838,
+   "grew": 0.229,
+   "xp": 16.267,
+   "done": 0.824,
+   "died": 0.018,
+   "free": 0.865,
+   "ticks": 18.706,
+   "fixed, variable, speed": [
+    2.3,
+    2.7,
+    2.3
+   ]
+  },
+  "6-10": {
+   "steps": 0.587,
+   "grew": 0.2,
+   "xp": 16.887,
+   "done": 0.84,
+   "died": 0.018,
+   "free": 0.86,
+   "ticks": 16.001,
+   "fixed, variable, speed": [
+    2.9,
+    3.6,
+    3.2
+   ]
+  },
+  "11-20": {
+   "steps": 0.464,
+   "grew": 0.179,
+   "xp": 17.005,
+   "done": 0.86,
+   "died": 0.014,
+   "free": 0.847,
+   "ticks": 14.266,
+   "fixed, variable, speed": [
+    3.6,
+    4.4,
+    4.0
+   ]
+  },
+  "21-30": {
+   "steps": 0.378,
+   "grew": 0.161,
+   "xp": 16.799,
+   "done": 0.873,
+   "died": 0.011,
+   "free": 0.841,
+   "ticks": 13.024,
+   "fixed, variable, speed": [
+    4.3,
+    5.3,
+    4.9
+   ]
+  },
+  "all": {
+   "steps": 0.537,
+   "grew": 0.188,
+   "xp": 16.775,
+   "done": 0.853,
+   "died": 0.015,
+   "free": 0.851,
+   "ticks": 15.126,
+   "fixed, variable, speed": [
+    3.4,
+    4.2,
+    3.8
+   ]
+  },
+  "alive after 10, 20, 30 scenes": [
+   0.83,
+   0.72,
+   0.65
+  ],
+  "wear down, others hit": {
+   "steps": 1.13,
+   "grew": 0.368,
+   "xp": 33.978,
+   "done": 0.515,
+   "died": 0.052,
+   "free": 0.849,
+   "ticks": 16.69,
+   "fixed, variable, speed": [
+    3.8,
+    4.6,
+    4.0
+   ]
+  },
+  "wear down, others do nothing": {
+   "steps": 0.718,
+   "grew": 0.268,
+   "xp": 24.419,
+   "done": 0.997,
+   "died": 0.0,
+   "free": 0.851,
+   "ticks": 26.236,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    4.0
+   ]
+  },
+  "wear down, others give": {
+   "steps": 0.841,
+   "grew": 0.309,
+   "xp": 30.059,
+   "done": 0.988,
+   "died": 0.0,
+   "free": 0.832,
+   "ticks": 26.694,
+   "fixed, variable, speed": [
+    3.9,
+    4.9,
+    4.6
+   ]
+  },
+  "take, others hit": {
+   "steps": 1.614,
+   "grew": 0.482,
+   "xp": 48.092,
+   "done": 0.384,
+   "died": 0.092,
+   "free": 0.834,
+   "ticks": 27.464,
+   "fixed, variable, speed": [
+    3.9,
+    4.8,
+    4.3
+   ]
+  },
+  "take, others do nothing": {
+   "steps": 0.871,
+   "grew": 0.3,
+   "xp": 26.796,
+   "done": 0.997,
+   "died": 0.0,
+   "free": 0.841,
+   "ticks": 35.047,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    4.0
+   ]
+  },
+  "take, others give": {
+   "steps": 0.904,
+   "grew": 0.322,
+   "xp": 25.7,
+   "done": 0.994,
+   "died": 0.0,
+   "free": 0.843,
+   "ticks": 38.058,
+   "fixed, variable, speed": [
+    3.5,
+    4.3,
+    3.9
+   ]
+  },
+  "give, others hit": {
+   "steps": 1.48,
+   "grew": 0.46,
+   "xp": 44.689,
+   "done": 0.308,
+   "died": 0.067,
+   "free": 0.837,
+   "ticks": 27.874,
+   "fixed, variable, speed": [
+    4.3,
+    5.1,
+    4.5
+   ]
+  },
+  "give, others do nothing": {
+   "steps": 0.064,
+   "grew": 0.025,
+   "xp": 1.105,
+   "done": 0.699,
+   "died": 0.003,
+   "free": 0.853,
+   "ticks": 6.331,
+   "fixed, variable, speed": [
+    3.1,
+    3.8,
+    3.4
+   ]
+  },
+  "give, others give": {
+   "steps": 0.07,
+   "grew": 0.021,
+   "xp": 1.052,
+   "done": 0.644,
+   "died": 0.0,
+   "free": 0.877,
+   "ticks": 6.745,
+   "fixed, variable, speed": [
+    2.9,
+    3.5,
+    3.1
+   ]
+  },
+  "find out, others hit": {
+   "steps": 0.365,
+   "grew": 0.15,
+   "xp": 11.825,
+   "done": 1.0,
+   "died": 0.023,
+   "free": 0.866,
+   "ticks": 6.076,
+   "fixed, variable, speed": [
+    3.2,
+    3.8,
+    3.4
+   ]
+  },
+  "find out, others do nothing": {
+   "steps": 0.101,
+   "grew": 0.063,
+   "xp": 4.466,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.855,
+   "ticks": 3.451,
+   "fixed, variable, speed": [
+    3.4,
+    4.1,
+    3.7
+   ]
+  },
+  "find out, others give": {
+   "steps": 0.126,
+   "grew": 0.069,
+   "xp": 5.35,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.855,
+   "ticks": 4.789,
+   "fixed, variable, speed": [
+    3.3,
+    4.0,
+    3.6
+   ]
+  },
+  "nothing, others hit": {
+   "steps": 0.38,
+   "grew": 0.156,
+   "xp": 11.506,
+   "done": 1.0,
+   "died": 0.029,
+   "free": 0.869,
+   "ticks": 6.189,
+   "fixed, variable, speed": [
+    3.1,
+    3.7,
+    3.2
+   ]
+  },
+  "nothing, others do nothing": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.852,
+   "ticks": 0.0,
+   "fixed, variable, speed": [
+    3.1,
+    3.8,
+    3.3
+   ]
+  },
+  "nothing, others give": {
+   "steps": 0.0,
+   "grew": 0.0,
+   "xp": 0.0,
+   "done": 1.0,
+   "died": 0.0,
+   "free": 0.852,
+   "ticks": 0.665,
+   "fixed, variable, speed": [
+    3.2,
+    3.8,
+    3.5
+   ]
+  },
+  "pays for acting": {
+   "steps": 1.279,
+   "grew": 0.44,
+   "xp": 52.261,
+   "done": 0.85,
+   "died": 0.023,
+   "free": 0.0,
+   "ticks": 13.787,
+   "fixed, variable, speed": [
+    4.2,
+    6.7,
+    9.4
+   ]
+  },
+  "acts for free": {
+   "steps": 0.408,
+   "grew": 0.144,
+   "xp": 10.575,
+   "done": 0.853,
+   "died": 0.013,
+   "free": 1.0,
+   "ticks": 15.36,
+   "fixed, variable, speed": [
+    3.3,
+    3.7,
+    2.8
+   ]
+  },
+  "steps in a whole life": 12.83,
+  "share of XP from being hit, from practice": [
+   0.356,
+   0.0
+  ],
+  "spread of steps (5, 25, 50, 75, 95 %)": [
+   0.09,
+   0.3,
+   0.54,
+   0.78,
+   1.47
+  ]
+ },
+ "hero scenes": 8445879,
+ "knows everything, as agreed": {
+  "wins": 0.659,
+  "nobody wins": 0.015,
+  "ticks": 27.8
+ },
+ "only takes against only destroys, as agreed": {
+  "wins": 0.139,
+  "nobody wins": 0.018,
+  "ticks": 30.4
+ },
+ "does both against only destroys, as agreed": {
+  "wins": 0.429,
+  "nobody wins": 0.015,
+  "ticks": 25.6
+ },
+ "helps (0.25), as agreed": {
+  "wins": 0.5,
+  "nobody wins": 0.014,
+  "ticks": 32.8
+ },
+ "helps (0.5), as agreed": {
+  "wins": 0.485,
+  "nobody wins": 0.014,
+  "ticks": 33.5
+ },
+ "helps (1), as agreed": {
+  "wins": 0.443,
+  "nobody wins": 0.018,
+  "ticks": 35.0
+ },
+ "helps (2), as agreed": {
+  "wins": 0.283,
+  "nobody wins": 0.029,
+  "ticks": 39.9
+ },
+ "knows everything, give half, exact": {
+  "wins": 0.659,
+  "nobody wins": 0.015,
+  "ticks": 27.8
+ },
+ "only takes against only destroys, give half, exact": {
+  "wins": 0.139,
+  "nobody wins": 0.018,
+  "ticks": 30.4
+ },
+ "does both against only destroys, give half, exact": {
+  "wins": 0.429,
+  "nobody wins": 0.015,
+  "ticks": 25.6
+ },
+ "helps (0.25), give half, exact": {
+  "wins": 0.518,
+  "nobody wins": 0.013,
+  "ticks": 32.8
+ },
+ "helps (0.5), give half, exact": {
+  "wins": 0.521,
+  "nobody wins": 0.014,
+  "ticks": 33.6
+ },
+ "helps (1), give half, exact": {
+  "wins": 0.494,
+  "nobody wins": 0.019,
+  "ticks": 35.7
+ },
+ "helps (2), give half, exact": {
+  "wins": 0.266,
+  "nobody wins": 0.037,
+  "ticks": 42.9
+ },
+ "knows everything, give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.659,
+  "nobody wins": 0.015,
+  "ticks": 55.5
+ },
+ "only takes against only destroys, give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.139,
+  "nobody wins": 0.018,
+  "ticks": 60.9
+ },
+ "does both against only destroys, give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.429,
+  "nobody wins": 0.015,
+  "ticks": 51.1
+ },
+ "helps (0.25), give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.518,
+  "nobody wins": 0.013,
+  "ticks": 65.7
+ },
+ "helps (0.5), give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.521,
+  "nobody wins": 0.014,
+  "ticks": 67.2
+ },
+ "helps (1), give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.494,
+  "nobody wins": 0.019,
+  "ticks": 71.3
+ },
+ "helps (2), give 1, destroy 2, reveal 2, take 4": {
+  "wins": 0.266,
+  "nobody wins": 0.037,
+  "ticks": 85.9
+ },
+ "knows everything, give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.629,
+  "nobody wins": 0.015,
+  "ticks": 54.7
+ },
+ "only takes against only destroys, give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.125,
+  "nobody wins": 0.018,
+  "ticks": 58.4
+ },
+ "does both against only destroys, give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.413,
+  "nobody wins": 0.015,
+  "ticks": 50.2
+ },
+ "helps (0.25), give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.518,
+  "nobody wins": 0.013,
+  "ticks": 63.2
+ },
+ "helps (0.5), give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.522,
+  "nobody wins": 0.014,
+  "ticks": 64.2
+ },
+ "helps (1), give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.5,
+  "nobody wins": 0.018,
+  "ticks": 67.4
+ },
+ "helps (2), give 1, destroy 2, reveal 1, take 4": {
+  "wins": 0.276,
+  "nobody wins": 0.033,
+  "ticks": 80.6
+ },
+ "knows everything, give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.669,
+  "nobody wins": 0.03,
+  "ticks": 74.6
+ },
+ "only takes against only destroys, give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.327,
+  "nobody wins": 0.019,
+  "ticks": 66.2
+ },
+ "does both against only destroys, give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.466,
+  "nobody wins": 0.015,
+  "ticks": 55.9
+ },
+ "helps (0.25), give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.543,
+  "nobody wins": 0.019,
+  "ticks": 82.4
+ },
+ "helps (0.5), give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.561,
+  "nobody wins": 0.02,
+  "ticks": 83.1
+ },
+ "helps (1), give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.549,
+  "nobody wins": 0.023,
+  "ticks": 86.4
+ },
+ "helps (2), give 1, destroy 2, reveal 2, take 3": {
+  "wins": 0.302,
+  "nobody wins": 0.047,
+  "ticks": 102.3
+ },
+ "duels": 1488000,
+ "seconds": 152.4
+}

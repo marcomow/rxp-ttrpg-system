@@ -228,11 +228,12 @@ pub struct Entity {
     pub on: Option<usize>,
 }
 
-/// How many times as long as destroying the others last.
+/// How many times effort / speed each interaction lasts.
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields, default)]
 pub struct Times {
     pub take: f64,
+    pub destroy: f64,
     pub give: f64,
     pub reveal: f64,
     /// Counted in micro ticks, so that one tick can be halved. Otherwise rounded
@@ -241,7 +242,7 @@ pub struct Times {
 }
 impl Default for Times {
     fn default() -> Self {
-        Times { take: 2.0, give: 1.0, reveal: 1.0, micro: false }
+        Times { take: 2.0, destroy: 1.0, give: 1.0, reveal: 1.0, micro: false }
     }
 }
 

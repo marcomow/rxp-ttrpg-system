@@ -56,6 +56,7 @@ pub struct Case {
     players: String,
 }
 fn one() -> usize { 1 }
+fn ten() -> i64 { 10 }
 fn even() -> f64 { 1.0 }
 fn four() -> usize { 4 }
 fn twenty() -> usize { 20 }
@@ -778,6 +779,9 @@ pub struct Career {
     /// Perceiving gives no XP at all.
     #[serde(default)]
     blind: bool,
+    /// Micro ticks it takes to run away.
+    #[serde(default = "ten")]
+    away: i64,
     /// Share of what is left after a scene that heroes waste on purpose, in safety,
     /// only to learn from it.
     #[serde(default)]
@@ -964,7 +968,7 @@ pub fn career(life: &Career) -> Lives {
             };
             let end = (!goals.is_empty()).then_some(0);
             // There is a way out, for whoever sees that a fight is lost, but not back in.
-            let settings = vec![Setting { name: "here".into(), links: vec![(1, 10)], scale: 10 }, Setting { name: "away".into(), links: vec![], scale: 10 }];
+            let settings = vec![Setting { name: "here".into(), links: vec![(1, life.away)], scale: 10 }, Setting { name: "away".into(), links: vec![], scale: 10 }];
             let spec = Spec { names, kinds: KINDS.map(String::from).to_vec(), table: table.clone(), gifts_convert: false, effort: true, times: life.times.clone(), settings, entities, goals, end,
                               max_ticks: case.max_ticks, party: us, source, negative: them };
             let mut game = Game::new(&spec, dice.below(1 << 30) as u64);
@@ -1040,7 +1044,7 @@ pub struct Styles {
 /// (share won by the first way, share without a winner, ticks)
 pub fn styles(s: &Styles) -> (f64, f64, f64) {
     let life = Career { case: s.case.clone(), steps: s.steps, scenes: 0, foes: 0, mix: vec![], size: [0.0; 2], refill: 0.0,
-                        earn: 1, uses: 0, gifts: 0, blind: false, practice: 0.0, times: s.times.clone() };
+                        earn: 1, uses: 0, gifts: 0, blind: false, away: 10, practice: 0.0, times: s.times.clone() };
     let mut dice = Dice(Rng::new(s.case.seed));
     let (table, ways) = (table(), s.ways.each_ref().map(|w| Policy::Brain(brain(w).unwrap())));
     let (mut won, mut none, mut ticks) = (0.0, 0.0, 0);

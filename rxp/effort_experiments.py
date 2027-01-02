@@ -11,6 +11,8 @@ styles   Takers against destroyers, and teams who help each other against teams
 lives    30 scenes in a row over all kinds of scenes (see growth_experiments), for
          every XP per lost Resource with every set of prices.
 practice Heroes who waste Resources in safety, only to learn from it.
+away     The same, when running away takes twice as long too.
+multiplied  Giving as the base time and everything else a multiple of it.
 times    Revealing or giving in half the time.
 rest     The same, by how much comes back for nothing between two scenes.
 """
@@ -207,7 +209,60 @@ def times(n=300, games=100):
     return out
 
 
-PARTS = {"times": times, "rest": rest, "loops": loops, "moving": moving, "styles": styles, "lives": lives_, "practice": practice}
+MULTIPLIED = {"as agreed": {}, "give half, exact": {"give": 0.5, "micro": True},
+              "give 1, destroy 2, reveal 2, take 4": {"give": 1, "destroy": 2, "reveal": 2, "take": 4},
+              "give 1, destroy 2, reveal 1, take 4": {"give": 1, "destroy": 2, "reveal": 1, "take": 4},
+              "give 1, destroy 2, reveal 2, take 3": {"give": 1, "destroy": 2, "reveal": 2, "take": 3}}
+
+
+def away(n=300):
+    """Is it running away, still one tick, that makes the multiplied times safer?"""
+    all_, t = lives(n), MULTIPLIED["give 1, destroy 2, reveal 2, take 4"]
+    asks = [{**case(d, 1, (3, 2, 3), 10), "times": t, "away": a} for a in (10, 20) for d in all_]
+    for a in asks:
+        a["case"]["max_ticks"] *= 2
+    got = ask("career", asks)
+    return {"running away takes 1 tick": more(got[:n]), "running away takes 2 ticks": more(got[n:])}
+
+
+def multiplied(n=300, games=100):
+    """2 January 2027: never divide, so giving is the base and the others are
+    multiplied. Where everything takes longer, the time limit is doubled too."""
+    clock = lambda t: 2 if t.get("destroy") == 2 else 1
+    options, all_ = [(e, k) for e in (1, 10) for k in MULTIPLIED], lives(n)
+    asks = []
+    for e, k in options:
+        for d in all_:
+            a = {**case(d, 1, (3, 2, 3), e), "times": MULTIPLIED[k]}
+            a["case"]["max_ticks"] *= clock(MULTIPLIED[k])
+            asks.append(a)
+    got = ask("career", asks)
+    out = {f"{k}, {e} XP": more(got[j * n:(j + 1) * n]) for j, (e, k) in enumerate(options)}
+    out["hero scenes"] = round(sum(t["n"] for g in got for t in g["ages"]))
+    asks, keys = [], []
+    for i, u in enumerate(spread(240, 5, 4)):
+        for k, t in MULTIPLIED.items():
+            c = dict(common=1, special=2, cost=[3, 2, 3], xp=0, resources=round(12 * 10 ** u[0]), team=1 + int(5 * u[1]),
+                     most=1 + int(5 * u[2]), seed=i, max_ticks=2000 * clock(t))
+            way = f"hunter:follows=0,slips={max(0, u[4] - 0.5) * 0.8:.2f}"
+            pairs = {"knows everything": (",sees_all=1", ""), "only takes against only destroys": (",harms", ",steals"),
+                     "does both against only destroys": ("", ",steals")}
+            if c["team"] > 1:
+                pairs.update({f"helps ({h})": (f",helps={h}", "") for h in (0.25, 0.5, 1, 2)})
+            for name, (a, b) in pairs.items():
+                keys.append(f"{name}, {k}")
+                asks.append(dict(case=c, steps=3 + int(28 * u[3]), ways=[way + a, way + b], games=games, times=t))
+    duels = {}
+    for k, r in zip(keys, ask("styles", asks)):
+        duels.setdefault(k, []).append(r)
+    for k, v in duels.items():
+        out[k] = {"wins": round(float(np.mean([x[0] for x in v])), 3), "nobody wins": round(float(np.mean([x[1] for x in v])), 3),
+                  "ticks": round(float(np.mean([x[2] for x in v])), 1)}
+    out["duels"] = len(asks) * games * 2
+    return out
+
+
+PARTS = {"away": away, "multiplied": multiplied, "times": times, "rest": rest, "loops": loops, "moving": moving, "styles": styles, "lives": lives_, "practice": practice}
 
 
 def main(parts):
