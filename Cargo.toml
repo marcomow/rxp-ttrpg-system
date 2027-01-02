@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["modules/*", "dice", "game", "players", "lab", "connections"]
+
+[workspace.package]
+edition = "2024"
+
+[workspace.dependencies]
+entities = { path = "modules/entities" }
+types = { path = "modules/types" }
+interactions = { path = "modules/interactions" }
+time = { path = "modules/time" }
+knowledge = { path = "modules/knowledge" }
+growth = { path = "modules/growth" }
+world = { path = "modules/world" }
+campaign = { path = "modules/campaign" }
+dice = { path = "dice" }
+game = { path = "game" }
+players = { path = "players" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+
+[profile.test]
+opt-level = 3
+
+[profile.release]
+lto = true
+codegen-units = 1

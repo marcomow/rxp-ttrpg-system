@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Runs the tests a change needs, and no more.
+#
+#   ./check                 whatever changed since the last commit
+#   ./check time growth     as if only these modules had changed
+#   ./check --promise time  the contract of Time changed: also the modules that use it
+#   ./check all             everything, for example before a release
+#   ./check speed           is it still as fast as last time?
+set -euo pipefail
+cd "$(dirname "$0")"
+modules=(entities types interactions time knowledge growth world campaign)
+
+if [[ ${1:-} == all ]]; then
+    exec cargo test --quiet --workspace
+fi
+
+if [[ ${1:-} == speed ]]; then
+    cargo build --quiet --release -p lab
+    for what in career styles campaigns; do
+        now=$(target/release/lab speed "$what")
+        last=$(grep "^$what " speed.txt 2>/dev/null | tail -1 | cut -d' ' -f2 || true)
+        echo "$what: $now a second (last time: ${last:-never measured})"
+        if [[ -n $last ]] && (( now * 100 < last * 80 )); then
+            echo "  more than a fifth slower: find out why, or note it in speed.txt by hand" >&2
+            slow=1
+        elif [[ -z $last ]] || (( now > last )); then
+            echo "$what $now $(git rev-parse --short HEAD)" >> speed.txt
+        fi
+    done
+    exit "${slow:-0}"
+fi
+
+promise=
+if [[ ${1:-} == --promise ]]; then promise=1; shift; fi
+changed=("$@")
+if [[ $# == 0 ]]; then
+    files=$(git status --porcelain | cut -c4-)
+    mapfile -t changed < <(sed -nE 's#^modules/([a-z]+)/.*#\1#p' <<< "$files" | sort -u)
+    # What holds the modules together touches every connection.
+    if grep -qE '^(dice|game|players|connections|Cargo)' <<< "$files"; then everything=1; fi
+    if [[ -z $files ]]; then echo "nothing has changed"; exit; fi
+fi
+
+packages=() connections=(--test spec)
+for m in "${changed[@]}"; do
+    [[ " ${modules[*]} " == *" $m "* ]] || { echo "no such module: $m" >&2; exit 2; }
+    packages+=(-p "$m")
+    if [[ $promise ]]; then
+        for user in $(grep -l "^$m.workspace" modules/*/Cargo.toml | cut -d/ -f2); do packages+=(-p "$user"); done
+    fi
+    for t in connections/tests/*"$m"*.rs; do connections+=(--test "$(basename "$t" .rs)"); done
+done
+if [[ ${everything:-} ]]; then connections=(--tests); fi
+
+if (( ${#packages[@]} )); then echo "modules: ${packages[*]//-p/}"; cargo test --quiet "${packages[@]}"; fi
+echo "connections: ${connections[*]//--test/}"; cargo test --quiet -p connections "${connections[@]}"
+echo "games and whole campaigns"; cargo test --quiet -p lab --tests

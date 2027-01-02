@@ -1,0 +1,17 @@
+[package]
+name = "connections"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+campaign.workspace = true
+dice.workspace = true
+entities.workspace = true
+game.workspace = true
+interactions.workspace = true
+types.workspace = true
+world.workspace = true
+
+[dev-dependencies]
+growth.workspace = true
+players.workspace = true

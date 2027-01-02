@@ -1,0 +1,18 @@
+[package]
+name = "lab"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+entities.workspace = true
+types.workspace = true
+interactions.workspace = true
+time.workspace = true
+growth.workspace = true
+world.workspace = true
+campaign.workspace = true
+dice.workspace = true
+game.workspace = true
+players.workspace = true
+serde.workspace = true
+serde_json.workspace = true

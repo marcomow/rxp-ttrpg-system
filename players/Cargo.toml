@@ -1,0 +1,11 @@
+[package]
+name = "players"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+entities.workspace = true
+interactions.workspace = true
+time.workspace = true
+world.workspace = true
+game.workspace = true

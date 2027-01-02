@@ -1,0 +1,9 @@
+[package]
+name = "campaign"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+entities.workspace = true
+world.workspace = true
+dice.workspace = true

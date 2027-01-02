@@ -1,0 +1,9 @@
+[package]
+name = "world"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+dice.workspace = true
