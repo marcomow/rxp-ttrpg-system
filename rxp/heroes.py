@@ -81,7 +81,7 @@ def options(game, e, targets, steals=True, only=None, greed=1.0, harms=True):
                     put = min(top, c.speed)
                     if put > 0:
                         hit = min(g.amount, 1.4 * put)
-                        d = 2 * game.duration(e, c, put) / TICK
+                        d = (game.duration(e, c, put, do="perceive") + game.duration(e, c, put)) / TICK
                         yield ((hit / total - (put - back(c, put)) / me) / d,
                                {"do": "perceive", "with": c.name, "to": t.name, "pool": x.name, "put": put}, hit / d)
                     continue
@@ -95,7 +95,7 @@ def options(game, e, targets, steals=True, only=None, greed=1.0, harms=True):
                             continue
                         # With "minus" whoever tries sees at once that it is too slow.
                         real = x if r.steal_time.startswith("minus") else g
-                        d = game.duration(e, c, put, real if do == "steal" else None)
+                        d = game.duration(e, c, put, real if do == "steal" else None, do)
                         if d is None:
                             continue
                         met = 0

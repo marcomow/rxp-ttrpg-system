@@ -124,7 +124,7 @@ def styles(n=240, games=60):
         for a, b in (("only takes", "only destroys"), ("does both", "only destroys"), ("does both", "only takes")):
             for c, steps, slips in points:
                 keys.append((f"{a} against {b}, taking x{slow}", c))
-                asks.append(dict(case=c, steps=steps, ways=[way(a, slips), way(b, slips)], games=games, times={"take": slow}))
+                asks.append(dict(case=c, steps=steps, ways=[way(a, slips), way(b, slips)], games=games, times=BEFORE | {"take": slow}))
     for h in (0.25, 0.5, 1, 2, 4):
         for c, steps, slips in points:
             if c["team"] > 1:
@@ -179,6 +179,8 @@ def rest(n=300):
                   for b in (0, 0.1, 0.25, 0.5, 1) for w in (0, 0.25, 0.5, 0.95)}, n)
 
 
+# The times until 2 January 2027; the engine now has give 1, destroy 2, reveal 2, take 4.
+BEFORE = {"give": 1, "destroy": 1, "reveal": 1, "take": 2}
 TIMES = {"as agreed": {}, "reveal half, whole ticks": {"reveal": 0.5}, "reveal half, exact": {"reveal": 0.5, "micro": True},
          "give half, whole ticks": {"give": 0.5}, "give half, exact": {"give": 0.5, "micro": True},
          "both half, exact": {"give": 0.5, "reveal": 0.5, "micro": True}}
@@ -187,7 +189,7 @@ TIMES = {"as agreed": {}, "reveal half, whole ticks": {"reveal": 0.5}, "reveal h
 def times(n=300, games=100):
     """Revealing or giving in half the time. "Whole ticks": rounded up, so what
     takes one tick still does. "Exact": counted in micro ticks."""
-    out = lived({f"{k}, {e} XP": (e, (3, 2, 3), {"times": t}) for e in (1, 10) for k, t in TIMES.items()}, n)
+    out = lived({f"{k}, {e} XP": (e, (3, 2, 3), {"times": BEFORE | t}) for e in (1, 10) for k, t in TIMES.items()}, n)
     asks, keys = [], []
     for i, u in enumerate(spread(240, 5, 4)):
         c = dict(common=1, special=2, cost=[3, 2, 3], xp=0, resources=round(12 * 10 ** u[0]), team=1 + int(5 * u[1]), most=1 + int(5 * u[2]),
@@ -199,7 +201,7 @@ def times(n=300, games=100):
                 pairs.update({f"helps ({h})": f",helps={h}" for h in (0.25, 0.5, 1, 2)})
             for name, more_ in pairs.items():
                 keys.append(f"{name} against doesn't, {k}")
-                asks.append(dict(case=c, steps=3 + int(28 * u[3]), ways=[way + more_, way], games=games, times=t))
+                asks.append(dict(case=c, steps=3 + int(28 * u[3]), ways=[way + more_, way], games=games, times=BEFORE | t))
     got = {}
     for k, r in zip(keys, ask("styles", asks)):
         got.setdefault(k, []).append(r)
@@ -233,7 +235,7 @@ def multiplied(n=300, games=100):
     asks = []
     for e, k in options:
         for d in all_:
-            a = {**case(d, 1, (3, 2, 3), e), "times": MULTIPLIED[k]}
+            a = {**case(d, 1, (3, 2, 3), e), "times": BEFORE | MULTIPLIED[k]}
             a["case"]["max_ticks"] *= clock(MULTIPLIED[k])
             asks.append(a)
     got = ask("career", asks)
@@ -251,7 +253,7 @@ def multiplied(n=300, games=100):
                 pairs.update({f"helps ({h})": (f",helps={h}", "") for h in (0.25, 0.5, 1, 2)})
             for name, (a, b) in pairs.items():
                 keys.append(f"{name}, {k}")
-                asks.append(dict(case=c, steps=3 + int(28 * u[3]), ways=[way + a, way + b], games=games, times=t))
+                asks.append(dict(case=c, steps=3 + int(28 * u[3]), ways=[way + a, way + b], games=games, times=BEFORE | t))
     duels = {}
     for k, r in zip(keys, ask("styles", asks)):
         duels.setdefault(k, []).append(r)

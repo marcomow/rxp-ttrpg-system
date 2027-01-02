@@ -110,6 +110,10 @@ holds them against each other). In the code the four keep their older names: ste
 `fast/src/workshop.rs` plays by it now, so running `growth_experiments` or `used_experiments` again gives slightly
 other numbers than the saved results wherever somebody gives.
 
+Agreed 2 January 2027: effort divided by speed, rounded up, times 1 to give, 2 to destroy or reveal, 4 to take
+(`TIMES` in `rxp/rules.py`, `Times` in `fast/src/spec.rs`). Before that taking was 2 and the rest 1; results saved
+until then were made so, and `effort_experiments.py` still asks for those times where it compares them.
+
 `rxp/effort_experiments.py` tests it, `results/effort-*.json` holds the results. Assumptions, not rules: trades go
 one for one; what a hero took isn't kept after a scene; 25 to 100 % of what is missing comes back between scenes
 (`rest` varies this from nothing to everything); players give with one tick's effort at a time; they never study

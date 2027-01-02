@@ -8,6 +8,7 @@ gives the same game.
 import math
 import random
 
+from .rules import TIMES
 from .build import OPEN_COST, OPEN_WITH, choose, price
 from .model import Characteristic, World
 
@@ -92,9 +93,11 @@ class Game:
         """World ticks in one local tick of `e`."""
         return e.scale or self.world.settings[e.setting].scale
 
-    def duration(self, e, c, put, stolen=None):
+    def duration(self, e, c, put, stolen=None, do="harm"):
         """World ticks until `put` lands. `stolen`: the characteristic to steal from."""
         units = math.ceil(put / c.speed)
+        if self.rules.giving == "effort":
+            return units * TIMES[do] * c.per
         if stolen is not None:
             how = self.rules.steal_time
             slow = c.speed - stolen.level
@@ -142,7 +145,7 @@ class Game:
         if act.get("whole"):
             if do != "gift" or put != c.amount:
                 raise IllegalAction("only a gift can hand over a whole characteristic, with all it holds")
-            self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, 1), self.tick)
+            self.pending[e.name] = Pending(e, act, self.tick + self.duration(e, c, 1, do=do), self.tick)
             return
         need = {"gift": "into", "exchange": "want", "perceive": "pool", "steal": "pool"}.get(do)
         if do == "gift" and self.rules.opens_empty:
@@ -154,7 +157,7 @@ class Game:
         if do == "exchange" and act["want"] not in t.accepts:
             raise IllegalAction(f"{t.name} doesn't trade {act['want']!r}")
         stolen = t.chars[act["pool"]] if do == "steal" else None
-        lasts = self.duration(e, c, put, stolen)
+        lasts = self.duration(e, c, put, stolen, do)
         if lasts is None:
             raise IllegalAction(f"{c.name} is too slow to steal {act['pool']}")
         if do == "exchange" and self.rules.giving == "effort":
@@ -162,7 +165,7 @@ class Game:
             found = self.carrier(t, t.chars[act["want"]], act["much"])
             if found is None:
                 raise IllegalAction(f"{t.name} can't hand that over")
-            lasts = max(lasts, self.duration(t, *found))
+            lasts = max(lasts, self.duration(t, *found, do=do))
         self.pending[e.name] = Pending(e, act, self.tick + lasts, self.tick)
 
     def effort(self, c, kind, n):

@@ -115,6 +115,7 @@ class Rules:
     # plus one unit per level. "same": as long as harm. "minus": speed minus
     # the level of what is stolen from; at 0 or less it can't be stolen.
     # "minus_1": the same, but never slower than 1.
+    # Only without "effort" giving; with it, see TIMES.
     steal_time: str = "double"
     xp_per_loss: float = 1.0
     level_cost: int = 10
@@ -201,6 +202,9 @@ AGREED = AS_WRITTEN.with_(
 # As of 27 December 2026, 21:56 UTC: take, give, destroy, reveal. In the code they
 # keep their older names steal, gift, harm and perceive.
 EFFORT = AGREED.with_(giving="effort")
+# AGREED 2 January 2027: how many times effort / speed (rounded up) each of them
+# lasts when giving is "effort". Giving is the base, so nothing is ever halved.
+TIMES = {"gift": 1, "exchange": 1, "harm": 2, "perceive": 2, "steal": 4}
 # Until the afternoon of that day a gift turned into the type it landed in and a
 # wrong type lost half. The trials of the rare type were made with it.
 GIFTS_CONVERT = AGREED.with_(gift_types="table")

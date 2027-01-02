@@ -242,6 +242,12 @@ pub struct Times {
 }
 impl Default for Times {
     fn default() -> Self {
+        Times { take: 4.0, destroy: 2.0, give: 1.0, reveal: 2.0, micro: false }
+    }
+}
+impl Times {
+    /// Before giving took effort.
+    fn before() -> Self {
         Times { take: 2.0, destroy: 1.0, give: 1.0, reveal: 1.0, micro: false }
     }
 }
@@ -387,6 +393,6 @@ impl Job {
             goals.push(Goal { name: g.name.clone(), conditions, any_of: g.any_of.unwrap_or(needs.len()), needs });
         }
         let end = s.end.as_ref().map(|n| goal(n)).transpose()?;
-        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, effort: self.effort, times: Times::default(), settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
+        Ok(Spec { names, kinds, table, gifts_convert: self.gifts_convert, effort: self.effort, times: if self.effort { Times::default() } else { Times::before() }, settings, entities, goals, end, max_ticks: s.max_ticks, party, source, negative })
     }
 }

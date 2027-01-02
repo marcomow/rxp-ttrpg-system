@@ -505,6 +505,15 @@ def test_stealing(how, tick):
     assert (a.xp, b.xp, b.total) == (3, 0, 12)
 
 
+@pytest.mark.parametrize("act,tick", [({"do": "gift", "from": "a", "much": 4}, 2), ({"do": "harm", "pool": "b"}, 4),
+                                      ({"do": "perceive", "pool": "b"}, 4), ({"do": "steal", "pool": "b"}, 8)])
+def test_giving_is_the_base_time_and_the_others_are_multiples(act, tick):
+    from rxp.rules import EFFORT
+    g, *_ = table([char("a", "physical", 10, 3)], [char("b", "physical", 20, 1)],
+                  {"A": [{**act, "with": "a", "to": "B", "put": 4}]}, EFFORT)
+    assert g.log[0][0] == tick * 10
+
+
 def test_heroes_know_only_what_they_saw():
     from rxp.heroes import guess
     spec = {"clock": "rate", "entities": [{"name": "A", "chars": [char("a", "physical", 10, 2)]},

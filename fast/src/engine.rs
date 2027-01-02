@@ -209,7 +209,7 @@ impl<'a> Game<'a> {
     fn local(&self, e: usize) -> i64 {
         self.spec.entities[e].scale.unwrap_or(self.settings[self.who[e].setting].scale)
     }
-    /// Micro ticks until `put` lands. Taking takes twice as long.
+    /// Micro ticks until `put` lands: see `Times`.
     pub fn duration(&self, c: &Char, put: i64, what: Do) -> i64 {
         let (units, t) = (ceil_div(put, c.speed), &self.spec.times);
         let times = match what {
