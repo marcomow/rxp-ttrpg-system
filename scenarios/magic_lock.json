@@ -1,7 +1,0 @@
-{"entities": [
-  {"name": "Mage", "side": "party", "policy": "quest", "chars": [
-    {"name": "magic", "type": "supernatural", "amount": 20, "level": 4, "fixed": 3, "variable": 2, "speed": 3}]},
-  {"name": "Lock", "chars": [
-    {"name": "ward", "type": "supernatural", "amount": 15, "level": 4, "flavor": "A door without a keyhole."}]}],
- "goals": [{"name": "open", "conditions": [["Lock", "ward", "<=", 3]]}],
- "end": "open", "max_ticks": 200}
